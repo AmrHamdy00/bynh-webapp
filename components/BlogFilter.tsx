@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import PostCard from './PostCard';
 
 type Lite = { slug: string; date: string; title: string; excerpt: string; imageSmall: string | null; tags: string[] };
-const PER = 9;
+const PER = 25;
 
 export default function BlogFilter({ tags }: { tags: { name: string; count: number }[] }) {
   const [q, setQ] = useState('');

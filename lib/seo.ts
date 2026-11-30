@@ -56,7 +56,8 @@ export async function pageMeta(path: PagePath, extra?: { title?: string }): Prom
       images: img ? [{ url: absUrl(img.url)!, width: img.width, height: img.height, type: img.type }] : [`${SITE_URL}/img/Header1.webp`],
     },
     twitter: { card: 'summary_large_image', site: '@bynh_sa', creator: '@bynh_sa' },
-    other: { 'article:publisher': 'https://www.facebook.com/bynh.sa' },
+    // the homepage is og:type website but Yoast still prints its modified time
+    other: { 'article:publisher': 'https://www.facebook.com/bynh.sa', ...(path === '/' && row ? { 'article:modified_time': iso(row.modifiedAt) } : {}) },
   };
 }
 

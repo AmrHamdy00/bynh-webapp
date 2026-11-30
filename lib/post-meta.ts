@@ -30,7 +30,9 @@ export function postMetadata(post: Post): Metadata {
     alternates: { canonical: absUrl(y.canonical) || url },
     openGraph: {
       locale: 'ar_AR', type: 'article', title: y.ogTitle || title, description: y.ogDescription || description, url, siteName: 'بينه',
-      publishedTime: post.publishedAt.replace(/\.\d{3}Z$/, '+00:00'), modifiedTime: post.modifiedAt.replace(/\.\d{3}Z$/, '+00:00'),
+      publishedTime: post.publishedAt.replace(/\.\d{3}Z$/, '+00:00'),
+      // like Yoast: no modified time on a post that was never edited after publishing
+      ...(post.modifiedAt !== post.publishedAt ? { modifiedTime: post.modifiedAt.replace(/\.\d{3}Z$/, '+00:00') } : {}),
       images: img ? [{ url: absUrl(img.url)!, width: img.width, height: img.height, type: img.type }] : undefined,
     },
     twitter: {

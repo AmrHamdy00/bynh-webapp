@@ -25,7 +25,9 @@ export function Crumbs({ items }: { items: (string | [string, string])[] }) {
 }
 
 /** Page opening: crumbs, kicker, the h1 in the display face, the intro, actions; with a visual it splits in two. */
-export function PageHero({ crumbs, kicker, title, children, actions, visual, small }: {
+export function PageHero({ crumbs, kicker, title, children, actions, visual, small, h1 }: {
+  /** h1: when the live site's h1 is the short label (e.g. "من نحن"), it becomes the kicker and the big title a <p> */
+  h1?: string;
   crumbs: (string | [string, string])[]; kicker?: string; title: ReactNode; children?: ReactNode; actions?: ReactNode; visual?: ReactNode; small?: boolean;
 }) {
   return (
@@ -33,8 +35,8 @@ export function PageHero({ crumbs, kicker, title, children, actions, visual, sma
       <div className="wrap">
         <div className="ph__copy">
           <Crumbs items={crumbs} />
-          {kicker && <p className="kicker"><Dm />{kicker}</p>}
-          <h1 className="ph__h">{title}</h1>
+          {h1 ? <h1 className="kicker"><Dm />{h1}</h1> : kicker && <p className="kicker"><Dm />{kicker}</p>}
+          {h1 ? <p className="ph__h">{title}</p> : <h1 className="ph__h">{title}</h1>}
           {children && <div className="ph__p">{children}</div>}
           {actions && <div className="ph__cta">{actions}</div>}
         </div>

@@ -9,7 +9,7 @@ import { and, eq, inArray, lte, sql, desc } from 'drizzle-orm';
 import { db, schema as s } from './db';
 import type { Seo } from './db/schema';
 
-export const PER_PAGE = 9;
+export const PER_PAGE = 25; // as on the WordPress site, so /المدونة/page/N/ lists the same posts
 export const POSTS_TAG = 'posts';
 
 export type PostLite = {

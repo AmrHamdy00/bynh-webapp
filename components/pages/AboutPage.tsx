@@ -27,7 +27,7 @@ export default function AboutPage() {
     <>
       <PageHero
         crumbs={['من نحن']}
-        kicker="عن بينه"
+        h1="من نحن"
         title={<>عن بينه: <span>بالوعي</span> نصل إلى فهم حقوقنا</>}
         actions={<a className="btn btn--lg" href={APP}><span>تحميل التطبيق</span><Dm /></a>}
         visual={<Stage><img className="ph__phones" src="/assets/img/app-phones.webp?v=4" width={959} height={1000} alt="تطبيق بينه" /></Stage>}

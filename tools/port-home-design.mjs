@@ -35,7 +35,7 @@ if (blogAt < 0 || endAt < 0) throw new Error('blog/closing markers not found');
 // SEO: keep the live site's h1 ("تحتاج استشارة أو خدمة قانونية؟"); the big hero number becomes a <p> (looks the same, .hero__h1 in main.css)
 const seoH1 = (s) => s
   .replace(/<h1 class="hero__h"([^>]*)>([\s\S]*?)<\/h1>/, '<p class="hero__h"$1>$2</p>')
-  .replace(/<p class="hero__p"([^>]*)>تحتاج استشارة أو خدمة قانونية؟([\s\S]*?)<\/p>/, '<div class="hero__p"$1><h1 class="hero__h1">تحتاج استشارة أو خدمة قانونية؟</h1>$2</div>');
+  .replace(/<p class="hero__p"([^>]*)>تحتاج استشارة أو خدمة قانونية؟([\s\S]*?)<\/p>/, '<div class="hero__p"$1><h1 class="hero__h1">تحتاج استشـــارة أو خدمة قانونـــية؟</h1>$2</div>');
 const parts = { SPRITE: fix(sprite), BEFORE_BLOG: seoH1(fix(main.slice(0, blogAt))), AFTER_BLOG: fix(main.slice(endAt)) };
 for (const [k, v] of Object.entries(parts)) if (v.includes('`') || v.includes('${')) throw new Error(`${k} contains a backtick or \${`);
 

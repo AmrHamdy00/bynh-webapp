@@ -32,7 +32,7 @@ export const BEFORE_BLOG = String.raw`
   <div class="hero__copy">
     <p class="tagpill" style="--k:0"><b>3.0</b><span>نسخة جديدة كلياً</span></p>
     <p class="hero__h" style="--k:1" aria-label="٧٠٠٠ محامي"><b class="hero__n" data-hero-count="7000">٧٠٠٠</b> <span>محامي.</span></p>
-    <div class="hero__p" style="--k:2"><h1 class="hero__h1">تحتاج استشارة أو خدمة قانونية؟</h1> نخبة من المحامين والمستشارين القانونيين، في تطبيق واحد.</div>
+    <div class="hero__p" style="--k:2"><h1 class="hero__h1">تحتاج استشـــارة أو خدمة قانونـــية؟</h1> نخبة من المحامين والمستشارين القانونيين، في تطبيق واحد.</div>
     <div class="hero__cta" style="--k:3">
       <a class="btn btn--xl" href="https://bynh.go.link/1mPkZ" data-magnet><span>تحميل التطبيق</span><i class="dm" aria-hidden="true"></i></a>
       <a class="btn btn--xl btn--ghost" href="#how"><span>كيف يعمل؟</span></a>

@@ -3,6 +3,7 @@
  *
  *   npx tsx scripts/import-wp.ts                 # posts, tags, categories, media records + download files
  *   npx tsx scripts/import-wp.ts --no-download   # records only
+ *   npx tsx scripts/import-wp.ts --no-download --only-new   # add new WordPress posts, change nothing existing
  *
  * Keeps everything search engines see: same slugs, same WordPress ids, published/modified dates, the full Yoast
  * SEO data (title, description, canonical, robots, Open Graph, Twitter, JSON-LD graph), and every uploaded file
@@ -23,6 +24,8 @@ const API = (process.env.WP_API_URL || 'https://bynh.sa/wp-json/wp/v2').replace(
 const ORIGIN = new URL(API).origin;
 const UPLOAD_DIR = process.env.UPLOAD_DIR || join(process.cwd(), 'storage/uploads');
 const DOWNLOAD = !process.argv.includes('--no-download');
+// --only-new: add what WordPress has and the database doesn't (new posts, their media/tags); never change existing rows
+const ONLY_NEW = process.argv.includes('--only-new');
 // direct (unpooled) connection when available, e.g. Neon on Vercel
 const client = postgres(dbUrl(true), { max: 4, prepare: !isPooled(dbUrl(true)) });
 const db = drizzle(client, { schema: s });
@@ -50,11 +53,17 @@ async function main() {
 
   /* taxonomy */
   const tags = await all('/tags?_fields=id,slug,name,description');
-  for (const t of tags) await db.insert(s.tags).values({ id: t.id, slug: dslug(t.slug), name: decodeEntities(t.name), description: t.description || '' })
-    .onConflictDoUpdate({ target: s.tags.id, set: { slug: dslug(t.slug), name: decodeEntities(t.name), description: t.description || '' } });
+  for (const t of tags) {
+    const v = { id: t.id, slug: dslug(t.slug), name: decodeEntities(t.name), description: t.description || '' };
+    if (ONLY_NEW) await db.insert(s.tags).values(v).onConflictDoNothing();
+    else await db.insert(s.tags).values(v).onConflictDoUpdate({ target: s.tags.id, set: { slug: v.slug, name: v.name, description: v.description } });
+  }
   const cats = await all('/categories?_fields=id,slug,name,description');
-  for (const c of cats) await db.insert(s.categories).values({ id: c.id, slug: dslug(c.slug), name: decodeEntities(c.name), description: c.description || '' })
-    .onConflictDoUpdate({ target: s.categories.id, set: { slug: dslug(c.slug), name: decodeEntities(c.name), description: c.description || '' } });
+  for (const c of cats) {
+    const v = { id: c.id, slug: dslug(c.slug), name: decodeEntities(c.name), description: c.description || '' };
+    if (ONLY_NEW) await db.insert(s.categories).values(v).onConflictDoNothing();
+    else await db.insert(s.categories).values(v).onConflictDoUpdate({ target: s.categories.id, set: { slug: v.slug, name: v.name, description: v.description } });
+  }
   console.log(`tags ${tags.length}, categories ${cats.length}`);
 
   /* media library */
@@ -72,7 +81,8 @@ async function main() {
     const row = { id: m.id, wpId: m.id, path, mime: m.mime_type, width: m.media_details?.width ?? null, height: m.media_details?.height ?? null,
       bytes: m.media_details?.filesize ?? null, alt: m.alt_text || '', title: decodeEntities(m.title?.rendered || ''), sizes,
       createdAt: new Date(m.date_gmt + 'Z') };
-    await db.insert(s.media).values(row).onConflictDoUpdate({ target: s.media.id, set: row });
+    if (ONLY_NEW) await db.insert(s.media).values(row).onConflictDoNothing();
+    else await db.insert(s.media).values(row).onConflictDoUpdate({ target: s.media.id, set: row });
   }
   console.log(`media records ${mediaRaw.length}`);
 
@@ -95,7 +105,11 @@ async function main() {
       publishedAt: new Date(p.date_gmt + 'Z'), modifiedAt: new Date(p.modified_gmt + 'Z'),
       createdAt: new Date(p.date_gmt + 'Z'),
     };
-    await db.insert(s.posts).values(row).onConflictDoUpdate({ target: s.posts.id, set: row });
+    if (ONLY_NEW) {
+      const added = await db.insert(s.posts).values(row).onConflictDoNothing().returning({ id: s.posts.id });
+      if (!added.length) continue;   // already there (possibly edited in the dashboard): leave it alone
+      console.log(`new post: ${row.slug}`);
+    } else await db.insert(s.posts).values(row).onConflictDoUpdate({ target: s.posts.id, set: row });
     await db.delete(s.postTags).where(sql`${s.postTags.postId} = ${p.id}`);
     await db.delete(s.postCategories).where(sql`${s.postCategories.postId} = ${p.id}`);
     if (p.tags?.length) await db.insert(s.postTags).values(p.tags.map((t: number) => ({ postId: p.id, tagId: t }))).onConflictDoNothing();
@@ -109,7 +123,8 @@ async function main() {
     const y = pg.yoast_head_json || {};
     const row = { path, name: decodeEntities(pg.title?.rendered || path), seo: yoastToSeo(y), ogType: y.og_type || 'article', schema: y.schema ?? null,
       publishedAt: new Date(pg.date_gmt + 'Z'), modifiedAt: new Date(pg.modified_gmt + 'Z'), wpId: pg.id };
-    await db.insert(s.pageSeo).values(row).onConflictDoUpdate({ target: s.pageSeo.path, set: row });
+    if (ONLY_NEW) await db.insert(s.pageSeo).values(row).onConflictDoNothing();
+    else await db.insert(s.pageSeo).values(row).onConflictDoUpdate({ target: s.pageSeo.path, set: row });
   }
   console.log(`pages (SEO) ${pages.length}`);
 

@@ -25,7 +25,7 @@ export default async function BlogList({ page }: { page: number }) {
           <div className="ph__copy">
             <Crumbs items={page > 1 ? [['المدونة', BLOG], `صفحة ${page}`] : ['المدونة']} />
             <p className="kicker"><Dm />المدونة</p>
-            <h1 className="ph__h">المدونة</h1>
+            <h1 className="ph__h">المدونـــــــة</h1>
             <div className="ph__p"><p>تطبيق بينه يقدم خدمة الاستشارات القانونية عبر ربط العملاء مع نخبة من المحامين المرخصين، بينه #درعك_وأمانك_القانوني</p></div>
           </div>
           <BlogFilter tags={tags} />
