@@ -18,7 +18,9 @@ export default async function Article({ post }: { post: Post }) {
   const { html, toc } = withToc(body);
   // many posts open with their own cover image inside the content; don't show it twice
   const coverBase = post.image ? post.image.split('/').pop()!.replace(/-\d+x\d+(?=\.\w+$)/, '').replace(/\.\w+$/, '') : '';
-  const coverInContent = !!coverBase && post.content.slice(0, 1500).includes(coverBase);
+  // …or opens with a different picture of its own (its real banner): then the featured image (a card thumbnail) is left out
+  const opening = body.slice(0, 1500).split(/<h[2-6][\s>]/i)[0];
+  const coverInContent = (!!coverBase && post.content.slice(0, 1500).includes(coverBase)) || /<img\b/i.test(opening);
   const shared = (p: PostLite) => p.tags.filter((t) => post.tags.includes(t)).length;
   const related = all.filter((p) => p.id !== post.id).slice(0, 60).sort((a, b) => shared(b) - shared(a)).slice(0, 3);
   const url = encodeURIComponent(SITE_URL + encPath(postPath(post.slug)));
