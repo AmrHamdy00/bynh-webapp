@@ -41,12 +41,36 @@ npm install && npm run db:migrate
 NODE_USE_ENV_PROXY=1 npm run import:wp -- --no-download   # records only (fast); drop the flag to fetch 5.4 GB of media (~25 min, run in background)
 npm run build && npm start   # dashboard: http://admin.localhost:3000 ; npm run admin:create -- <user> "<name>" admin
 ```
-Gotchas learned: Node needs `NODE_USE_ENV_PROXY=1` to reach bynh.sa through the container proxy; don't use `redirect()` inside server actions
+Gotchas learned: the local PostgreSQL in the container stops when the container restarts (restart with pg_ctl as above); Node needs `NODE_USE_ENV_PROXY=1` to reach bynh.sa through the container proxy; don't use `redirect()` inside server actions
 (behind proxies Next fetches the target over HTTP) — actions return `{ go }` and the client navigates; browsers send CRLF in form fields;
 middleware and routes share caches only via `globalThis`; headless Chromium drops exit beacons (tracker also sends read milestones).
 
+## Vercel staging (live)
+- Vercel account `amrhamdy00` (Hobby plan), team `team_G25qtPPZX1Isx90JDGRSdvNX`. New project **`bynh-staging`** (`prj_OdguATcr4vy98lygkPkYaYmdeGxR`),
+  linked to the GitHub repo — every push to `main` redeploys. The account's 11 other projects must not be touched.
+- Addresses: https://bynh-staging.vercel.app (site) · https://bynh-staging-admin.vercel.app (dashboard, via `ADMIN_HOST`).
+- Storage: Supabase Postgres `bynh-staging-db` (Frankfurt, free plan; pauses after ~1 week idle) — env `POSTGRES_URL` / `POSTGRES_URL_NON_POOLING`,
+  read by `lib/db/url.ts`; Blob store `bynh-staging-media` (`BLOB_READ_WRITE_TOKEN`). An older suspended Supabase store `supabase-rose-island`
+  belongs to something else — leave it alone.
+- Env: `STAGING=1` (noindex header + robots disallow; canonicals stay on bynh.sa), `MEDIA_FALLBACK_ORIGIN=https://bynh.sa` (old images redirect to
+  live WordPress), `APP_SECRET` (encrypted, generated directly into Vercel), `SITE_URL`, `PUBLIC_ORIGIN`, `TRUST_PROXY=1`,
+  `AUTH_DISABLE_2FA=1` + `STAGING_ADMIN_USER=amr` + `STAGING_ADMIN_PASSWORD` (encrypted) — user asked to disable the authenticator on staging;
+  the flag only works with STAGING=1. Build = `scripts/vercel-build.sh` (migrate → import if DB empty → staging admin password → next build), `vercel.json` region fra1.
+- Vercel API access: env `VERCEL_TOKEN` in the cloud environment (Bearer token for api.vercel.com). Never print secrets.
+- Verified on staging: 489 old URLs, 0 blocking SEO differences; noindex everywhere; admin 404 on the public host.
+- Shareable write-up for the team: Claude Doc https://claude.ai/artifact/L6gjnq3woFQBe5xhfNQyhq (features, stack, server vs Vercel, architecture diagram).
+  Screenshot tour: https://claude.ai/artifact/TpNyQy9ii3PcoTFMHetdqW. The user also keeps technical notes in Notion.
+
+## Going to production on Vercel (if chosen)
+1. Remove `STAGING`, `AUTH_DISABLE_2FA`, `STAGING_ADMIN_*` on production; authenticator back on.
+2. Add `bynh.sa` as production domain; redirect `www` and `*.vercel.app` to it.
+3. Copy the 5.4 GB of media into Blob at the same `/wp-content/uploads/...` paths (images must stop depending on WordPress).
+4. Direct browser-to-Blob uploads (4.5 MB request limit); move in-memory rate limits (forms, collector) to Redis/DB; backups (Supabase Pro or pg_dump job).
+5. Vercel Pro (Hobby is non-commercial). Data would be in Frankfurt — the user should confirm that's acceptable (PDPL).
+6. Run the SEO compare against production before the DNS switch; submit `/sitemap_index.xml` in Search Console.
+
 ## Open items
-1. Server go-live (user's server): run README "Deploy" steps, `nginx -t`, import media on the server, DNS switch, Search Console sitemap.
+1. Production host decision (own server vs Vercel) — asked in a comment on the Claude Doc; then go-live steps above or README "Deploy".
 2. Google Search Console integration in the dashboard (needs a service account / access from the user).
 3. Countries in analytics need nginx GeoIP (`X-Country-Code` header).
 4. Real customer photos and an official logo SVG (hero avatars are stock; logo is `public/img/mark.png`).
