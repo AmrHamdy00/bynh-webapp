@@ -10,7 +10,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     <>
       <link rel="preload" href="/assets/fonts/thmanyahseriftext-Black.woff2" as="font" type="font/woff2" crossOrigin="" />
       <link rel="preload" href="/assets/fonts/thmanyahseriftext-Regular.woff2" as="font" type="font/woff2" crossOrigin="" />
-      <link rel="stylesheet" href="/assets/css/main.css?v=37" precedence="base" />
+      <link rel="stylesheet" href="/assets/css/main.css?v=38" precedence="base" />
       <Sprite />
       {children}
       <Tracker />

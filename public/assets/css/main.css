@@ -136,6 +136,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .hero__h{font-family:var(--display);font-weight:900;font-size:clamp(3.7rem,min(12vw,15vh),9.4rem);line-height:1.26;white-space:nowrap;color:var(--ink-800)}
 .hero__h span{color:var(--ink-600)}
 .hero__p{font-size:clamp(1.08rem,1.5vw,1.3rem);line-height:1.8;color:var(--fg2);max-width:58ch;text-wrap:balance}
+.hero__h1{display:inline;font:inherit;color:inherit;margin:0}
 .hero__cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(6px,1.2vh,12px)}
 .hero__trust{display:inline-flex;align-items:center;gap:.7em;font-weight:900;font-size:.95rem;color:var(--fg2)}
 .hero__trust .dm{color:var(--accent)}

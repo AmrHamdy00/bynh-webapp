@@ -8,7 +8,7 @@ import './(site)/(inner)/inner.css';
 export default function NotFound() {
   return (
     <>
-    <link rel="stylesheet" href="/assets/css/main.css?v=37" precedence="base" />
+    <link rel="stylesheet" href="/assets/css/main.css?v=38" precedence="base" />
     <Sprite />
     <Shell>
       <span data-notfound hidden />
