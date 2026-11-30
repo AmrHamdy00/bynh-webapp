@@ -1,12 +1,14 @@
 import { Nav, Footer } from './Chrome';
+import Behaviors from './Behaviors';
 
-/** Inner-page frame in the new design: floating nav, main content, footer + phone dock. */
-export default function Shell({ children }: { current?: string; children: React.ReactNode }) {
+/** Frame for the coded pages the design doesn't cover: the design's header and footer around the page's content. */
+export default function Shell({ current, children }: { current?: string; children: React.ReactNode }) {
   return (
     <>
-      <Nav />
+      <Nav current={current} />
       <main id="main" className="inner">{children}</main>
       <Footer />
+      <Behaviors />
     </>
   );
 }

@@ -24,7 +24,7 @@
   const toAr = n => String(n).replace(/\d/g, x => AR[x]);
   const still = reduce.matches || /[?&]still\b/.test(location.search);
 
-  let lenis = null;   // the smooth-scroll instance (desktop only), created further down
+  let lenis = null;   // the smooth-scroll instance (desktop only), taken from scroll.js further down
 
   /* ---------- hero: the headline number counts up as it appears ----------
      The page carries the final number; with motion welcome it starts from zero and climbs, fast at first
@@ -784,22 +784,9 @@
      input slightly. Phones and tablets keep their native touch scrolling, and reduced motion
      switches it off. The engine below runs Lenis inside its own frame and then reads the
      position it just set, so every scroll-tied animation stays exactly in step with it. */
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  if (window.Lenis && !still && finePointer.matches) {
-    lenis = new window.Lenis({ lerp: .08, smoothWheel: true, syncTouch: false, wheelMultiplier: 1, autoRaf: false });
-    // in-page links glide to their section instead of jumping (the browser's own smooth jump is off while Lenis drives)
-    d.addEventListener('click', e => {
-      const a = e.target.closest && e.target.closest('a[href^="#"]');
-      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const id = a.getAttribute('href').slice(1);
-      const target = id ? d.getElementById(id) : null;
-      if (!target) return;
-      e.preventDefault();
-      if (id === 'top') lenis.scrollTo(0); else lenis.scrollTo(target);   // Lenis already leaves the page's scroll-padding-top above the section
-      history.pushState(null, '', '#' + id);
-      if (id === 'main') { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
-    });
-  }
+  // The instance is made in scroll.js, the one place the site's smooth scrolling is set up (the same settings on
+  // every page, and the same glide for in-page links). This page asks to advance it itself, inside its own frame.
+  if (window.bynhScroll && window.bynhScroll.lenis) lenis = window.bynhScroll.takeFrames();
 
   /* ----- one loop ----- */
   let raf = 0, prev = 0, idle = 0;

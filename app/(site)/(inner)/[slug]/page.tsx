@@ -11,18 +11,17 @@ import BlogList from '@/components/BlogList';
 import Article from '@/components/Article';
 import ConsultationsPage from '@/components/pages/ConsultationsPage';
 import ServicesPage from '@/components/pages/ServicesPage';
-import LawyersPage from '@/components/pages/LawyersPage';
-import FaqPage from '@/components/pages/FaqPage';
+import DesignPage, { type DesignPath } from '@/components/design/pages';
 import RegisterPage from '@/components/pages/RegisterPage';
 import { getPost } from '@/lib/posts';
 import { postMetadata } from '@/lib/post-meta';
 import { pageMeta, type PagePath } from '@/lib/seo';
 
-const STATIC: Record<string, { path: PagePath; nav?: string; render: () => React.ReactNode }> = {
+const STATIC: Record<string, { path: PagePath; nav?: string; render?: () => React.ReactNode; design?: true }> = {
   'استشارات-قانونية': { path: '/استشارات-قانونية/', render: () => <ConsultationsPage /> },
   'خدمات-قانونية': { path: '/خدمات-قانونية/', render: () => <ServicesPage /> },
-  'طلب-تسجيل-محامي': { path: '/طلب-تسجيل-محامي/', nav: '/طلب-تسجيل-محامي/', render: () => <LawyersPage /> },
-  'الأسئلة-الشائعة': { path: '/الأسئلة-الشائعة/', nav: '/الأسئلة-الشائعة/', render: () => <FaqPage /> },
+  'طلب-تسجيل-محامي': { path: '/طلب-تسجيل-محامي/', design: true },
+  'الأسئلة-الشائعة': { path: '/الأسئلة-الشائعة/', design: true },
   'التسجيل': { path: '/التسجيل/', render: () => <RegisterPage /> },
 };
 const BLOG_SLUG = 'المدونة';
@@ -47,7 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const slug = await slugOf(params);
   const st = STATIC[slug];
-  if (st) return <Shell current={st.nav}><PageJsonLd path={st.path} />{st.render()}</Shell>;
+  if (st?.design) return <DesignPage path={st.path as DesignPath} />;
+  if (st) return <Shell current={st.nav}><PageJsonLd path={st.path} />{st.render!()}</Shell>;
   if (slug === BLOG_SLUG) return <BlogList page={1} />;
   const post = await getPost(slug);
   if (!post) notFound();

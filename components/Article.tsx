@@ -1,12 +1,12 @@
 import { getAllPosts, type Post, type PostLite } from '@/lib/posts';
-import { withToc, SITE_URL, encPath, postPath, decodeEntities, stripTags } from '@/lib/content';
+import { withToc, decodeEntities, stripTags } from '@/lib/content';
 import { postJsonLd } from '@/lib/post-meta';
-import PostCard, { arDate } from './PostCard';
-import { Crumbs, Dm } from './inner/ui';
-import Shell from './Shell';
-import { BLOG } from './BlogList';
+import Frame from './design/Frame';
+import { BLOG, Card, niceDate, readTime, Dm, Ico } from './design/blog';
 
-/** A WordPress post rendered at its original address: bynh.sa/<arabic-slug>/ */
+const APP = 'https://bynh.go.link/1mPkZ';
+
+/** A WordPress post at its original address (bynh.sa/<arabic-slug>/), in the design's post page; the body is the post's HTML as written. */
 export default async function Article({ post }: { post: Post }) {
   const all = await getAllPosts();
   // the WordPress body carries its own <h1> (often worded differently from the title) — show it as the page h1, once
@@ -19,49 +19,80 @@ export default async function Article({ post }: { post: Post }) {
   const { html, toc } = withToc(body);
   // many posts open with their own cover image inside the content; don't show it twice
   const coverBase = post.image ? post.image.split('/').pop()!.replace(/-\d+x\d+(?=\.\w+$)/, '').replace(/\.\w+$/, '') : '';
-  // …or opens with a different picture of its own (its real banner): then the featured image (a card thumbnail) is left out
+  // …or open with a different picture of their own (their real banner): then the featured image (a card thumbnail) is left out
   const opening = body.slice(0, 1500).split(/<h[2-6][\s>]/i)[0];
   const coverInContent = (!!coverBase && post.content.slice(0, 1500).includes(coverBase)) || /<img\b/i.test(opening);
   const shared = (p: PostLite) => p.tags.filter((t) => post.tags.includes(t)).length;
   const related = all.filter((p) => p.id !== post.id).slice(0, 60).sort((a, b) => shared(b) - shared(a)).slice(0, 3);
-  const url = encodeURIComponent(SITE_URL + encPath(postPath(post.slug)));
-  const share = [['X', `https://x.com/intent/tweet?url=${url}`], ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${url}`],
-    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${url}`], ['WhatsApp', `https://wa.me/?text=${url}`]];
   const ld = postJsonLd(post);
+  const minutes = post.readingMinutes || Math.max(1, Math.round(stripTags(post.content).split(/\s+/).length / 200));
+
+  const share = (
+    <>
+      <button className="art-btn" type="button" data-copy=""><Ico id="link" /><span data-copy-label="">نسخ الرابط</span></button>
+      <a className="art-btn" href={`https://wa.me/?text=${encodeURIComponent(post.title)}`} target="_blank" rel="noopener" data-wa=""><Ico id="wa" /><span>واتساب</span></a>
+    </>
+  );
 
   return (
-    <Shell current={BLOG}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-      <section className="ahero">
-        <div className="wrap">
-          <Crumbs items={[['المدونة', BLOG], post.title]} />
-          <h1>{h1}</h1>
-          <div className="ameta"><time dateTime={post.date}>{arDate(post.date)}</time><span className="dt"></span>بواسطة {post.authorName}</div>
-          <div className="atags">{post.tags.map((t) => <span className="tchip" key={t}>{t}</span>)}</div>
-          {post.image && !coverInContent && <div className="aimg"><img src={post.image} alt="" /></div>}
-        </div>
-      </section>
-      <section className="abody">
-        <div className="wrap agrid">
-          <div>
-            {/* WordPress content, as authored */}
-            <article className="prose" dangerouslySetInnerHTML={{ __html: html }} />
-            <div className="share"><b>شارك في نشر الموضوع</b>{share.map(([n, h]) => <a key={n} href={h} rel="noopener">{n}</a>)}</div>
+    <Frame current={BLOG} scripts={['site.js', 'blog.js']}
+      before={<>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
+        <div className="art-progress" aria-hidden="true"><i data-progress=""></i></div>
+      </>}>
+      <article className="art" data-article="">
+        <header className="art-head">
+          <div className="wrap">
+            <a className="art-back rv" href={BLOG}><Ico id="arrow" />المدونة</a>
+            <h1 className="rv" style={{ '--d': 1 } as React.CSSProperties}>{h1}</h1>
+            <ul className="art-meta rv" style={{ '--d': 2 } as React.CSSProperties}>
+              <li><Ico id="pen" />{post.authorName || 'فريق بينه'}</li>
+              <li><Ico id="calendar" /><time dateTime={post.date}>{niceDate(post.date)}</time></li>
+              <li><Ico id="clock" />{readTime(minutes)}</li>
+            </ul>
+            <div className="art-share rv" style={{ '--d': 3 } as React.CSSProperties} data-share="">{share}</div>
           </div>
-          <aside className="aside">
-            {toc.length > 0 && (
-              <nav className="toc" aria-label="محتويات المقال"><p>محتويات المقال</p>{toc.map((t) => <a key={t.id} href={`#${t.id}`}>{t.text}</a>)}</nav>
-            )}
-            <div className="aside-cta"><b>للحصول على استشارة قانونية متخصصة</b><p>حمّل تطبيق بينه الآن أو قم بزيارة الموقع الإلكتروني وتواصل مع محامٍ مختص.</p><a className="btn" href="https://bynh.go.link/1mPkZ"><span>حمل تطبيق بينه</span><Dm /></a></div>
-          </aside>
+        </header>
+
+        <div className="wrap art-grid">
+          <div className="art-main">
+            <div className="art-body" data-body="">
+              {post.image && !coverInContent && <figure><img src={post.image} alt="" fetchPriority="high" decoding="async" /></figure>}
+              {/* WordPress content, as authored */}
+              <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />
+            </div>
+            <div className="art-end">
+              <div className="art-share art-share--end" data-share="">
+                <p>شارك المقال</p>
+                {share}
+              </div>
+              <aside className="art-cta onink">
+                <img src="/assets/img/app-icon.png" width={96} height={96} alt="" loading="lazy" decoding="async" />
+                <div><h2>وش تنتظر؟</h2><p>حمّل التطبيق الآن</p></div>
+                <a className="btn btn--lg" href={APP}><span>تحميل التطبيق</span><Dm /></a>
+              </aside>
+            </div>
+          </div>
+          {toc.length >= 2 && (
+            <aside className="art-side">
+              <details className="art-toc" open data-toc="">
+                <summary><Ico id="list" /><span>محتويات المقال</span><Ico id="down" className="art-toc__v" /></summary>
+                <ol>{toc.map((t) => <li key={t.id} className="lv2"><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
+              </details>
+            </aside>
+          )}
         </div>
-      </section>
-      <section className="arel">
+      </article>
+
+      <section className="art-rel">
         <div className="wrap">
-          <header className="head head--split"><div><p className="kicker"><Dm />المدونة</p><h2 className="display">مقالات أخرى</h2></div><a className="btn btn--ghost" href={BLOG}><span>المزيد من مقالات بينه</span></a></header>
-          <div className="posts">{related.map((p) => <PostCard key={p.id} p={p} />)}</div>
+          <header className="art-rel__head">
+            <h2 className="display rv">مقالات ذات صلة</h2>
+            <a className="btn btn--ghost rv" href={BLOG}><span>كل المقالات</span></a>
+          </header>
+          <ul className="bl-grid">{related.map((p) => <Card key={p.id} p={p} />)}</ul>
         </div>
       </section>
-    </Shell>
+    </Frame>
   );
 }

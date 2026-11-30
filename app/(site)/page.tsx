@@ -1,8 +1,7 @@
-import { Nav, Footer } from '@/components/Chrome';
-import HomeScripts from '@/components/home/HomeScripts';
+import Frame from '@/components/design/Frame';
 import PageJsonLd from '@/components/PageJsonLd';
 import { postHref, arDate } from '@/components/PostCard';
-import { BEFORE_BLOG, AFTER_BLOG } from '@/components/home/markup';
+import { HOME_BEFORE_BLOG, HOME_AFTER_BLOG, DOCK } from '@/components/design/markup';
 import { getAllPosts, type PostLite } from '@/lib/posts';
 import { pageMeta } from '@/lib/seo';
 
@@ -38,20 +37,18 @@ function blogSection(posts: PostLite[]) {
 }
 
 /**
- * Homepage: the new design, rendered as its own HTML (components/home/markup.ts) so the design's scroll engine
- * (public/assets/js/main.js, plus Lenis and the 3D hero it loads) can drive it directly.
+ * Homepage: the new design, rendered as its own HTML (components/design/markup.ts) so the design's scroll engine
+ * (public/assets/js/main.js, plus Lenis via scroll.js and the 3D hero it loads) can drive it directly.
  */
 export default async function Home() {
   const latest = (await getAllPosts()).slice(0, 3);
   return (
-    <>
-      <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
-      <link rel="preload" as="image" href="/assets/img/app-phones.webp?v=4" />
-      <PageJsonLd path="/" />
-      <Nav home />
-      <main id="main" dangerouslySetInnerHTML={{ __html: BEFORE_BLOG + blogSection(latest) + AFTER_BLOG }} />
-      <Footer />
-      <HomeScripts />
-    </>
+    <Frame
+      current="/"
+      html={HOME_BEFORE_BLOG + blogSection(latest) + HOME_AFTER_BLOG}
+      scripts={['main.js']}
+      before={<><link rel="preload" as="image" href="/assets/img/app-phones.webp?v=4" /><PageJsonLd path="/" /></>}
+      after={<div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: DOCK }} />}
+    />
   );
 }

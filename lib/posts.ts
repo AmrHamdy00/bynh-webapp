@@ -14,7 +14,7 @@ export const POSTS_TAG = 'posts';
 
 export type PostLite = {
   id: number; slug: string; date: string; modified: string; title: string; excerpt: string;
-  image: string | null; imageSmall: string | null; tags: string[];
+  image: string | null; imageSmall: string | null; tags: string[]; minutes: number | null;
 };
 export type Post = PostLite & {
   content: string; seo: Seo; schema: unknown; authorName: string; readingMinutes: number | null;
@@ -43,14 +43,14 @@ async function tagMap(ids: number[]) {
 export const getAllPosts = unstable_cache(async (): Promise<PostLite[]> => {
   const rows = await db.select({
     id: s.posts.id, slug: s.posts.slug, title: s.posts.title, excerpt: s.posts.excerpt, publishedAt: s.posts.publishedAt, modifiedAt: s.posts.modifiedAt,
-    mPath: s.media.path, mSizes: s.media.sizes,
+    mPath: s.media.path, mSizes: s.media.sizes, minutes: s.posts.readingMinutes,
   }).from(s.posts).leftJoin(s.media, eq(s.media.id, s.posts.coverMediaId)).where(live()).orderBy(desc(s.posts.publishedAt), desc(s.posts.id));
   const tags = await tagMap(rows.map((r) => r.id));
   return rows.map((r) => {
     const m = r.mPath ? { path: r.mPath, sizes: r.mSizes || {} } : null;
     return {
       id: r.id, slug: r.slug, title: r.title, excerpt: r.excerpt.slice(0, 240), date: day(r.publishedAt), modified: day(r.modifiedAt),
-      image: pick(m, 'large', 'medium_large', 'full'), imageSmall: pick(m, 'medium_large', 'medium', 'large'), tags: tags.get(r.id) || [],
+      image: pick(m, 'large', 'medium_large', 'full'), imageSmall: pick(m, 'medium_large', 'medium', 'large'), tags: tags.get(r.id) || [], minutes: r.minutes,
     };
   });
 }, ['all-posts'], { tags: [POSTS_TAG], revalidate: 300 });
@@ -65,7 +65,7 @@ export const getPost = unstable_cache(async (slug: string): Promise<Post | null>
   const cats = await db.select({ name: s.categories.name }).from(s.postCategories).innerJoin(s.categories, eq(s.categories.id, s.postCategories.categoryId)).where(eq(s.postCategories.postId, p.id));
   return {
     id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, content: p.content, seo: p.seo, schema: p.schema, authorName: p.authorName,
-    readingMinutes: p.readingMinutes, date: day(p.publishedAt), modified: day(p.modifiedAt),
+    readingMinutes: p.readingMinutes, minutes: p.readingMinutes, date: day(p.publishedAt), modified: day(p.modifiedAt),
     publishedAt: p.publishedAt!.toISOString(), modifiedAt: p.modifiedAt.toISOString(), tags, categories: cats.map((c) => c.name),
     image: pick(m, 'large', 'medium_large', 'full'), imageSmall: pick(m, 'medium_large', 'medium', 'large'),
     cover: m ? { path: m.path, width: m.width, height: m.height, mime: m.mime } : null,
@@ -80,7 +80,7 @@ export async function getPostForPreview(id: number): Promise<Post | null> {
   const now = new Date().toISOString();
   return {
     id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, content: p.content, seo: p.seo, schema: null, authorName: p.authorName,
-    readingMinutes: p.readingMinutes, date: day(p.publishedAt ?? new Date()), modified: day(p.modifiedAt),
+    readingMinutes: p.readingMinutes, minutes: p.readingMinutes, date: day(p.publishedAt ?? new Date()), modified: day(p.modifiedAt),
     publishedAt: p.publishedAt?.toISOString() ?? now, modifiedAt: p.modifiedAt.toISOString(), tags: (await tagMap([p.id])).get(p.id) || [], categories: [],
     image: pick(m, 'large', 'medium_large', 'full'), imageSmall: pick(m, 'medium_large', 'medium', 'large'),
     cover: m ? { path: m.path, width: m.width, height: m.height, mime: m.mime } : null,
