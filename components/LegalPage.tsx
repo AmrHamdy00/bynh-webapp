@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { withToc } from '@/lib/content';
 import Shell from './Shell';
 import PageJsonLd from './PageJsonLd';
+import { PageHero, Dm } from './inner/ui';
 import type { PagePath } from '@/lib/seo';
 
 /** Legal documents (privacy, terms, provider agreement) — text verbatim from bynh.sa, kept in content/legal/*.html. */
@@ -11,18 +12,13 @@ export default function LegalPage({ file, title, crumb, path }: { file: string; 
   return (
     <Shell>
       <PageJsonLd path={path} />
-      <section className="phero">
-        <div className="wrap">
-          <nav className="crumbs" aria-label="مسار التنقل"><a href="/">الرئيسية</a><span>/</span><span>{crumb}</span></nav>
-          <h1 className="h1" style={{ fontSize: 'clamp(30px,4vw,52px)' }}>{title}</h1>
-        </div>
-      </section>
-      <section style={{ paddingBottom: 'clamp(64px,8vw,110px)' }}>
+      <PageHero small crumbs={[crumb]} kicker="بينه" title={title} />
+      <section className="abody abody--legal">
         <div className="wrap agrid legal">
           <article className="prose" dangerouslySetInnerHTML={{ __html: html }} />
           <aside className="aside">
             {toc.length > 0 && <nav className="toc" aria-label="المحتويات"><p>المحتويات</p>{toc.map((t) => <a key={t.id} href={`#${t.id}`}>{t.text}</a>)}</nav>}
-            <div className="aside-cta"><b>أسئلة عن الشروط؟</b><p>الدعم الفني: support@bynh.sa</p><a className="btn btn-w" href="/contact-us/">تواصل معنا</a></div>
+            <div className="aside-cta"><b>أسئلة عن الشروط؟</b><p>الدعم الفني: support@bynh.sa</p><a className="btn" href="/contact-us/"><span>تواصل معنا</span><Dm /></a></div>
           </aside>
         </div>
       </section>

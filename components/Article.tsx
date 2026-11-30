@@ -1,7 +1,8 @@
 import { getAllPosts, type Post, type PostLite } from '@/lib/posts';
 import { withToc, SITE_URL, encPath, postPath, decodeEntities, stripTags } from '@/lib/content';
 import { postJsonLd } from '@/lib/post-meta';
-import PostCard from './PostCard';
+import PostCard, { arDate } from './PostCard';
+import { Crumbs, Dm } from './inner/ui';
 import Shell from './Shell';
 import { BLOG } from './BlogList';
 
@@ -33,14 +34,14 @@ export default async function Article({ post }: { post: Post }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <section className="ahero">
         <div className="wrap">
-          <nav className="crumbs" aria-label="مسار التنقل"><a href="/">الرئيسية</a><span>/</span><a href={BLOG}>المدونة</a><span>/</span><span>{post.title}</span></nav>
+          <Crumbs items={[['المدونة', BLOG], post.title]} />
           <h1>{h1}</h1>
-          <div className="ameta"><time dateTime={post.date}>{post.date}</time><span className="dt"></span>بواسطة {post.authorName}</div>
+          <div className="ameta"><time dateTime={post.date}>{arDate(post.date)}</time><span className="dt"></span>بواسطة {post.authorName}</div>
           <div className="atags">{post.tags.map((t) => <span className="tchip" key={t}>{t}</span>)}</div>
           {post.image && !coverInContent && <div className="aimg"><img src={post.image} alt="" /></div>}
         </div>
       </section>
-      <section style={{ paddingTop: 0, paddingBottom: 0 }}>
+      <section className="abody">
         <div className="wrap agrid">
           <div>
             {/* WordPress content, as authored */}
@@ -51,13 +52,13 @@ export default async function Article({ post }: { post: Post }) {
             {toc.length > 0 && (
               <nav className="toc" aria-label="محتويات المقال"><p>محتويات المقال</p>{toc.map((t) => <a key={t.id} href={`#${t.id}`}>{t.text}</a>)}</nav>
             )}
-            <div className="aside-cta"><b>للحصول على استشارة قانونية متخصصة</b><p>حمّل تطبيق بينه الآن أو قم بزيارة الموقع الإلكتروني وتواصل مع محامٍ مختص.</p><a className="btn btn-w" href="https://bynh.go.link/1mPkZ">حمل تطبيق بينه</a></div>
+            <div className="aside-cta"><b>للحصول على استشارة قانونية متخصصة</b><p>حمّل تطبيق بينه الآن أو قم بزيارة الموقع الإلكتروني وتواصل مع محامٍ مختص.</p><a className="btn" href="https://bynh.go.link/1mPkZ"><span>حمل تطبيق بينه</span><Dm /></a></div>
           </aside>
         </div>
       </section>
-      <section className="sec">
+      <section className="arel">
         <div className="wrap">
-          <div className="blog-head"><div><span className="eyebrow">المدونة</span><h2 className="h2">مقالات أخرى</h2></div><a className="btn btn-s" href={BLOG}>المزيد من مقالات بينه</a></div>
+          <header className="head head--split"><div><p className="kicker"><Dm />المدونة</p><h2 className="display">مقالات أخرى</h2></div><a className="btn btn--ghost" href={BLOG}><span>المزيد من مقالات بينه</span></a></header>
           <div className="posts">{related.map((p) => <PostCard key={p.id} p={p} />)}</div>
         </div>
       </section>

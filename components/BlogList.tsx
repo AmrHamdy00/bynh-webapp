@@ -1,8 +1,9 @@
 import { getAllPosts, getTags, PER_PAGE } from '@/lib/posts';
-import PostCard, { postHref } from './PostCard';
+import PostCard, { postHref, arDate } from './PostCard';
 import BlogFilter from './BlogFilter';
 import Shell from './Shell';
 import PageJsonLd from './PageJsonLd';
+import { Crumbs, CloseCall, Dm, Ico } from './inner/ui';
 
 export const BLOG = '/المدونة/';
 const pageHref = (n: number) => (n === 1 ? BLOG : `${BLOG}page/${n}/`);
@@ -19,26 +20,29 @@ export default async function BlogList({ page }: { page: number }) {
   return (
     <Shell current={BLOG}>
       <PageJsonLd path="/المدونة/" />
-      <section className="bhero">
+      <section className="ph ph--blog">
         <div className="wrap">
-          <nav className="crumbs" aria-label="مسار التنقل"><a href="/">الرئيسية</a><span>/</span><span>المدونة</span>{page > 1 && <><span>/</span><span>صفحة {page}</span></>}</nav>
-          <h1 className="h1">المدونة</h1>
-          <p className="sub" style={{ marginInline: 'auto' }}>تطبيق بينه يقدم خدمة الاستشارات القانونية عبر ربط العملاء مع نخبة من المحامين المرخصين، بينه #درعك_وأمانك_القانوني</p>
+          <div className="ph__copy">
+            <Crumbs items={page > 1 ? [['المدونة', BLOG], `صفحة ${page}`] : ['المدونة']} />
+            <p className="kicker"><Dm />المدونة</p>
+            <h1 className="ph__h">المدونة</h1>
+            <div className="ph__p"><p>تطبيق بينه يقدم خدمة الاستشارات القانونية عبر ربط العملاء مع نخبة من المحامين المرخصين، بينه #درعك_وأمانك_القانوني</p></div>
+          </div>
           <BlogFilter tags={tags} />
         </div>
       </section>
-      <section style={{ paddingBottom: 0 }}>
+      <section className="blist">
         <div className="wrap" id="blogServer">
           {feat && (
             <div id="featured">
               <a className="feat" href={postHref(feat.slug)}>
                 <span className="img">{feat.image && <img src={feat.image} alt="" />}</span>
                 <span className="ft-tx">
-                  <span className="eyebrow">أحدث مقال</span>
-                  <time dateTime={feat.date}>{feat.date} / بواسطة فريق بينه</time>
+                  <span className="kicker"><Dm />أحدث مقال</span>
+                  <span className="post__meta"><time dateTime={feat.date}>{arDate(feat.date)}</time><span>فريق بينه</span></span>
                   <h2>{feat.title}</h2>
                   <p>{feat.excerpt}</p>
-                  <span className="more">اقرأ المقال <svg width="18" height="18"><use href="#i-arrow" /></svg></span>
+                  <span className="textlink"><span>اقرأ المقال</span><Ico id="arrow" /></span>
                 </span>
               </a>
             </div>
@@ -57,9 +61,7 @@ export default async function BlogList({ page }: { page: number }) {
           </nav>
         </div>
       </section>
-      <section className="sec" style={{ paddingTop: 'clamp(56px,6vw,88px)' }}>
-        <div className="wrap"><div className="cta-band"><div><h3>للحصول على استشارة قانونية متخصصة</h3><p>حمّل تطبيق بينه الآن أو قم بزيارة الموقع الإلكتروني وتواصل مع محامٍ مختص.</p></div><a className="btn btn-w" href="https://bynh.go.link/1mPkZ">حمل تطبيق بينه</a></div></div>
-      </section>
+      <CloseCall title="للحصول على استشارة قانونية متخصصة" text="حمّل تطبيق بينه الآن أو قم بزيارة الموقع الإلكتروني وتواصل مع محامٍ مختص." />
     </Shell>
   );
 }

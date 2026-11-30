@@ -39,7 +39,7 @@ export default function BlogFilter({ tags }: { tags: { name: string; count: numb
         <label className="sr" htmlFor="q" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>ابحث في المدونة</label>
         <input id="q" type="search" placeholder="ابحث في المدونة…" autoComplete="off" value={q}
           onChange={(e) => { setQ(e.target.value); if (!e.target.value) { setTerm(''); setPage(1); } }} />
-        <button className="btn btn-p" type="submit">بحث</button>
+        <button className="btn" type="submit"><span>بحث</span></button>
       </form>
       <div className="chips-row" role="group" aria-label="الوسوم">
         <button type="button" className="tchip" aria-pressed={!tag} onClick={() => { setTag(''); setPage(1); }}>الكل</button>

@@ -1,26 +1,57 @@
-// Ported from the approved prototype. Copy is verbatim from bynh.sa.
-/* eslint-disable react/no-unescaped-entities */
-import type { ReactNode } from 'react';
+// /استشارات-قانونية/ in the new design. Copy is verbatim from bynh.sa.
+import { PageHero, Duo, Stage, Dev, CloseCall, APP, Dm, Ico } from '@/components/inner/ui';
+
+/* small app-style screens (illustrations, like the homepage's consultation cards) */
+const ChatScreen = () => (
+  <div className="scr">
+    <div className="scr__top"><span className="scr__av">ب</span><b>محادثة نصية</b><Ico id="shield" /></div>
+    <div className="scr__body">
+      <i className="scr__b scr__b--th" style={{ width: '72%' }}></i>
+      <i className="scr__b scr__b--me" style={{ width: '56%' }}></i>
+      <span className="scr__file"><Ico id="contract" />مستند مرفق</span>
+      <i className="scr__b scr__b--th" style={{ width: '64%' }}></i>
+    </div>
+  </div>
+);
+const CalScreen = () => (
+  <div className="scr">
+    <div className="scr__top"><b>جلسة مجدولة</b><span className="scr__chip"><Ico id="calendar" />بموعد مسبق</span></div>
+    <div className="scr__cal">{['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map((d) => <b key={d}>{d}</b>)}{['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠', '١١', '١٢', '١٣', '١٤'].map((d) => <span key={d} className={d === '١٠' ? 'is-on' : undefined}>{d}</span>)}</div>
+  </div>
+);
 
 export default function ConsultationsPage() {
   return (
     <>
-<section className="phero">
-  <div className="wrap">
-    <nav className="crumbs" aria-label="مسار التنقل"><a href="/">الرئيسية</a><span>/</span><span>الاستشارات القانونية</span></nav>
-    <h1 className="h1" data-up>الاستشارات القانونية <span className="ac">من بينه</span></h1>
-    <p className="sub" data-up>إذا كنت تبحث عن نصيحة قانونية موثوقة أو استشارة محامي في مسألة قانونية مهمة،  فأنت هنا في المكان الصحيح!</p><p className="sub" data-up>في تطبيق بينه، نقدم لك خدمة استشارات قانونية تتيح لك الحصول على مشورتك القانونية من محامين متخصصين بكل سرعة وأمان، مع ضمان أعلى مستويات الخصوصية.</p><p className="sub" data-up>يتوفر في التطبيق نوعين رئيسيين من الاستشارات القانونية، يمكنك اختيار الأنسب لك بناء على احتياجك ورغبتك.</p>
-  </div>
-</section><section className="sec"><div className="wrap splits"><div className="split" data-up>
-  <div className="split-tx"><span className="num">01</span><h2>استشارة قانونية عن طريق محادثة نصية</h2><p>لطلب استشارتك القانونية وطرح أسئلتك حول موضوع معين، بعد اختيار نوع التخصص الذي تحتاجه، ستتمكن من الاطلاع على قائمة المحامين المتخصصين في موضوعك، واختيار محامي استشارة مناسب لك لمساعدتك.</p><p>تتم الاستشارات القانونية عبر الرسائل النصية ولا تدعم الاتصال، مع إمكانية إرسال الصور والمستندات المتعلقة بالقضية، مما يسهل على المحامي فهم التفاصيل وتقديم المشورة التي تحتاجها بكل دقة واحترافية.</p></div>
-  <div className="split-vis "><div className="xpcard"><div className="doc-h"><span className="ic"><svg width="18" height="18"><use href="#i-chat" /></svg></span><span><b>محادثة نصية</b><small>الرسائل النصية · الصور والمستندات</small></span></div><div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '14px' }}><div className="xbub th"><i style={{ width: '170px' }}></i><i style={{ width: '110px' }}></i></div><div className="xbub xme"><i style={{ width: '140px' }}></i></div><div className="xbub th" style={{ flexDirection: 'row', alignItems: 'center', gap: '8px' }}><svg width="18" height="18"><use href="#i-img" /></svg><i style={{ width: '70px' }}></i></div></div></div></div>
-</div><div className="split rev" data-up>
-  <div className="split-tx"><span className="num">02</span><h2>استشارة قانونية عن طريق جلسة صوتية/مرئية</h2><p>لطلب استشارتك القانونية وطرح أسئلتك بشكل فوري، بعد اختيارك لمدة الاستشارة ووصف موضوع الاستشارة القانونية، سيتم توصيلك بالمحامي المتواجد والمناسب لموضوعك للحصول على استشارتك خلال وقت قصير.</p><p>تتم الاستشارة الفورية عبر الصوت والصورة أو عبر الكتابة، مع إمكانية إرسال الصور والمستندات المتعلقة بالقضية مما يتيح لك الحصول على إجابات سريعة ودقيقة حسب احتياجاتك.</p></div>
-  <div className="split-vis t"><img src="/img/Header1.webp" alt="جلسة استشارة مرئية في تطبيق بينه" loading="lazy" style={{ width: 'min(420px,100%)', filter: 'drop-shadow(0 30px 40px rgba(8,58,81,.3))' }} /></div>
-</div><div className="split" data-up>
-  <div className="split-tx"><span className="num">03</span><h2>استشارة قانونية عن طريق جلسة مجدولة (بموعد مسبق)</h2><p>لطلب استشارتك القانونية وطرح أسئلتك في الوقت الذي يناسبك، يمكنك اختيار نوع التخصص القانوني الذي تحتاجه، ثم استعراض قائمة المحامين المتاحين وحجز جلسة استشارية في الموعد الذي تختاره مسبقا.</p><p>تتيح لك الاستشارة المجدولة تنظيم وقتك والتواصل مع المحامي مباشرة في الموعد المحدد، سواء عبر مكالمة صوتية أو مرئية أو من خلال الرسائل النصية، مع إمكانية إرسال الملفات والمستندات بشكل مسبق، ليكون المحامي مطّلعا على تفاصيل القضية وجاهزا لتقديم المشورة القانونية المناسبة.</p></div>
-  <div className="split-vis "><div className="xpcard"><div className="doc-h"><span className="ic"><svg width="18" height="18"><use href="#i-cal" /></svg></span><span><b>جلسة مجدولة</b><small>بموعد مسبق</small></span></div><div className="xcal"><span className="x">ح</span><span className="x">ن</span><span className="x">ث</span><span className="x">ر</span><span className="x">خ</span><span className="x">ج</span><span className="x">س</span><span>١</span><span>٢</span><span>٣</span><span>٤</span><span>٥</span><span>٦</span><span>٧</span><span>٨</span><span>٩</span><span className="on">١٠</span><span>١١</span><span>١٢</span><span>١٣</span><span>١٤</span></div></div></div>
-</div></div></section><section className="sec" style={{ paddingTop: '0' }}><div className="wrap"><div className="cta-band" data-up><div><h3>حمل تطبيق بينه</h3><p>هل الاستشارة برسوم أم مجانية؟ أسعار الاستشارات القانونية في بينه تبدأ من 100 ريال فقط، وتختلف حسب تقدير كل محامي لأتعابه، يمكنك الاطلاع عليها من التطبيق واختيار المناسب لك.</p></div><a className="btn btn-w" href="https://bynh.go.link/1mPkZ">حمل تطبيق بينه</a></div></div></section>
+      <PageHero
+        crumbs={['الاستشارات القانونية']}
+        kicker="الاستشارات"
+        title={<>الاستشارات القانونية <span>من بينه</span></>}
+        actions={<a className="btn btn--lg" href={APP}><span>تحميل التطبيق</span><Dm /></a>}
+      >
+        <p>إذا كنت تبحث عن نصيحة قانونية موثوقة أو استشارة محامي في مسألة قانونية مهمة،  فأنت هنا في المكان الصحيح!</p>
+        <p>في تطبيق بينه، نقدم لك خدمة استشارات قانونية تتيح لك الحصول على مشورتك القانونية من محامين متخصصين بكل سرعة وأمان، مع ضمان أعلى مستويات الخصوصية.</p>
+        <p>يتوفر في التطبيق نوعين رئيسيين من الاستشارات القانونية، يمكنك اختيار الأنسب لك بناء على احتياجك ورغبتك.</p>
+      </PageHero>
+
+      <section className="duos">
+        <div className="wrap">
+          <Duo n="01" title="استشارة قانونية عن طريق محادثة نصية" visual={<Stage><ChatScreen /></Stage>}>
+            <p>لطلب استشارتك القانونية وطرح أسئلتك حول موضوع معين، بعد اختيار نوع التخصص الذي تحتاجه، ستتمكن من الاطلاع على قائمة المحامين المتخصصين في موضوعك، واختيار محامي استشارة مناسب لك لمساعدتك.</p>
+            <p>تتم الاستشارات القانونية عبر الرسائل النصية ولا تدعم الاتصال، مع إمكانية إرسال الصور والمستندات المتعلقة بالقضية، مما يسهل على المحامي فهم التفاصيل وتقديم المشورة التي تحتاجها بكل دقة واحترافية.</p>
+          </Duo>
+          <Duo flip n="02" title="استشارة قانونية عن طريق جلسة صوتية/مرئية" visual={<Stage tall><Dev src="/assets/img/screen-front.jpg?v=1" alt="جلسة استشارة مرئية في تطبيق بينه" /></Stage>}>
+            <p>لطلب استشارتك القانونية وطرح أسئلتك بشكل فوري، بعد اختيارك لمدة الاستشارة ووصف موضوع الاستشارة القانونية، سيتم توصيلك بالمحامي المتواجد والمناسب لموضوعك للحصول على استشارتك خلال وقت قصير.</p>
+            <p>تتم الاستشارة الفورية عبر الصوت والصورة أو عبر الكتابة، مع إمكانية إرسال الصور والمستندات المتعلقة بالقضية مما يتيح لك الحصول على إجابات سريعة ودقيقة حسب احتياجاتك.</p>
+          </Duo>
+          <Duo n="03" title="استشارة قانونية عن طريق جلسة مجدولة (بموعد مسبق)" visual={<Stage><CalScreen /></Stage>}>
+            <p>لطلب استشارتك القانونية وطرح أسئلتك في الوقت الذي يناسبك، يمكنك اختيار نوع التخصص القانوني الذي تحتاجه، ثم استعراض قائمة المحامين المتاحين وحجز جلسة استشارية في الموعد الذي تختاره مسبقا.</p>
+            <p>تتيح لك الاستشارة المجدولة تنظيم وقتك والتواصل مع المحامي مباشرة في الموعد المحدد، سواء عبر مكالمة صوتية أو مرئية أو من خلال الرسائل النصية، مع إمكانية إرسال الملفات والمستندات بشكل مسبق، ليكون المحامي مطّلعا على تفاصيل القضية وجاهزا لتقديم المشورة القانونية المناسبة.</p>
+          </Duo>
+        </div>
+      </section>
+
+      <CloseCall text="هل الاستشارة برسوم أم مجانية؟ أسعار الاستشارات القانونية في بينه تبدأ من 100 ريال فقط، وتختلف حسب تقدير كل محامي لأتعابه، يمكنك الاطلاع عليها من التطبيق واختيار المناسب لك." />
     </>
   );
 }
