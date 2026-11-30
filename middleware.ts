@@ -90,5 +90,5 @@ async function handle(req: NextRequest): Promise<NextResponse> {
 
 export const config = {
   runtime: 'nodejs',
-  matcher: ['/((?!_next/static|_next/image|img/|wp-content/uploads/|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|img/|assets/|wp-content/uploads/|favicon.ico).*)'],
 };

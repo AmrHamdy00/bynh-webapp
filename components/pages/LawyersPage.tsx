@@ -25,7 +25,7 @@ export default function LawyersPage() {
 </div></div></section>
 <section className="sec"><div className="wrap">
   <div className="c"><span className="eyebrow" data-up>الثقة</span><h2 className="h2" data-up style={{ maxWidth: '24ch', marginInline: 'auto' }}>جميع المحامين المنضمين إلى بينه حاصلون على ترخيص من وزارة العدل في المملكة العربية السعودية،</h2><p className="sub" data-up>مما يضمن جودة الخدمة ويمنح العملاء الثقة، ويمنحك أنت فرصة التوسع والاستقرار المهني.</p></div>
-  <div className="stats" style={{ gridTemplateColumns: 'repeat(3,1fr)' }}>
+  <div className="xstats" style={{ gridTemplateColumns: 'repeat(3,1fr)' }}>
     <div><span>متوسط عدد العملاء شهرياً</span><b dir="ltr">+<span className="count" data-to="10000">10,000</span></b></div>
     <div><span>متوسط الزيارات الشهرية</span><b dir="ltr">+<span className="count" data-to="234000">234,000</span></b></div>
     <div><span>محامي مسجل</span><b dir="ltr">+<span className="count" data-to="1500">1,500</span></b></div>

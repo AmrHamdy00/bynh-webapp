@@ -14,7 +14,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 /** Shared root: font, language and direction. The public site and the admin each add their own chrome. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={plex.variable}>
+    <html lang="ar" dir="rtl" className={plex.variable} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

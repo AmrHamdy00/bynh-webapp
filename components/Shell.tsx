@@ -1,12 +1,11 @@
-import Header from './Header';
-import Footer from './Footer';
+import { Nav, Footer } from './Chrome';
 
-/** Page frame: header (with the current nav item marked), main content, footer. */
-export default function Shell({ current, children }: { current?: string; children: React.ReactNode }) {
+/** Inner-page frame in the new design: floating nav, main content, footer + phone dock. */
+export default function Shell({ children }: { current?: string; children: React.ReactNode }) {
   return (
     <>
-      <Header current={current} />
-      <main id="top">{children}</main>
+      <Nav />
+      <main id="main" className="inner">{children}</main>
       <Footer />
     </>
   );

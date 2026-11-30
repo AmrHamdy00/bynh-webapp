@@ -1,13 +1,14 @@
-import Icons from '@/components/Icons';
 import Behaviors from '@/components/Behaviors';
 import Tracker from '@/components/Tracker';
-import './globals.css';
 import Shell from '@/components/Shell';
+import { Sprite } from '@/components/Chrome';
+import './(site)/(inner)/inner.css';
 
 export default function NotFound() {
   return (
     <>
-    <Icons />
+    <link rel="stylesheet" href="/assets/css/main.css?v=37" precedence="base" />
+    <Sprite />
     <Shell>
       <section className="phero" data-notfound style={{ paddingBlock: 'clamp(80px,10vw,140px)' }}>
         <div className="wrap">

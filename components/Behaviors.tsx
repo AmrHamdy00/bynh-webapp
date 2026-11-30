@@ -15,19 +15,36 @@ export default function Behaviors() {
     const off: (() => void)[] = [];
     const on = (t: EventTarget, ev: string, fn: EventListener, o?: AddEventListenerOptions) => { t.addEventListener(ev, fn, o); off.push(() => t.removeEventListener(ev, fn)); };
 
-    /* header menu (under 1080px) */
-    const burger = $('#burger'), mnav = $('#mnav');
+    /* mobile menu (same behaviour as the homepage's main.js) */
+    const burger = $('.burger'), menuEl = $('#menu');
+    let menuOpen = false;
     const menu = (open: boolean) => {
-      if (!burger || !mnav) return;
-      document.body.classList.toggle('mopen', open);
+      if (!burger || !menuEl) return;
+      menuOpen = open;
+      if (open) menuEl.hidden = false;
+      requestAnimationFrame(() => menuEl.classList.toggle('is-open', open));
       burger.setAttribute('aria-expanded', String(open));
-      if (open) { mnav.removeAttribute('inert'); document.documentElement.style.overflow = 'hidden'; }
-      else { mnav.setAttribute('inert', ''); document.documentElement.style.overflow = ''; }
+      burger.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (!open) setTimeout(() => { if (!menuOpen) menuEl.hidden = true; }, 520);
     };
-    if (burger && mnav) {
-      on(burger, 'click', () => menu(!document.body.classList.contains('mopen')));
-      $$('a', mnav).forEach((a) => on(a, 'click', () => menu(false)));
-      on(window, 'keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') menu(false); });
+    if (burger && menuEl) {
+      on(burger, 'click', () => menu(!menuOpen));
+      $$('a', menuEl).forEach((a) => on(a, 'click', () => menu(false)));
+      on(window, 'keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape' && menuOpen) { menu(false); burger.focus(); } });
+    }
+
+    /* phone download dock: shown once the page is scrolled, hidden again over the footer */
+    const dock = $('[data-dock]'), foot = $('.foot');
+    if (dock) {
+      let shown = false;
+      const sync = () => {
+        const v = scrollY > innerHeight * 0.6 && (!foot || foot.getBoundingClientRect().top > innerHeight * 0.9);
+        if (v === shown) return;
+        shown = v; dock.classList.toggle('is-on', v); dock.setAttribute('aria-hidden', String(!v));
+        const a = $<HTMLAnchorElement>('a', dock); if (a) a.tabIndex = v ? 0 : -1;
+      };
+      on(window, 'scroll', sync, { passive: true }); sync();
     }
 
     /* FAQ: one open at a time */
