@@ -32,6 +32,18 @@ export const SPRITE = String.raw`
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.010M4.500 12h.010M4.500 17.500h.010"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.600"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.010"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.200"/><path d="M3 19.500c0-3.300 2.700-5.500 6-5.500s6 2.200 6 5.500M16 5.600a3.200 3.200 0 0 1 0 5.800M17.500 14.300c2.100.600 3.500 2.500 3.500 5.200"/></symbol>
+  <symbol id="i-touch" viewBox="0 0 24 24"><path d="M9 11.500V5.500a1.500 1.500 0 0 1 3 0V11l5.200 1.100c1 .200 1.800 1.100 1.800 2.200v1.200c0 3-2 5-5 5h-1.500c-1.500 0-2.600-.600-3.500-1.800L5.500 14.500c-.600-.800-.300-1.900.600-2.300.700-.300 1.400-.100 1.900.400l1 1"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="m4 7.500 8 6 8-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 8.500V6.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-insta" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.500"/><circle cx="12" cy="12" r="3.700"/><path d="M16.800 7.200h.010"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.300 11v5.500M8.300 7.800v.010M12 16.500V11M12 13.300a2.200 2.200 0 0 1 4.400 0v3.200"/></symbol>
+  <symbol id="i-xcom" viewBox="0 0 24 24"><path d="M5 4.500h3.300L19 19.500h-3.300L5 4.500ZM18.500 4.500l-5.700 6.500M11.200 13 5.500 19.500"/></symbol>
+  <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M14.500 20.500v-7h2.300l.500-3h-2.800V8.800c0-.900.400-1.500 1.600-1.500h1.400V4.700c-.600-.100-1.400-.200-2.200-.200-2.300 0-3.800 1.400-3.800 3.900v2.100H9v3h2.500v7"/></symbol>
+  <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M13.500 4v10.800a3.300 3.300 0 1 1-3.300-3.300M13.500 4c.300 2.400 1.900 4 4.500 4.300"/></symbol>
 `;
 
 export const TOP = String.raw`

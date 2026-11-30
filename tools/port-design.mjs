@@ -79,7 +79,15 @@ const join_ = read('join-lawyer/index.html');
 // icons: the home set, plus the ones the blog builder adds and the ones this app's older pages use
 const BLOG_ICONS = readFileSync(join(SITE, '../tools/blog_pages.py'), 'utf8').match(/EXTRA_ICONS = '''([\s\S]*?)'''/)[1];
 let sprite = between(home, '<svg class="sprite" aria-hidden="true">', '</svg>\n\n<a class="skip"');
-for (const sym of BLOG_ICONS.match(/<symbol[\s\S]*?<\/symbol>/g)) if (!sprite.includes(`id="${sym.match(/id="([^"]+)"/)[1]}"`)) sprite += '\n  ' + sym;
+// …and every symbol the other pages define in their own sprite (contact: mail, copy, social icons; about: eye, target…)
+const pageSprites = ['about/index.html', 'faq/index.html', 'contact/index.html', 'join-lawyer/index.html']
+  .map((f) => between(read(f), '<svg class="sprite"', '</svg>')).join('\n');
+for (const sym of (BLOG_ICONS + pageSprites).match(/<symbol[\s\S]*?<\/symbol>/g)) if (!sprite.includes(`id="${sym.match(/id="([^"]+)"/)[1]}"`)) sprite += '\n  ' + sym;
+
+for (const f of ['index.html', 'about/index.html', 'faq/index.html', 'contact/index.html', 'join-lawyer/index.html']) {
+  const missing = [...new Set([...read(f).matchAll(/href="#(i-[\w-]+)"/g)].map((m) => m[1]))].filter((id) => !sprite.includes(`id="${id}"`));
+  if (missing.length) throw new Error(`${f} uses icons missing from the set: ${missing.join(' ')}`);
+}
 
 const top = fix(between(join_, '<a class="skip"', '<main id="main">', false).replace(/^/, '<a class="skip"'))
   .replace(/ aria-current="page"/g, '');
