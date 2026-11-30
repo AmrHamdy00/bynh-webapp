@@ -13,12 +13,14 @@ React hydrates (earlier = hydration error 418). The blog section is filled from 
 the live site's ("تحتاج استشارة أو خدمة قانونية؟", inside the line under the big number; the number is a <p>) —
 `tools/port-home-design.mjs` re-applies this. Inner pages are rebuilt in the same style from shared blocks in
 `components/inner/ui.tsx` (PageHero, Head, Card, Duo, Stage, Dev phone frame, CloseCall) + `app/(site)/(inner)/inner.css`;
-all copy/h1/links unchanged. SEO compare vs baseline after the redesign: 489 URLs, 0 blocking, 20 warnings (same set as before).
+all copy/h1/links unchanged.
 Design notes from its README: font licence not verified; "٧٠٠٠ محامي" unverified; mock-ups in the cards are illustrations.
 This design brings Lenis and the Thmanyah font (supersedes the earlier "no Lenis" / IBM Plex rules for the public site).
 
 ## User rules
-- Design: modelled on the Ostack template (ostack.webflow.io) with Bynh tokens — navy `#083A51`, IBM Plex Sans Arabic, RTL. Never animate Arabic per letter; no Lenis.
+- Design: the user's own homepage design (see "New UI") — navy `#083A51`, Thmanyah Serif Text, RTL; inner pages follow it. Never animate Arabic per letter. (The older Ostack/IBM Plex/no-Lenis rules applied to the previous design; the admin still uses IBM Plex.)
+- SEO: every h1, title, description, canonical, OG and JSON-LD must match live bynh.sa; re-run the SEO compare after any public-page change.
+- Article links in post bodies are blue (#1565C0); an article doesn't show the featured image when its content opens with its own image.
 - Copy is verbatim from bynh.sa — never invent marketing copy. Every old bynh.sa URL must keep working at its original address.
 - External apps stay external: `bynh.go.link/1mPkZ` (app), `client.bynh.app`, `lawyers.bynh.app/register/step-one`, `wa.me/966920033469`.
 - Short replies, results over explanations; the user sometimes writes in Egyptian Arabic. Security "to the max level". Don't push/PR unless asked (pushing to `main` of the repo above was requested and is the norm now).
@@ -26,8 +28,16 @@ This design brings Lenis and the Thmanyah font (supersedes the earlier "no Lenis
 ## State (all done, tested, pushed)
 - **Public site** reads posts from PostgreSQL (cached rendering, `revalidateTag('posts')` on publish). Yoast-identical metadata + JSON-LD,
   Yoast sitemap URLs (`/sitemap_index.xml`, `/post-sitemap.xml`, `/page-sitemap.xml`), `/feed/`, legacy WP URLs in `middleware.ts`.
-- **SEO parity**: `seo/baseline.json` = snapshot of the live WordPress (489 URLs). `npm run seo:compare` → 0 blocking, 20 intended warnings.
-- **Importer** `npm run import:wp`: 456 posts, Yoast SEO, page SEO (17 WP pages), 2177 media records, 33,262 files (5.4 GB) to `UPLOAD_DIR`
+- **SEO parity (30 Nov, after the redesign)**: fresh snapshot of live bynh.sa (490 URLs) vs staging → **489 identical, 0 blocking, 1 intended**
+  (`/training/` = empty WP page with a broken `[svt_training]` shortcode → 301 to `/`). Fixed on the way: homepage/about/blog h1 exactly as live
+  (incl. tatweel), blog lists 25 posts per page like WordPress (`PER_PAGE`), `article:modified_time` only when modified ≠ published (Yoast),
+  homepage keeps its modified time. Human-readable PDF: `docs/reports/bynh-seo-report-2026-11-30.pdf`.
+  How to run: `NODE_USE_ENV_PROXY=1 node scripts/seo/snapshot.mjs --base https://bynh.sa --out seo/live-today.json` then
+  `node scripts/seo/snapshot.mjs --base <site> --urls seo/live-today.json --out seo/staging.json` and
+  `node scripts/seo/compare.mjs seo/live-today.json seo/staging.json`. `seo/baseline.json` (23 Nov) is the committed snapshot; others are gitignored.
+  Note: bynh.sa was intermittently down (504/524) on 30 Nov; if the snapshot fails at wp-json, use `--urls seo/baseline.json`.
+- **Importer** `npm run import:wp`: 457 posts (30 Nov), `--only-new` adds new WP posts without touching existing rows (staging builds run it
+  every deploy via `scripts/vercel-build.sh`), Yoast SEO, page SEO (17 WP pages), 2177 media records, 33,262 files (5.4 GB) to `UPLOAD_DIR`
   at identical `/wp-content/uploads/...` paths. 14 files 404 on WordPress itself (already broken). Must run while WordPress is live.
 - **Admin** (`app/admin`, only on `admin.*` host): argon2id + mandatory TOTP + recovery codes, hashed sessions, lockouts, nonce CSP, roles
   (admin/editor/author), audit log, users page. Posts (Tiptap 3 editor + HTML mode, sanitize-html allow-list, untouched imported HTML kept
@@ -53,7 +63,7 @@ npm install && npm run db:migrate
 NODE_USE_ENV_PROXY=1 npm run import:wp -- --no-download   # records only (fast); drop the flag to fetch 5.4 GB of media (~25 min, run in background)
 npm run build && npm start   # dashboard: http://admin.localhost:3000 ; npm run admin:create -- <user> "<name>" admin
 ```
-Gotchas learned: the local PostgreSQL in the container stops when the container restarts (restart with pg_ctl as above); Node needs `NODE_USE_ENV_PROXY=1` to reach bynh.sa through the container proxy; don't use `redirect()` inside server actions
+Gotchas learned: after importing into an empty local DB, `rm -rf .next` before building (Next's data cache keeps the empty page-SEO results); the local PostgreSQL in the container stops when the container restarts (restart with pg_ctl as above); Node needs `NODE_USE_ENV_PROXY=1` to reach bynh.sa through the container proxy; don't use `redirect()` inside server actions
 (behind proxies Next fetches the target over HTTP) — actions return `{ go }` and the client navigates; browsers send CRLF in form fields;
 middleware and routes share caches only via `globalThis`; headless Chromium drops exit beacons (tracker also sends read milestones).
 
@@ -87,3 +97,5 @@ middleware and routes share caches only via `globalThis`; headless Chromium drop
 3. Countries in analytics need nginx GeoIP (`X-Country-Code` header).
 4. Real customer photos and an official logo SVG (hero avatars are stock; logo is `public/img/mark.png`).
 5. The user said they have "many more requirements" — ask for them.
+6. Confirm with the owner: Thmanyah font licence for web use, the "٧٠٠٠ محامي" figure (meta description says 4000).
+7. Vercel API: reading encrypted env values (e.g. the staging DB URL) was refused by the session's permission classifier — ask the user before needing it.
