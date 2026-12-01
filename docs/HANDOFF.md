@@ -93,6 +93,23 @@ posts at `/<slug>/`, pictures from the DB) and writes `components/design/markup.
 - Next step at high traffic: analytics `events` grows by millions of rows/month — add daily rollups + raw-event retention before
   reports slow down.
 
+## Analytics rollups + Docker (1 Dec 2026)
+- **Rollups:** `analytics_daily` (one row per Riyadh day × kind × key) + `analytics_state` (migration 0002). `lib/analytics-agg.ts` is
+  the single aggregation: the job stores it for finished days, reports compute it live for not-yet-rolled days (today), so reports are
+  complete and consistent. `lib/analytics-rollup.ts` rolls up + deletes raw events older than `ANALYTICS_RAW_DAYS` (90), never before
+  their day is rolled. Runs hourly in the Node server (`instrumentation.ts`), daily on Vercel (`vercel.json` cron → `/api/cron/analytics/`,
+  needs `CRON_SECRET` in the Vercel env — **not set yet**, setting it via the API was refused by the permission check), or
+  `npm run analytics:rollup`. Verified on 470k synthetic events: pageviews/clicks/404s identical to the old raw queries, 30-day report
+  1.3 s → 0.14 s, unchanged after pruning. Visitor salt now rotates at Riyadh midnight (daily visitor sums exact). Funnels use raw events
+  (last 90 days, noted on the page).
+- **Docker:** `docker compose up -d --build` runs db (non-superuser app role via `docker/db-init.sh`), app (`docker/entrypoint.sh`:
+  migrate + lockdown, first-start WordPress import, bootstrap admin, WebP, server), nginx (`docker/nginx/start.sh` adapts
+  `deploy/nginx.conf`; cert = custom → Let's Encrypt → self-signed), certbot (auto issue/renew), backup (nightly DB + new uploads,
+  14 days, `./backups`). Image is built without a DB (`BUILD_WITHOUT_DB`, `lib/db/cache.ts`; prerendered pages dropped). Settings:
+  `.env.docker.example` → `.env`. Tested end to end in the cloud container (Docker Hub was rate-limited there; images were pulled from
+  mirror.gcr.io and the proxy CA added via a test-only override — not needed on a normal server).
+- Fixed on the way: reading-depth tracking on the redesigned post page; the registration honeypot widened the page on phones (RTL).
+
 ## Recreating the dev environment in a cloud session
 Nothing outside git survives (DB, media). In a fresh container:
 ```bash

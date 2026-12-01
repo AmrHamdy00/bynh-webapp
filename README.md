@@ -1,125 +1,277 @@
-# bynh.sa — website + admin dashboard
+# bynh.sa — website and dashboard
 
-One Next.js 15 app on Node, PostgreSQL, behind nginx. It replaces WordPress completely.
+The new bynh.sa: the public website and blog, plus a private dashboard at **admin.bynh.sa** for writing posts, managing
+SEO and reading visitor analytics. It replaces WordPress completely while keeping every old address working, so Google
+rankings are kept.
 
-```
-visitor ──▶ nginx ──▶ Next.js (127.0.0.1:3000) ──▶ PostgreSQL
-            │  bynh.sa        public pages: pre-rendered + cached HTML (fast as static, same URLs as WordPress)
-            │  admin.bynh.sa  dashboard: posts, media, SEO, redirects, analytics, funnels, leads, users
-            └─ /wp-content/uploads/ served from disk (the 33k files imported from WordPress, same paths)
-```
+**What's inside:** a Next.js app (Node.js), a PostgreSQL database and nginx in front. Docker runs all of it with one
+command, including HTTPS certificates and nightly backups.
 
-## Run it locally
+---
+
+## Contents
+
+1. [Run it on a server with Docker](#1-run-it-on-a-server-with-docker) ← start here
+2. [Everyday tasks](#2-everyday-tasks): updates, logs, backups, restore
+3. [Before switching bynh.sa to the new site](#3-before-switching-bynhsa-to-the-new-site)
+4. [Work on the code on your computer](#4-work-on-the-code-on-your-computer)
+5. [Other ways to host it](#5-other-ways-to-host-it): plain server, Vercel test copy
+6. [How it works](#6-how-it-works): SEO, security, analytics, performance, code map
+7. [Troubleshooting](#7-troubleshooting)
+
+---
+
+## 1. Run it on a server with Docker
+
+**You need:** a Linux server with [Docker](https://docs.docker.com/engine/install/) (2 CPUs and 4 GB RAM are plenty),
+ports 80 and 443 open, and DNS records for `bynh.sa`, `www.bynh.sa` and `admin.bynh.sa` pointing to the server.
+
+**Step 1 — get the code**
 
 ```bash
-docker compose up -d db                      # PostgreSQL 16 on 127.0.0.1:5432 (or use your own)
-cp .env.example .env.local                   # then set APP_SECRET:  openssl rand -base64 48
-                                             #           PUBLIC_ORIGIN=http://localhost:3000
+git clone https://github.com/AmrHamdy00/bynh-webapp.git && cd bynh-webapp
+```
+
+**Step 2 — fill in the settings**
+
+```bash
+cp .env.docker.example .env
+nano .env
+```
+
+Fill in these five lines (the file explains every other setting):
+
+| Setting | What to put |
+|---|---|
+| `APP_SECRET` | run `openssl rand -base64 48` and paste the result. **Keep a copy somewhere safe.** |
+| `DB_PASSWORD` | run `openssl rand -hex 24` and paste the result |
+| `POSTGRES_ADMIN_PASSWORD` | run `openssl rand -hex 24` and paste the result |
+| `LETSENCRYPT_EMAIL` | your email, for the free HTTPS certificate |
+| `ADMIN_BOOTSTRAP_USER` | the username of the first dashboard account, e.g. `amr` |
+
+If the domain goes through Cloudflare (orange cloud), also set `BEHIND_CLOUDFLARE=1`.
+
+**Step 3 — start**
+
+```bash
+docker compose up -d --build
+```
+
+The first start takes a few minutes. It:
+- builds the site;
+- creates and secures the database;
+- copies all posts and SEO data from the old WordPress (it must still be online);
+- creates your dashboard account;
+- requests the HTTPS certificate.
+
+**Step 4 — sign in**
+
+```bash
+docker compose logs app | grep -A4 "first admin"     # shows your one-time password
+```
+
+Open **https://admin.bynh.sa** and sign in with that username and password. You'll be asked to:
+1. scan a QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy…);
+2. save 10 recovery codes (shown only once);
+3. choose your own password.
+
+**Step 5 — copy the images (once, ~25 minutes, ~5 GB)**
+
+```bash
+docker compose exec app npm run import:wp -- --only-new     # downloads every image; never changes existing posts
+docker compose exec app npm run media:webp                  # makes the small WebP versions
+```
+
+Until this is done, set `MEDIA_FALLBACK_ORIGIN=https://bynh.sa` in `.env` so images still load from the old site.
+
+That's it. The site is at https://bynh.sa.
+
+### What runs (all automatic)
+
+| Part | Job |
+|---|---|
+| `db` | PostgreSQL. Data lives in a Docker volume and survives restarts and updates. |
+| `app` | The website and dashboard. On every start it updates the database safely. Every hour it summarizes analytics. |
+| `nginx` | HTTPS, compression, page caching, serving images, blocking WordPress attack paths. |
+| `certbot` | Gets the HTTPS certificate and renews it before it expires. |
+| `backup` | Every night (~03:15 Riyadh) saves the database and new images to `./backups`, keeping 14 days. |
+
+---
+
+## 2. Everyday tasks
+
+| I want to… | Run |
+|---|---|
+| Update to the latest code | `git pull && docker compose up -d --build` |
+| See what's happening | `docker compose ps` · `docker compose logs -f app` |
+| Restart everything | `docker compose restart` |
+| Add a dashboard user | in the dashboard: **المستخدمون** (or `docker compose exec app npm run admin:create -- <username> "<name>" editor`) |
+| Back up right now | `docker compose exec backup sh -c 'pg_dump -h db -U bynh -d bynh -Fc -f /backups/db-manual.dump'` |
+| Pull new posts from the old WordPress | `docker compose exec app npm run import:wp -- --no-download --only-new` |
+
+**Backups:** `./backups/db-YYYY-MM-DD.dump` (database) and `uploads-YYYY-MM-DD.tgz` (images added that day). Copy the
+folder off the server regularly (e.g. to cloud storage). A backup kept only on the same server doesn't protect against
+losing that server.
+
+**Restore a backup** (replaces the current database):
+
+```bash
+docker compose stop app
+docker compose exec -T db dropdb -U postgres bynh
+docker compose exec -T db createdb -U postgres -O bynh bynh
+docker compose exec -T db pg_restore -U postgres -d bynh --no-owner --role=bynh < backups/db-2026-12-01.dump
+docker compose start app
+```
+
+**Never lose `APP_SECRET`.** It encrypts the authenticator codes. With a different secret, everyone has to set up
+their authenticator again (an admin can reset it from the users page).
+
+---
+
+## 3. Before switching bynh.sa to the new site
+
+1. Run the SEO check (below) against the new server and make sure it says **0 blocking**.
+2. Switch DNS. Then in Google Search Console, submit `https://bynh.sa/sitemap_index.xml`.
+3. For the first weeks, check **روابط مكسورة** (broken links) in the dashboard and add redirects for anything listed.
+
+**SEO check:** it compares every old address (about 490: posts, pages, blog pages, feed, sitemaps): status, title,
+description, canonical, robots, Open Graph, dates, h1 and structured data.
+
+```bash
+npm run seo:snapshot -- --base https://<new-server> --urls seo/baseline.json --out seo/new.json
+npm run seo:compare  -- seo/baseline.json seo/new.json --html seo/report.html     # open seo/report.html
+```
+
+`seo/baseline.json` is a snapshot of the live WordPress site. To take a fresh one:
+`npm run seo:snapshot -- --base https://bynh.sa --out seo/live.json`.
+
+---
+
+## 4. Work on the code on your computer
+
+You need Node.js 22 and Docker (for the database).
+
+```bash
+docker compose up -d db                          # just the database, on 127.0.0.1:5432
+cp .env.example .env.local                       # set APP_SECRET (openssl rand -base64 48)
+                                                 # and PUBLIC_ORIGIN=http://localhost:3000
 npm install
-npm run db:migrate                           # create tables
-npm run import:wp                            # copy posts, SEO, pages SEO and all media from bynh.sa (~5 GB, re-runnable)
-npm run admin:create -- yourname "Your Name" admin   # prints a one-time password
-npm run build && npm start                   # production mode (or: npm run dev)
+npm run db:migrate                               # create the tables
+npm run import:wp -- --no-download               # posts + SEO from bynh.sa (add MEDIA_FALLBACK_ORIGIN=https://bynh.sa for images)
+npm run admin:create -- me "My Name" admin       # prints a one-time password
+npm run dev                                      # or: npm run build && npm start
 ```
 
-- Public site: http://localhost:3000
-- Dashboard: **http://admin.localhost:3000** (browsers resolve `*.localhost` to your machine). First sign-in asks you to scan a QR code with an
-  authenticator app (Google/Microsoft Authenticator, Authy…), shows 10 recovery codes once, then asks for a new password.
+- Website: http://localhost:3000
+- Dashboard: http://admin.localhost:3000 (works in any browser; `*.localhost` always means your own computer)
 
-## Prove SEO is preserved (run before going live)
+**Tests** (with the site running; each needs a fresh account, because repeated sign-ins trip the brute-force protection):
 
 ```bash
-npm run seo:snapshot -- --base https://bynh.sa --out seo/baseline.json          # what Google sees today (already in the repo)
-npm run seo:snapshot -- --base http://localhost:3000 --urls seo/baseline.json --out seo/local.json
-npm run seo:compare -- seo/baseline.json seo/local.json --html seo/report.html  # exit code 1 if anything blocking
+npm run admin:create -- t1 "Test" admin   # then: ADMIN_USER=t1 ADMIN_PASS='<printed password>' node tests/admin-auth.e2e.mjs
+#  same for tests/admin-content.e2e.mjs and tests/analytics.e2e.mjs
 ```
 
-Checks every old URL (489: posts, pages, blog pages, tag/category/author archives, feed, sitemaps): status, title, description,
-canonical, robots, Open Graph, article dates, h1 and JSON-LD types. Current result: **0 blocking differences**; the 20 warnings are
-intended (redesigned h1s on a few pages, /training/ → 301, article dates Yoast didn't print).
+**The design** comes from the designer's static site (the "bynh-website" handover). To bring in a new version:
+`node tools/port-design.mjs <path-to>/bynh-website/site`. Then raise the version numbers in
+`components/design/script-list.ts` (scripts) and `CSS_V` in `components/Chrome.tsx` (styles).
 
-What keeps rankings:
-- every post at the same `/<arabic-slug>/`, same publish date, Yoast title/description/canonical/robots/OG/Twitter and the original
-  Yoast JSON-LD graph (regenerated in the same shape once a post is edited);
-- `/sitemap_index.xml`, `/post-sitemap.xml`, `/page-sitemap.xml` (with images) and `/feed/` at their WordPress addresses;
-- tag/category/author archives (all `noindex` on WordPress) → 301 to the blog; `/?s=` → blog search; `/?p=ID` → the post;
-  `/wp-admin`, `*.php` → 410; dropped pages → 301 (managed in the dashboard under «التحويلات»);
-- changing a live post's address, or deleting it, adds a 301 automatically; the 404 report lists broken URLs to redirect.
+---
 
-## End-to-end tests (need a running server and a fresh account each)
+## 5. Other ways to host it
 
-```bash
-npm run admin:create -- t1 "Test" admin    && ADMIN_USER=t1 ADMIN_PASS='…' node tests/admin-auth.e2e.mjs
-npm run admin:create -- t2 "Test" editor   && ADMIN_USER=t2 ADMIN_PASS='…' node tests/admin-content.e2e.mjs
-npm run admin:create -- t3 "Test" editor   && ADMIN_USER=t3 ADMIN_PASS='…' node tests/analytics.e2e.mjs
-```
-(Repeated failed logins trip the rate limiter by design; locally clear it with `delete from login_attempts`.)
+### A plain Linux server (no Docker)
 
-## Security
+The same pieces, installed by hand. The files are in `deploy/`.
 
-| Layer | What |
+1. Install Node 22, PostgreSQL 16 and nginx. Create a `bynh` user, put the code in `/opt/bynh-web`, and create
+   `/var/lib/bynh/uploads` for images.
+2. Create `.env.production` from `.env.example`. Set `TRUST_PROXY=1` plus a real `APP_SECRET`, `DATABASE_URL` and `UPLOAD_DIR`.
+3. `npm ci && npm run db:migrate && npm run build`. Then copy `deploy/bynh-web.service` to `/etc/systemd/system/`
+   and run `systemctl enable --now bynh-web`.
+4. Copy `deploy/nginx.conf` into nginx and get a certificate for the three names (e.g. with certbot).
+   Behind Cloudflare, also include `deploy/cloudflare-realip.conf`. Then `nginx -t && systemctl reload nginx`.
+5. Updates: `scripts/deploy.sh`. Backups: run `scripts/backup.sh` nightly from cron.
+
+### Vercel (the current test copy)
+
+Every push to `main` updates https://bynh-staging.vercel.app (dashboard: https://bynh-staging-admin.vercel.app).
+
+- It never touches bynh.sa: pages are `noindex` and images load from the live site.
+- Settings live in the Vercel project: database and image storage come from the Vercel integrations, and `STAGING=1`.
+- The daily analytics summary there needs `CRON_SECRET` set in the project's environment variables
+  (`openssl rand -hex 32`).
+
+Limits of the test copy: uploads up to 4.5 MB, rate limits per server instance, data stored in Frankfurt.
+
+---
+
+## 6. How it works
+
+### SEO is kept
+- Every post keeps its address (`/<arabic-slug>/`), date, and the exact Yoast title, description, canonical, Open Graph
+  and structured data. Pages and h1 headings match the old site.
+- Sitemaps (`/sitemap_index.xml`, `/post-sitemap.xml`, `/page-sitemap.xml`) and `/feed/` are at their WordPress addresses.
+- Old WordPress addresses lead somewhere sensible:
+  - tag/category/author archives → the blog;
+  - `/?s=` → blog search;
+  - `/?p=123` → the post;
+  - `/wp-admin` and `*.php` → "gone".
+- Changing a post's address or deleting it adds a redirect automatically. You can manage redirects in the dashboard
+  (**التحويلات**).
+
+### Security
+| Area | Protection |
 |---|---|
-| Sign-in | argon2id passwords (12+ chars, policy), **mandatory authenticator app** (TOTP, replay-proof), 10 hashed single-use recovery codes |
-| Sessions | 256-bit tokens, only SHA-256 stored; `__Host-` HttpOnly Secure SameSite=Strict cookie on admin.bynh.sa only; 30 min idle / 12 h max; new token after each step; password change signs out everywhere |
-| Brute force | per-IP and per-account limits, escalating account lock, nginx `limit_req` on the login page, uniform error messages and timing |
-| Isolation | admin only on `admin.bynh.sa` (404 on the public host), noindex, `frame-ancestors 'none'`, strict nonce-based CSP, optional IP allow-list (env or nginx) |
+| Sign-in | strong passwords (argon2id), a **required authenticator app**, single-use recovery codes, lock after repeated wrong codes |
+| Dashboard | only on admin.bynh.sa (hidden on the public site), strict browser security rules (CSP), sessions expire after 30 min idle / 12 h |
 | Roles | admin (everything) · editor (all content, SEO, redirects, leads) · author (own drafts only) |
-| Content | every saved article body passes an HTML allow-list (no scripts, event handlers, `javascript:` links); untouched imported HTML is kept byte-for-byte |
-| Uploads | type detected from bytes, images decoded and re-encoded (EXIF/GPS and hidden payloads dropped), SVG/HTML refused, 10 MB cap, nginx never executes anything in uploads |
-| Forms/API | same-origin checks (CSRF), honeypot + rate limits on the registration form, CSV export protected against formula injection |
-| Audit | every sign-in, failure, lock, publish, delete, role change, export is logged with time and IP («سجل النشاط») |
-| Secrets | `APP_SECRET` encrypts authenticator secrets (AES-256-GCM); app refuses to start in production without it |
+| Content | post HTML is cleaned of scripts; uploaded images are re-encoded; SVG/HTML uploads refused |
+| Database | the app is the only thing that can read it (row-level security on every table, no public access) |
+| Audit | every sign-in, publish, delete, role change and export is logged (**سجل النشاط**) |
 
-## Analytics (first-party, no cookies)
+### Analytics (private, no cookies)
+The site counts visits itself. No Google Analytics, no cookies, no stored IP addresses. It records:
+- pageviews and where visitors came from;
+- devices;
+- how far people read each article and how long they stayed;
+- clicks: app download, WhatsApp, login…;
+- registrations and broken links;
+- funnels.
 
-`components/Tracker.tsx` (~2 KB) → `/api/collect/` → `events` table. Pageviews, sources/UTM, devices, countries (if nginx passes
-GeoIP), reading depth and completion per article, engaged time, clicks (app download, WhatsApp, client login, lawyer sign-up, phone,
-outbound), registration conversions, 404s, and funnels. Visitors are counted with a daily-rotating salted hash — no cookie, no raw IP
-stored, Do-Not-Track/GPC honoured.
+Every hour, finished days are summarized into daily totals, so reports stay fast. Detailed events are kept for 90 days
+(`ANALYTICS_RAW_DAYS`), which only funnels need; the daily totals are kept forever.
 
-## Deploy on the server
+### Performance
+- **Pages are cached:** nginx (or Vercel's CDN) serves cached pages, so the app builds each page at most about once a
+  minute however many people visit. Tested at over 1,000 pages per second on a small server.
+- **Images:** a WebP copy, about 85% smaller, goes to browsers that support it, at the same address.
+- **3D phones on the home page:** only on devices that can draw them smoothly.
 
-1. Install Node 22, PostgreSQL 16, nginx. Create user `bynh`, clone to `/opt/bynh-web`, uploads dir `/var/lib/bynh/uploads`
-   (copy `storage/uploads/` there, or run `npm run import:wp` on the server with `UPLOAD_DIR` set).
-2. `.env.production` from `.env.example` (`TRUST_PROXY=1`, real `APP_SECRET`, `DATABASE_URL`, `UPLOAD_DIR`).
-3. `npm ci && npm run db:migrate && npm run build`, then `deploy/bynh-web.service` → `/etc/systemd/system/`, `systemctl enable --now bynh-web`.
-4. `deploy/nginx.conf` → nginx sites, certificate for `bynh.sa`, `www.bynh.sa`, `admin.bynh.sa`; `nginx -t && systemctl reload nginx`.
-5. `npm run admin:create -- <you> "<name>" admin`, sign in at https://admin.bynh.sa and enrol your authenticator.
-6. Run the SEO compare against the server before switching DNS; afterwards submit `/sitemap_index.xml` in Search Console and watch
-   «روابط مكسورة» daily for a few weeks.
-7. Updates: `scripts/deploy.sh`. Backups: `scripts/backup.sh` nightly (database + uploads).
-
-## Staging copy on Vercel (test before going live, without touching bynh.sa)
-
-Runs on `*.vercel.app` addresses only: bynh.sa is never added to Vercel, DNS is untouched, WordPress is only read (public API).
-`STAGING=1` makes every page `noindex` and `robots.txt` block all crawlers; canonical URLs keep pointing to bynh.sa.
-Images are not copied: `MEDIA_FALLBACK_ORIGIN=https://bynh.sa` sends `/wp-content/uploads/…` requests to the live site.
-
-1. vercel.com → **Add New → Project** → import the GitHub repo `AmrHamdy00/bynh-webapp` (framework: Next.js; `vercel.json` sets the build).
-2. Project → **Storage**: create a Postgres database (Neon or Supabase, region Frankfurt, matches `fra1`) and a **Blob** store, both connected
-   to the project. Their variables are read as-is (`DATABASE_URL`/`POSTGRES_URL`, `…_UNPOOLED`/`POSTGRES_URL_NON_POOLING`, `BLOB_READ_WRITE_TOKEN`).
-3. Project → **Settings → Environment Variables** (Production):
-   `STAGING=1` · `APP_SECRET=<openssl rand -base64 48>` · `SITE_URL=https://bynh.sa` · `PUBLIC_ORIGIN=https://<project>.vercel.app` ·
-   `MEDIA_FALLBACK_ORIGIN=https://bynh.sa` · `ADMIN_HOST=<project>-admin.vercel.app` · `TRUST_PROXY=1` · `ADMIN_BOOTSTRAP_USER=<username>` ·
-   `ADMIN_BOOTSTRAP_NAME=<name>`
-4. Project → **Settings → Domains**: add a second free domain `<project>-admin.vercel.app` (the dashboard host).
-5. **Deploy.** The first build migrates the empty database, imports all posts + SEO from bynh.sa and creates the bootstrap admin —
-   its temporary password is printed in the build log (sign-in forces a new password + authenticator). Then remove `ADMIN_BOOTSTRAP_*`.
-6. Optional: **Settings → Deployment Protection** to put the whole copy behind Vercel login or a password.
-
-Limits of the staging copy: uploads ≤ 4.5 MB (Vercel request limit), rate limits are per serverless instance, data lives in Frankfurt.
-
-## Code map
-
-| Path | What |
+### Code map
+| Where | What |
 |---|---|
-| `app/(site)/` | public pages (home, marketing pages, blog, posts at `/<slug>/`, signed draft preview) |
-| `app/admin/` | dashboard (login, 2FA, posts, media, SEO, redirects, analytics, funnels, leads, users, audit) |
-| `app/api/` | `collect` (analytics), `forms/register`, `admin/*` (media upload, logout, session, CSV) |
-| `app/*.xml`, `app/feed` | Yoast-compatible sitemaps and RSS |
-| `middleware.ts` | admin host isolation + CSP, WordPress legacy URLs, managed redirects |
-| `lib/db/schema.ts` | database schema (Drizzle; migrations in `drizzle/`) |
-| `lib/auth/` | passwords, TOTP, sessions, rate limits, audit |
-| `lib/posts.ts`, `lib/post-meta.ts`, `lib/seo.ts` | public data + Yoast-identical metadata/JSON-LD |
-| `lib/analytics.ts` | report queries |
-| `scripts/import-wp.ts`, `scripts/seo/*` | WordPress import, SEO snapshot/compare |
+| `app/(site)/` | public pages: home, inner pages, blog, posts at `/<slug>/` |
+| `app/admin/` | the dashboard |
+| `app/api/` | analytics collector, registration form, uploads, scheduled analytics job |
+| `components/design/` | the designer's pages (markup from `tools/port-design.mjs`) and the blog/post layouts |
+| `middleware.ts` | dashboard isolation, old WordPress addresses, redirects |
+| `lib/` | database schema (`db/schema.ts`), sign-in (`auth/`), posts & SEO, analytics (`analytics*.ts`), images |
+| `scripts/` | WordPress import, database lockdown, image WebP, analytics summary, backups, SEO check |
+| `docker/`, `Dockerfile`, `docker-compose.yml` | the Docker setup |
+| `deploy/` | nginx and systemd files for a plain server |
+| `drizzle/` | database migrations (applied automatically) |
+
+---
+
+## 7. Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `app` keeps restarting | `docker compose logs app`. Usually `APP_SECRET` is missing or the database password in `.env` changed after the first start. |
+| Browser warns "not secure" | The certificate isn't issued yet. Check `docker compose logs certbot`: the three DNS names must point to the server and port 80 must be open. Or put your own certificate in `docker/certs/custom/` (`fullchain.pem`, `privkey.pem`). |
+| No posts after the first start | The old WordPress wasn't reachable. Run `docker compose exec app npm run import:wp -- --no-download`. |
+| Images missing | Do step 5 of the setup, or set `MEDIA_FALLBACK_ORIGIN=https://bynh.sa` in `.env` and run `docker compose up -d`. |
+| "Too many attempts" when signing in | Wait 15 minutes. It's the brute-force protection. |
+| Lost the authenticator | Use one of your recovery codes, or ask another admin to reset it from **المستخدمون**. |
+| A changed setting has no effect | Run `docker compose up -d` (a plain restart doesn't reread `.env`). |
