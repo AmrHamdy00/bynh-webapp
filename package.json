@@ -9,7 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "drizzle-kit migrate && tsx scripts/db-lockdown.ts",
     "import:wp": "tsx scripts/import-wp.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "seo:snapshot": "node scripts/seo/snapshot.mjs",

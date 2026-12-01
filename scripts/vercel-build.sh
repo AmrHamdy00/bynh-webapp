@@ -8,6 +8,7 @@
 #   4. next build
 set -euo pipefail
 npx drizzle-kit migrate
+npx tsx scripts/db-lockdown.ts   # RLS on every table, no grants to PUBLIC / Supabase anon+authenticated
 COUNT=$(npx tsx scripts/db-count.ts posts)
 if [ "$COUNT" = "0" ]; then
   echo "Empty database → importing from ${WP_API_URL:-https://bynh.sa/wp-json/wp/v2} (records only)"
