@@ -33,7 +33,8 @@ export async function POST(req: Request) {
   // a site path only: "//host" or "/\host" would become an off-site link in the analytics reports
   if (!path || !path.startsWith('/') || /^\/[\/\\]/.test(path) || !session || !evs.length) return new Response(null, { status: 400 });
 
-  const day = new Date().toISOString().slice(0, 10);
+  // the salt rotates at Riyadh midnight, the same day boundary as the reports, so daily visitor counts add up exactly
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
   const visitor = hmac(`visitor-${day}`, `${ip}|${ua}`).slice(0, 24);
   const info = uaInfo(ua, Number(b.w) || 0);
   const country = (req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry') || req.headers.get('x-country-code') || '').slice(0, 2).toUpperCase() || null;

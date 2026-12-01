@@ -15,6 +15,13 @@
       "when": 1795443919388,
       "tag": "0001_page_seo",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796150235484,
+      "tag": "0002_analytics_rollups",
+      "breakpoints": true
     }
   ]
 }

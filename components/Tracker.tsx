@@ -56,7 +56,7 @@ export default function Tracker({ notFound = false }: { notFound?: boolean }) {
     if (notFound) return;
 
     // reading depth (articles and legal pages) + engaged time
-    const article = document.querySelector<HTMLElement>('article.prose');
+    const article = document.querySelector<HTMLElement>('.art-body[data-body], article.prose'); // post body (design) or legal page
     let maxPct = 0, visibleMs = 0, since = document.visibilityState === 'visible' ? Date.now() : 0, flushed = false;
     const onScroll = () => {
       if (!article) return;

@@ -5,7 +5,7 @@
  */
 import { sql } from 'drizzle-orm';
 import {
-  pgTable, pgEnum, serial, bigserial, integer, smallint, text, boolean, timestamp, jsonb, primaryKey, index, uniqueIndex,
+  pgTable, pgEnum, serial, bigserial, integer, bigint, smallint, text, boolean, timestamp, date, jsonb, primaryKey, index, uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
@@ -192,6 +192,39 @@ export const events = pgTable('events', {
   index('events_path_idx').on(t.path, t.at),
   index('events_session_idx').on(t.session),
 ]);
+
+/**
+ * Daily totals of the events table, one row per (Riyadh day, kind, key) — what the reports read for past days, so they
+ * stay fast however many events there are, and raw events can be deleted after ANALYTICS_RAW_DAYS (lib/analytics-rollup.ts).
+ * Visitor ids rotate daily, so daily visitor counts add up exactly over a range. Metric columns by kind:
+ *  total ('')        views=pageviews visitors sessions n1=one-page sessions n2=engaged seconds n3=sessions with engagement
+ *  path|source|device|browser|os|country|campaign   views visitors (path: label=title)
+ *  read (path)       sessions=sessions that scrolled n1=sum of max depth % n3=sessions reaching 90 %
+ *  engage (path)     sessions n2=engaged seconds
+ *  click_kind        views=clicks visitors · click_label (kind|text) views · click_page (path) views n1=app downloads
+ *  notfound (path)   views=hits label=top referrer last_at
+ */
+export const analyticsDaily = pgTable('analytics_daily', {
+  day: date('day').notNull(),
+  kind: text('kind').notNull(),
+  key: text('key').notNull(),
+  views: integer('views').notNull().default(0),
+  visitors: integer('visitors').notNull().default(0),
+  sessions: integer('sessions').notNull().default(0),
+  n1: bigint('n1', { mode: 'number' }).notNull().default(0),
+  n2: bigint('n2', { mode: 'number' }).notNull().default(0),
+  n3: bigint('n3', { mode: 'number' }).notNull().default(0),
+  label: text('label'),
+  lastAt: ts('last_at'),
+}, (t) => [primaryKey({ columns: [t.day, t.kind, t.key] }), index('analytics_daily_kind_day_idx').on(t.kind, t.day)]);
+
+/** Single row: the last Riyadh day whose events are in analytics_daily. */
+export const analyticsState = pgTable('analytics_state', {
+  id: smallint('id').primaryKey().default(1),
+  rolledThrough: date('rolled_through'),
+  prunedBefore: ts('pruned_before'),
+  updatedAt: ts('updated_at').notNull().defaultNow(),
+});
 
 export const funnels = pgTable('funnels', {
   id: serial('id').primaryKey(),

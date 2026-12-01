@@ -1,81 +1,90 @@
 import 'server-only';
-/** Reporting queries over the events table. All day buckets are in Riyadh time. */
-import { sql } from 'drizzle-orm';
+/** Reporting queries. Day buckets are Riyadh calendar days; past days come from analytics_daily (lib/analytics-rollup.ts). */
+import { sql, type SQL } from 'drizzle-orm';
 import { db } from './db';
+import { aggregate, COLS, TZ } from './analytics-agg';
 
-export type Range = { from: Date; to: Date; days: number; key: string };
-const TZ = 'Asia/Riyadh';
+export type Range = { from: Date; to: Date; days: number; key: string; d1: string; d2: string };
 
-/** ?range=7|30|90|365 or ?from=YYYY-MM-DD&to=YYYY-MM-DD */
+const riyadhDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+const mk = (d1: string, d2: string, key: string): Range => ({
+  d1, d2, key, from: new Date(`${d1}T00:00:00+03:00`), to: new Date(`${d2}T23:59:59.999+03:00`),
+  days: Math.round((Date.parse(d2) - Date.parse(d1)) / 86400000) + 1,
+});
+
+/** ?range=1|7|30|90|365 (today and the days before it, Riyadh calendar days) or ?from=YYYY-MM-DD&to=YYYY-MM-DD */
 export function parseRange(sp: { range?: string; from?: string; to?: string }): Range {
-  if (sp.from && sp.to && /^\d{4}-\d{2}-\d{2}$/.test(sp.from) && /^\d{4}-\d{2}-\d{2}$/.test(sp.to)) {
-    const from = new Date(`${sp.from}T00:00:00+03:00`), to = new Date(`${sp.to}T23:59:59+03:00`);
-    if (+from < +to) return { from, to, days: Math.ceil((+to - +from) / 86400000), key: 'custom' };
-  }
+  const ok = (d?: string) => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
+  if (ok(sp.from) && ok(sp.to) && sp.from! <= sp.to!) return mk(sp.from!, sp.to!, 'custom');
   const days = [1, 7, 30, 90, 365].includes(Number(sp.range)) ? Number(sp.range) : 30;
-  const to = new Date();
-  return { from: new Date(+to - days * 86400000), to, days, key: String(days) };
+  const today = riyadhDay();
+  return mk(addDays(today, -(days - 1)), today, String(days));
 }
-const prev = (r: Range): Range => ({ from: new Date(+r.from - (+r.to - +r.from)), to: r.from, days: r.days, key: r.key });
-const rows = async <T,>(q: ReturnType<typeof sql>) => (await db.execute(q)) as unknown as T[];
-const W = (r: Range) => sql`at >= ${r.from.toISOString()}::timestamptz and at < ${r.to.toISOString()}::timestamptz`;
+const prev = (r: Range): Range => mk(addDays(r.d1, -r.days), addDays(r.d1, -1), r.key);
+const rows = async <T,>(q: SQL) => (await db.execute(q)) as unknown as T[];
+/** raw-event window, for the reports that need individual events (funnels) */
+const W = (r: Range) => sql`at >= ${r.from.toISOString()}::timestamptz and at <= ${r.to.toISOString()}::timestamptz`;
+
+/**
+ * Daily rows for the range: stored rollups for the days already rolled up, plus the same aggregation computed live
+ * from raw events for the rest (normally only today). Every report below reads this.
+ */
+const CUTOFF = sql`coalesce((select rolled_through from analytics_state where id = 1), '1900-01-01'::date)`;
+function src(r: Range) {
+  return sql`(select ${COLS} from analytics_daily where day >= ${r.d1}::date and day <= least(${r.d2}::date, ${CUTOFF})
+    union all
+    select ${COLS} from (${aggregate(sql`greatest(${r.d1}::date, ${CUTOFF} + 1)`, sql`${r.d2}::date`)}) live)`;
+}
 
 export async function summary(r: Range) {
   const one = async (x: Range) => (await rows<{ visitors: number; sessions: number; pageviews: number; engaged: number; bounce: number }>(sql`
-    with pv as (select session, count(*) n from events where type = 'pageview' and ${W(x)} group by session)
-    select
-      (select count(distinct visitor)::int from events where type = 'pageview' and ${W(x)}) visitors,
-      (select count(*)::int from pv) sessions,
-      (select coalesce(sum(n),0)::int from pv) pageviews,
-      (select coalesce(round(avg(t)),0)::int from (select session, sum(value) t from events where type = 'engage' and ${W(x)} group by session) e) engaged,
-      (select coalesce(round(100.0 * count(*) filter (where n = 1) / nullif(count(*),0)),0)::int from pv) bounce`))[0];
+    select coalesce(sum(visitors), 0)::int visitors, coalesce(sum(sessions), 0)::int sessions, coalesce(sum(views), 0)::int pageviews,
+           coalesce(round(sum(n2)::numeric / nullif(sum(n3), 0)), 0)::int engaged,
+           coalesce(round(100.0 * sum(n1) / nullif(sum(sessions), 0)), 0)::int bounce
+    from ${src(x)} s where kind = 'total'`))[0];
   const [now, before] = await Promise.all([one(r), one(prev(r))]);
   return { now, before };
 }
 
 export async function daily(r: Range) {
-  const from = r.from.toISOString(), to = r.to.toISOString();
   return rows<{ day: string; visitors: number; pageviews: number }>(sql`
-    with d as (select gs::date as dt from generate_series((${from}::timestamptz at time zone 'Asia/Riyadh')::date, (${to}::timestamptz at time zone 'Asia/Riyadh')::date, interval '1 day') gs),
-    e as (select (at at time zone 'Asia/Riyadh')::date as dt, visitor from events where type = 'pageview' and at >= ${from}::timestamptz and at < ${to}::timestamptz)
-    select to_char(d.dt, 'YYYY-MM-DD') as "day", count(distinct e.visitor)::int as visitors, count(e.visitor)::int as pageviews
-    from d left join e on e.dt = d.dt group by d.dt order by d.dt`);
+    with t as (select day, sum(visitors) v, sum(views) p from ${src(r)} s where kind = 'total' group by day)
+    select to_char(d.dt, 'YYYY-MM-DD') as "day", coalesce(t.v, 0)::int visitors, coalesce(t.p, 0)::int pageviews
+    from generate_series(${r.d1}::date, ${r.d2}::date, interval '1 day') d(dt) left join t on t.day = d.dt::date order by d.dt`);
 }
 
 export async function breakdown(r: Range, dim: 'path' | 'source' | 'device' | 'browser' | 'os' | 'country' | 'campaign', limit = 15) {
-  const col = dim === 'path' ? sql`path` : dim === 'source' ? sql`coalesce(utm_source, referrer_host, 'مباشر')` : dim === 'campaign' ? sql`utm_campaign`
-    : dim === 'device' ? sql`device` : dim === 'browser' ? sql`browser` : dim === 'os' ? sql`os` : sql`coalesce(country, '—')`;
   return rows<{ key: string; visitors: number; views: number }>(sql`
-    select ${col} as key, count(distinct visitor)::int visitors, count(*)::int views from events
-    where type = 'pageview' and ${W(r)} ${dim === 'campaign' ? sql`and utm_campaign is not null` : sql``}
-    group by 1 order by views desc limit ${limit}`);
+    select nullif(key, '') as key, sum(visitors)::int visitors, sum(views)::int views from ${src(r)} s
+    where kind = ${dim} group by key order by views desc limit ${limit}`);
 }
 
 /** Per-article reading: views, readers, average depth, completion (≥ 90 %), average engaged time. */
 export async function blogReading(r: Range, limit = 50) {
   return rows<{ path: string; title: string | null; views: number; readers: number; depth: number; completion: number; seconds: number }>(sql`
-    with v as (select path, count(*) views, count(distinct visitor) readers, max(title) title from events where type = 'pageview' and ${W(r)} group by path),
-    rd as (select path, avg(d) depth, 100.0 * count(*) filter (where d >= 90) / nullif(count(*),0) completion
-           from (select path, session, max(value) d from events where type = 'read' and ${W(r)} group by path, session) x group by path),
-    en as (select path, avg(t) seconds from (select path, session, sum(value) t from events where type = 'engage' and ${W(r)} group by path, session) x group by path)
-    select v.path, v.title, v.views::int, v.readers::int, coalesce(round(rd.depth),0)::int depth, coalesce(round(rd.completion),0)::int completion, coalesce(round(en.seconds),0)::int seconds
+    with s as ${src(r)},
+    v as (select key path, sum(views) views, sum(visitors) readers, max(label) title from s where kind = 'path' group by key),
+    rd as (select key path, sum(n1)::numeric / nullif(sum(sessions), 0) depth, 100.0 * sum(n3) / nullif(sum(sessions), 0) completion from s where kind = 'read' group by key),
+    en as (select key path, sum(n2)::numeric / nullif(sum(sessions), 0) seconds from s where kind = 'engage' group by key)
+    select v.path, v.title, v.views::int, v.readers::int, coalesce(round(rd.depth), 0)::int depth, coalesce(round(rd.completion), 0)::int completion, coalesce(round(en.seconds), 0)::int seconds
     from v join rd on rd.path = v.path left join en on en.path = v.path
     order by v.views desc limit ${limit}`);
 }
 
 export async function clicks(r: Range) {
   const [byKind, byLabel, byPage] = await Promise.all([
-    rows<{ kind: string; clicks: number; visitors: number }>(sql`select split_part(label,'|',1) kind, count(*)::int clicks, count(distinct visitor)::int visitors from events where type = 'click' and ${W(r)} group by 1 order by 2 desc`),
-    rows<{ kind: string; text: string; clicks: number }>(sql`select split_part(label,'|',1) kind, split_part(label,'|',2) text, count(*)::int clicks from events where type = 'click' and ${W(r)} group by 1,2 order by 3 desc limit 30`),
-    rows<{ path: string; clicks: number; downloads: number }>(sql`select path, count(*)::int clicks, (count(*) filter (where label like 'app_download|%'))::int downloads from events where type = 'click' and ${W(r)} group by 1 order by 2 desc limit 20`),
+    rows<{ kind: string; clicks: number; visitors: number }>(sql`select key kind, sum(views)::int clicks, sum(visitors)::int visitors from ${src(r)} s where kind = 'click_kind' group by key order by 2 desc`),
+    rows<{ kind: string; text: string; clicks: number }>(sql`select split_part(key, '|', 1) kind, split_part(key, '|', 2) text, sum(views)::int clicks from ${src(r)} s where kind = 'click_label' group by key order by 3 desc limit 30`),
+    rows<{ path: string; clicks: number; downloads: number }>(sql`select key path, sum(views)::int clicks, sum(n1)::int downloads from ${src(r)} s where kind = 'click_page' group by key order by 2 desc limit 20`),
   ]);
   return { byKind, byLabel, byPage };
 }
 
 export async function notFound(r: Range) {
   return rows<{ path: string; hits: number; referrer: string | null; last: string }>(sql`
-    select path, count(*)::int hits, mode() within group (order by referrer_host) referrer, max(at)::text last
-    from events where type = 'notfound' and ${W(r)} group by path order by hits desc limit 200`);
+    select key path, sum(views)::int hits, (array_agg(label order by views desc))[1] referrer, max(last_at)::text last
+    from ${src(r)} s where kind = 'notfound' group by key order by hits desc limit 200`);
 }
 
 export type Step = { type: 'pageview' | 'click' | 'form'; match: string; label: string };

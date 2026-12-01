@@ -20,7 +20,10 @@ export default async function Posts({ searchParams }: { searchParams: Promise<{ 
   const where = and(...conds);
   const [rows, [{ n }], counts] = await Promise.all([
     db.select({ id: s.posts.id, title: s.posts.title, slug: s.posts.slug, status: s.posts.status, publishedAt: s.posts.publishedAt, modifiedAt: s.posts.modifiedAt,
-      views: sql<number>`(select count(*)::int from events e where e.type = 'pageview' and e.path = '/' || ${s.posts.slug} || '/' and e.at > now() - interval '30 days')` })
+      // last 30 days: daily totals (analytics_daily) + today's raw events not rolled up yet
+      views: sql<number>`((select coalesce(sum(a.views), 0) from analytics_daily a where a.kind = 'path' and a.key = '/' || ${s.posts.slug} || '/' and a.day > current_date - 30)
+        + (select count(*) from events e where e.type = 'pageview' and e.path = '/' || ${s.posts.slug} || '/'
+           and e.at >= (coalesce((select rolled_through from analytics_state where id = 1), current_date - 30) + 1)::timestamp at time zone 'Asia/Riyadh'))::int` })
       .from(s.posts).where(where).orderBy(desc(sql`coalesce(${s.posts.publishedAt}, ${s.posts.createdAt})`)).limit(PER).offset((page - 1) * PER),
     db.select({ n: count() }).from(s.posts).where(where),
     db.select({ status: s.posts.status, n: count() }).from(s.posts).groupBy(s.posts.status),

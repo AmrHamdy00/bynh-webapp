@@ -13,7 +13,7 @@ export default function RegisterPage() {
             <label className="field"><span>رقم الهاتف *</span><input id="f-phone" name="phone" type="tel" autoComplete="tel" dir="ltr" placeholder="رقم الهاتف*" required /></label>
             <label className="field"><span>الباقه *</span><select id="f-pkg" name="package" required><option value="">الباقه*</option><option>تأسيس الشركة (1350 ريال)</option><option>تأسيس وهيكلة الشركة (2650 ريال)</option></select></label>
             <label className="field full"><span>ملاحظات</span><textarea id="f-notes" name="notes" rows={5} placeholder="ملاحظات"></textarea></label>
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }} />
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden', clipPath: 'inset(50%)', pointerEvents: 'none' }} />
             <p className="ferr full" id="fErr" hidden role="alert">يرجى تعبئة الحقول المطلوبة (*) بشكل صحيح.</p>
             <div className="full"><button className="btn btn--lg" type="submit"><span>تسجيــل الطلب</span></button></div>
           </form>

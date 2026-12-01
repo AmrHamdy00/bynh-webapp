@@ -1,5 +1,6 @@
 import { asc } from 'drizzle-orm';
 import { db, schema as s } from '@/lib/db';
+import { rawDays } from '@/lib/analytics-rollup';
 import { requireUser, can } from '@/lib/auth/session';
 import { parseRange, funnel, type Step } from '@/lib/analytics';
 import RangePicker from '../analytics/RangePicker';
@@ -26,6 +27,7 @@ export default async function Funnels({ searchParams }: { searchParams: Promise<
   return (
     <>
       <div className="top"><h1>مسارات التحويل</h1></div>
+      <p className="small muted" style={{ marginTop: -6 }}>تُحسب المسارات من الأحداث التفصيلية المحفوظة لآخر <span className="num">{rawDays()}</span> يوماً فقط؛ بقية التقارير تشمل كل الفترات.</p>
       <p className="muted small" style={{ marginBottom: 12 }}>كم جلسة أكملت كل خطوة بالترتيب داخل الزيارة نفسها.</p>
       <RangePicker r={r} />
       <div className="grid g2">{list.map((f, i) => {
