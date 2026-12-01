@@ -73,6 +73,23 @@ posts at `/<slug>/`, pictures from the DB) and writes `components/design/markup.
   the bootstrap admin's temporary password appears in the first build log (sign in right after the first production deploy);
   the Supabase integration put unused secrets (service-role key, JWT secret) in the Vercel env — the app doesn't need them.
 
+## Performance (1 Dec 2026)
+- Pages are cached HTML everywhere: Vercel CDN (ISR, `x-vercel-cache: HIT`) or nginx `proxy_cache` (1 min, stale-while-updating, lock),
+  so Node renders each URL about once a minute whatever the traffic. nginx's cache key ignores tracking params (utm_*, fbclid,
+  gclid…), so ad/social clicks hit the cache. Measured locally (4 shared cores, load generator on the same box): nginx 1,200–1,900
+  req/s at p99 ≈ 80–130 ms; Node alone 400–500 req/s.
+- Images: `npm run media:webp` (also in deploy.sh; importer and admin uploads do it per file) writes `<file>.jpg.webp` beside JPEG/PNG
+  uploads (~85–90% smaller); nginx and the uploads route serve it at the same URL to browsers that accept WebP (`Vary: Accept`).
+  On Vercel, media is still the bynh.sa fallback until it's copied to Blob (then do the same conversion at copy time).
+  Behind Cloudflare: Vary: Accept on images needs its "Vary for images" option, otherwise it may cache one variant.
+- 3D hero only on devices with a real GPU and ≥4 cores/4 GB (patched into main.js by tools/port-design.mjs); others get the
+  design's still picture. Design scripts are preloaded and run in order (async=false). Assets: 7-day cache + background revalidation
+  (css/js have ?v= — bump in components/design/script-list.ts / Chrome.tsx CSS_V when a file changes).
+- nginx also: gzip for proxied responses, TLS session cache, open_file_cache, keepalive 64 to Node. Config validated with `nginx -t`
+  and run end to end against the app.
+- Next step at high traffic: analytics `events` grows by millions of rows/month — add daily rollups + raw-event retention before
+  reports slow down.
+
 ## Recreating the dev environment in a cloud session
 Nothing outside git survives (DB, media). In a fresh container:
 ```bash

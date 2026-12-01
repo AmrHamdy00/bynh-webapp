@@ -49,6 +49,20 @@ swap(`(p.avif && p.img
 swap(`'</time><span>' + readTime(p.min) + '</span></p>`, `'</time>' + (p.min ? '<span>' + readTime(p.min) + '</span>' : '') + '</p>`);
 writeFileSync('public/assets/js/blog.js', blog);
 
+// main.js: the 3D hero only on devices that can draw it smoothly. On a software renderer (no GPU driver: VMs, old PCs)
+// or a low-end phone the scene renders on the CPU and freezes the page for seconds; the design's own still picture stays.
+let mainJs = read('assets/js/main.js');
+const glFrom = `      const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      return true;`;
+if (!mainJs.includes(glFrom)) throw new Error('main.js changed: canGL');
+mainJs = mainJs.replace(glFrom, `      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      const gpu = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      if (/swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(gpu)) return false;   // no real GPU
+      if ((navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 4) return false;   // low-end device
+      return true;`);
+writeFileSync('public/assets/js/main.js', mainJs);
+
 /* ---------------------------------------------------------------- markup */
 const between = (html, a, b, keep = false) => {
   const i = html.indexOf(a), j = html.indexOf(b, i + a.length);

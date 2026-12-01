@@ -4,6 +4,7 @@
  */
 import { TOP, FOOT } from './markup';
 import DesignScripts from './Scripts';
+import { scriptList } from './script-list';
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const top = (current?: string) =>
@@ -16,6 +17,7 @@ export default function Frame({ current, html, children, scripts = [], mainProps
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      {scriptList(scripts).map((u) => <link key={u} rel="preload" as="script" href={u} />)}
       {before}
       <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: top(current) }} />
       {html != null

@@ -63,7 +63,11 @@
     try {
       const c = d.createElement('canvas'), gl = window.WebGL2RenderingContext && c.getContext('webgl2');
       if (!gl) return false;
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      const gpu = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
       const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      if (/swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(gpu)) return false;   // no real GPU
+      if ((navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 4) return false;   // low-end device
       return true;
     } catch (e) { return false; }
   };

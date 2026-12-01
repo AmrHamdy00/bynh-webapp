@@ -23,7 +23,14 @@ const nextConfig = {
   serverExternalPackages: ['@node-rs/argon2', 'sharp'],
   experimental: { serverActions: { bodySizeLimit: '12mb' } },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    // static files the browser may keep (nginx sets the same on the server): design assets a week fresh then revalidated
+    // in the background (css/js carry ?v= cache-busting), site images a month
+    const assets = [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/assets/:path*', headers: assets },
+      { source: '/img/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=31536000' }] },
+    ];
   },
   async redirects() {
     return [

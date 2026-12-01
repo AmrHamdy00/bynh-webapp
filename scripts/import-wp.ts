@@ -15,6 +15,7 @@ import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { sql } from 'drizzle-orm';
 import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { ensureWebp } from '../lib/webp';
 import { dirname, join, resolve } from 'node:path';
 import * as s from '../lib/db/schema';
 import { dbUrl, isPooled } from '../lib/db/url';
@@ -157,6 +158,7 @@ async function main() {
           if (!r.ok) { failed.push(`${r.status} ${p}`); continue; }
           await mkdir(dirname(dest), { recursive: true });
           await writeFile(dest, Buffer.from(await r.arrayBuffer()));
+          await ensureWebp(dest).catch(() => {});   // WebP copy for browsers that accept it (lib/webp.ts)
           if (++ok % 250 === 0) console.log(`  files ${ok}/${list.length}`);
         } catch (e) { failed.push(`${String(e)} ${p}`); }
       }

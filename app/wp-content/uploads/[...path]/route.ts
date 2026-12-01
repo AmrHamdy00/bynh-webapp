@@ -8,13 +8,19 @@ import { stat } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { Readable } from 'node:stream';
 
+import { WEBP_SOURCE } from '@/lib/webp';
 const ROOT = resolve(process.env.UPLOAD_DIR || join(process.cwd(), 'storage/uploads'));
 const TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp', '.avif': 'image/avif',
   '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.ico': 'image/x-icon',
 };
 
-export async function GET(_req: Request, { params }: { params: Promise<{ path: string[] }> }) {
+async function webpCopy(file: string, req: Request) {
+  if (!(req.headers.get('accept') || '').includes('image/webp')) return null;
+  try { const w = await stat(`${file}.webp`); return w.isFile() ? { file: `${file}.webp`, size: w.size } : null; } catch { return null; }
+}
+
+export async function GET(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const parts = (await params).path.map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
   if (parts.some((p) => p === '..' || p.includes('\0') || p.includes('/') || p.includes('\\'))) return new Response('Not found', { status: 404 });
   const file = resolve(ROOT, ...parts);
@@ -24,9 +30,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ path: s
   try {
     const st = await stat(file);
     if (!st.isFile()) throw new Error();
-    return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, {
+    // a JPEG/PNG with a WebP copy beside it (lib/webp.ts): served to browsers that accept WebP, at the same address
+    const webp = WEBP_SOURCE.test(file) ? await webpCopy(file, req) : null;
+    const body = webp ? webp.file : file, size = webp ? webp.size : st.size;
+    return new Response(Readable.toWeb(createReadStream(body)) as ReadableStream, {
       headers: {
-        'Content-Type': type, 'Content-Length': String(st.size), 'Cache-Control': 'public, max-age=31536000, immutable',
+        'Content-Type': webp ? 'image/webp' : type, 'Content-Length': String(size), 'Cache-Control': 'public, max-age=31536000, immutable',
+        ...(WEBP_SOURCE.test(file) ? { Vary: 'Accept' } : {}),
         'Last-Modified': st.mtime.toUTCString(), 'X-Content-Type-Options': 'nosniff',
         ...(type === 'image/svg+xml' ? { 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" } : {}),
       },

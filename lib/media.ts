@@ -1,5 +1,6 @@
 import 'server-only';
 import { like } from 'drizzle-orm';
+import { ensureWebp } from './webp';
 import sharp, { type Metadata as SharpMeta, type Sharp } from 'sharp';
 import { mkdir, writeFile, access, unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -17,6 +18,7 @@ async function save(rel: string, data: Buffer, contentType: string): Promise<str
     return b.url;
   }
   await writeFile(join(UPLOAD_ROOT, rel), data, { mode: 0o644 });
+  await ensureWebp(join(UPLOAD_ROOT, rel)).catch(() => {});   // WebP copy served to browsers that accept it (lib/webp.ts)
   return `/wp-content/uploads/${rel}`;
 }
 const taken = async (rel: string) => {
@@ -88,6 +90,6 @@ export async function deleteFiles(paths: string[]) {
   if (blobs.length && BLOB) await del(blobs).catch(() => {});
   for (const p of paths.filter((x) => x.startsWith('/'))) {
     const f = resolve(UPLOAD_ROOT, p.replace(/^\/wp-content\/uploads\//, ''));
-    if (f.startsWith(UPLOAD_ROOT + '/')) await unlink(f).catch(() => {});
+    if (f.startsWith(UPLOAD_ROOT + '/')) { await unlink(f).catch(() => {}); await unlink(`${f}.webp`).catch(() => {}); }
   }
 }

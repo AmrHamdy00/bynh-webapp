@@ -8,6 +8,7 @@ set -a; . ./.env.production; set +a
 git pull --ff-only
 npm ci --no-audit --no-fund
 npm run db:migrate
+UPLOAD_DIR=${UPLOAD_DIR:-/var/lib/bynh/uploads} npm run -s media:webp   # WebP copies for new/changed images (idempotent)
 npm run build
 sudo systemctl restart bynh-web
 

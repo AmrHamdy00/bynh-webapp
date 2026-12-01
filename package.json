@@ -13,7 +13,8 @@
     "import:wp": "tsx scripts/import-wp.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "seo:snapshot": "node scripts/seo/snapshot.mjs",
-    "seo:compare": "node scripts/seo/compare.mjs"
+    "seo:compare": "node scripts/seo/compare.mjs",
+    "media:webp": "tsx scripts/optimize-images.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",
