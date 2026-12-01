@@ -1,6 +1,6 @@
 import 'server-only';
 import { safePostHtml } from './sanitize';
-import { unstable_cache } from 'next/cache';
+import { dbCache } from './db/cache';
 import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm';
 import { db, schema as s } from './db';
 import { POSTS_TAG } from './posts';
@@ -12,7 +12,7 @@ const iso = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, '+00:00');
 const abs = (p: string) => (/^https?:\/\//.test(p) ? p : SITE_URL + encPath(p));
 const XML_HEADERS = { 'Content-Type': 'application/xml; charset=utf-8', 'X-Robots-Tag': 'noindex, follow', 'Cache-Control': 'public, max-age=300' };
 
-const livePosts = unstable_cache(async () => {
+const livePosts = dbCache(async () => {
   const rows = await db.select({ slug: s.posts.slug, title: s.posts.title, excerpt: s.posts.excerpt, publishedAt: s.posts.publishedAt,
     images: sql<string[]>`array(select distinct m[1] from regexp_matches(${s.posts.content}, '<img[^>]+src="(/wp-content/[^"]+)"', 'g') as m)`,
     modifiedAt: s.posts.modifiedAt, authorName: s.posts.authorName, cover: s.media.path, id: s.posts.id })
@@ -23,14 +23,14 @@ const livePosts = unstable_cache(async () => {
   const byPost = new Map<number, string[]>();
   for (const c of cats) byPost.set(c.postId, [...(byPost.get(c.postId) || []), c.name]);
   return rows.map((r) => ({ ...r, publishedAt: r.publishedAt!.toISOString(), modifiedAt: r.modifiedAt.toISOString(), categories: byPost.get(r.id) || [] }));
-}, ['feed-posts'], { tags: [POSTS_TAG], revalidate: 300 });
+}, ['feed-posts'], { tags: [POSTS_TAG], revalidate: 300 }, []);
 
 const imagesIn = (images: string[], cover: string | null) => [...new Set([...(cover ? [cover] : []), ...images])];
 
-const feedBodies = unstable_cache(async (slugs: string[]) => {
+const feedBodies = dbCache(async (slugs: string[]) => {
   const rows = await db.select({ slug: s.posts.slug, content: s.posts.content }).from(s.posts).where(inArray(s.posts.slug, slugs));
   return Object.fromEntries(rows.map((r) => [r.slug, safePostHtml(r.content)]));
-}, ['feed-bodies'], { tags: [POSTS_TAG], revalidate: 300 });
+}, ['feed-bodies'], { tags: [POSTS_TAG], revalidate: 300 }, {});
 
 export async function sitemapIndex() {
   const posts = await livePosts();

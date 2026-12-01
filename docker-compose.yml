@@ -1,12 +1,97 @@
-# Local development database:  docker compose up -d db
+# bynh.sa — the whole site in Docker: database, app, web server, HTTPS certificates and nightly backups.
+#   cp .env.docker.example .env   (fill it in)   →   docker compose up -d --build
+# Local development needs only the database:  docker compose up -d db
+name: bynh
+
 services:
   db:
     image: postgres:16.4-alpine
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: bynh
-      POSTGRES_PASSWORD: bynh_dev_pw
-      POSTGRES_DB: bynh
-    ports: ["127.0.0.1:5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-postgres_dev_pw}
+      APP_DB_PASSWORD: ${DB_PASSWORD:-bynh_dev_pw}
+    command: ["postgres", "-c", "max_connections=100", "-c", "shared_buffers=256MB", "-c", "log_min_duration_statement=2000"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/db-init.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+    ports: ["127.0.0.1:5432:5432"]          # this machine only (for `npm run dev` and maintenance)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]   # over TCP: true only once first-time setup is done
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: bynh-web
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgres://bynh:${DB_PASSWORD:-bynh_dev_pw}@db:5432/bynh
+      APP_SECRET: ${APP_SECRET:-}                # required: the app refuses to start without it (see .env.docker.example)
+      SITE_URL: ${SITE_URL:-https://bynh.sa}
+      PUBLIC_ORIGIN: https://${DOMAIN:-bynh.sa}
+      MEDIA_FALLBACK_ORIGIN: ${MEDIA_FALLBACK_ORIGIN:-}
+      ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-}
+      ADMIN_BOOTSTRAP_USER: ${ADMIN_BOOTSTRAP_USER:-}
+      ADMIN_BOOTSTRAP_NAME: ${ADMIN_BOOTSTRAP_NAME:-}
+      ANALYTICS_RAW_DAYS: ${ANALYTICS_RAW_DAYS:-90}
+      IMPORT_ON_FIRST_START: ${IMPORT_ON_FIRST_START:-1}
+      WP_API_URL: ${WP_API_URL:-https://bynh.sa/wp-json/wp/v2}
+    volumes:
+      - uploads:/var/lib/bynh/uploads
+      - static:/srv/static                     # css/js/images handed to nginx at every start
+    expose: ["3000"]
+
+  nginx:
+    build: { context: ., dockerfile: docker/nginx/Dockerfile }
+    restart: unless-stopped
+    depends_on: { app: { condition: service_healthy } }
+    environment:
+      DOMAIN: ${DOMAIN:-bynh.sa}
+      BEHIND_CLOUDFLARE: ${BEHIND_CLOUDFLARE:-0}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - uploads:/var/lib/bynh/uploads:ro
+      - static:/srv/static:ro
+      - ./docker/certs:/etc/nginx/certs        # your own certificate: docker/certs/custom/{fullchain,privkey}.pem
+      - letsencrypt:/etc/letsencrypt:ro
+      - acme:/var/www/certbot:ro
+      - nginxcache:/var/cache/nginx
+
+  # free HTTPS certificates from Let's Encrypt, renewed automatically (only when LETSENCRYPT_EMAIL is set)
+  certbot:
+    image: certbot/certbot:v3.0.1
+    restart: unless-stopped
+    depends_on: [nginx]
+    environment:
+      DOMAIN: ${DOMAIN:-bynh.sa}
+      EMAIL: ${LETSENCRYPT_EMAIL:-}
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - acme:/var/www/certbot
+      - ./docker/certbot.sh:/docker/certbot.sh:ro
+    entrypoint: ["/bin/sh", "/docker/certbot.sh"]
+
+  # nightly backup: database dump + new/changed uploads, kept BACKUP_KEEP_DAYS (14) days, in ./backups on this machine
+  backup:
+    image: postgres:16.4-alpine
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:-bynh_dev_pw}
+      KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./backups:/backups
+      - uploads:/uploads:ro
+      - ./docker/backup.sh:/docker/backup.sh:ro
+    entrypoint: ["/bin/sh", "/docker/backup.sh"]
+
 volumes:
   pgdata:
+  uploads:
+  static:
+  letsencrypt:
+  acme:
+  nginxcache:

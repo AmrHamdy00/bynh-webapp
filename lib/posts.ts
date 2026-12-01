@@ -5,7 +5,7 @@ import { safePostHtml } from './sanitize';
  * the admin on publish/update (revalidateTag('posts')), so pages stay as fast as static HTML.
  * Scheduled posts go live on their own: list queries refresh every 5 minutes.
  */
-import { unstable_cache } from 'next/cache';
+import { dbCache } from './db/cache';
 import { and, eq, inArray, lte, sql, desc } from 'drizzle-orm';
 import { db, schema as s } from './db';
 import type { Seo } from './db/schema';
@@ -41,7 +41,7 @@ async function tagMap(ids: number[]) {
 }
 
 /** All live posts, newest first, without bodies. */
-export const getAllPosts = unstable_cache(async (): Promise<PostLite[]> => {
+export const getAllPosts = dbCache(async (): Promise<PostLite[]> => {
   const rows = await db.select({
     id: s.posts.id, slug: s.posts.slug, title: s.posts.title, excerpt: s.posts.excerpt, publishedAt: s.posts.publishedAt, modifiedAt: s.posts.modifiedAt,
     mPath: s.media.path, mSizes: s.media.sizes, minutes: s.posts.readingMinutes,
@@ -54,10 +54,10 @@ export const getAllPosts = unstable_cache(async (): Promise<PostLite[]> => {
       image: pick(m, 'large', 'medium_large', 'full'), imageSmall: pick(m, 'medium_large', 'medium', 'large'), tags: tags.get(r.id) || [], minutes: r.minutes,
     };
   });
-}, ['all-posts'], { tags: [POSTS_TAG], revalidate: 300 });
+}, ['all-posts'], { tags: [POSTS_TAG], revalidate: 300 }, []);
 
 /** One live post by its (decoded) slug. */
-export const getPost = unstable_cache(async (slug: string): Promise<Post | null> => {
+export const getPost = dbCache(async (slug: string): Promise<Post | null> => {
   const [r] = await db.select({ p: s.posts, m: s.media }).from(s.posts).leftJoin(s.media, eq(s.media.id, s.posts.coverMediaId))
     .where(and(eq(s.posts.slug, slug), live())).limit(1);
   if (!r) return null;
@@ -71,7 +71,7 @@ export const getPost = unstable_cache(async (slug: string): Promise<Post | null>
     image: pick(m, 'large', 'medium_large', 'full'), imageSmall: pick(m, 'medium_large', 'medium', 'large'),
     cover: m ? { path: m.path, width: m.width, height: m.height, mime: m.mime } : null,
   };
-}, ['post'], { tags: [POSTS_TAG], revalidate: 300 });
+}, ['post'], { tags: [POSTS_TAG], revalidate: 300 }, null);
 
 /** Any post by id, whatever its status — for signed draft previews only (not cached). */
 export async function getPostForPreview(id: number): Promise<Post | null> {
@@ -89,8 +89,8 @@ export async function getPostForPreview(id: number): Promise<Post | null> {
 }
 
 /** Tags with live post counts. */
-export const getTags = unstable_cache(async () => {
+export const getTags = dbCache(async () => {
   return db.select({ name: s.tags.name, slug: s.tags.slug, count: sql<number>`count(*)::int` }).from(s.tags)
     .innerJoin(s.postTags, eq(s.postTags.tagId, s.tags.id)).innerJoin(s.posts, eq(s.posts.id, s.postTags.postId))
     .where(live()).groupBy(s.tags.id).orderBy(desc(sql`count(*)`));
-}, ['tags'], { tags: [POSTS_TAG], revalidate: 300 });
+}, ['tags'], { tags: [POSTS_TAG], revalidate: 300 }, []);

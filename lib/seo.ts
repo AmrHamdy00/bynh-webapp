@@ -1,6 +1,6 @@
 import 'server-only';
 import type { Metadata } from 'next';
-import { unstable_cache } from 'next/cache';
+import { dbCache } from './db/cache';
 import { eq } from 'drizzle-orm';
 import { db, schema } from './db';
 import { SITE_URL, absUrl, absJson, DEFAULT_ROBOTS } from './content';
@@ -25,10 +25,10 @@ export const PAGES = {
 } as const;
 export type PagePath = keyof typeof PAGES;
 
-const pageRow = unstable_cache(async (path: string) => {
+const pageRow = dbCache(async (path: string) => {
   const [r] = await db.select().from(schema.pageSeo).where(eq(schema.pageSeo.path, path)).limit(1);
   return r ? { ...r, publishedAt: r.publishedAt?.toISOString() ?? null, modifiedAt: r.modifiedAt.toISOString() } : null;
-}, ['page-seo'], { tags: [PAGES_TAG], revalidate: 3600 });
+}, ['page-seo'], { tags: [PAGES_TAG], revalidate: 3600 }, null);
 
 const iso = (d?: string | null) => (d ? d.replace(/\.\d{3}Z$/, '+00:00') : undefined);
 

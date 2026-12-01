@@ -1,0 +1,15 @@
+# Keep the build context small and free of secrets and local data
+.git
+node_modules
+.next
+storage
+backups
+docker/certs
+.env
+.env.*
+!.env.example
+seo/*.json
+!seo/baseline.json
+docs/reports
+tests
+*.log
