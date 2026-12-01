@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
+import { IBM_Plex_Sans_Arabic } from 'next/font/google';
 import './admin.css';
+
+// the dashboard's font, self-hosted at build time by next/font (no runtime call to Google); loaded only in the admin
+const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--plex' });
 
 export const metadata: Metadata = {
   title: { default: 'لوحة التحكم | بيّنه', template: '%s | لوحة التحكم' },
@@ -9,5 +13,5 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default function AdminRoot({ children }: { children: React.ReactNode }) {
-  return children;
+  return <div className={`${plex.variable} admin-root`} style={{ display: 'contents' }}>{children}</div>;
 }

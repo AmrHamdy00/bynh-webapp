@@ -25,3 +25,12 @@ h1.kicker{font-family:inherit;line-height:inherit}
 .art-body table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}
 .art-body th,.art-body td{border:1px solid var(--line);padding:10px 12px;text-align:start}
 .art-body h2,.art-body h3{scroll-margin-top:110px}
+
+/* the first screen rises in by CSS alone, the same motion as the design's scroll reveal (.rv), so the headline and
+   intro don't wait for the page scripts to load (faster Largest Contentful Paint). Further down, .rv stays script-driven. */
+@keyframes bynh-rv{from{opacity:0;transform:translateY(34px) scale(.985)}}
+@keyframes bynh-w{from{opacity:0;transform:translateY(.45em);filter:blur(8px)}}
+.js :is(.pg-hero,.ct-hero,.fq-hero,.bl-hero,.bl-top,.art-head) .rv{opacity:1;transform:none;transition:none;animation:bynh-rv .9s var(--ease) both;animation-delay:calc(var(--d,0) * 90ms)}
+.js :is(.pg-hero,.ct-hero,.fq-hero,.bl-hero,.bl-top,.art-head) .rv--words{animation:none}
+.js :is(.pg-hero,.ct-hero,.fq-hero,.bl-hero,.bl-top,.art-head) .rv--words .w{opacity:1;transform:none;filter:none;transition:none;animation:bynh-w 1s var(--ease) both;animation-delay:calc(var(--w,0) * 110ms + 140ms)}
+@media (prefers-reduced-motion:reduce){.js :is(.pg-hero,.ct-hero,.fq-hero,.bl-hero,.bl-top,.art-head) :is(.rv,.rv--words .w){animation:none}}

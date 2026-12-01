@@ -85,6 +85,9 @@ posts at `/<slug>/`, pictures from the DB) and writes `components/design/markup.
 - 3D hero only on devices with a real GPU and ≥4 cores/4 GB (patched into main.js by tools/port-design.mjs); others get the
   design's still picture. Design scripts are preloaded and run in order (async=false). Assets: 7-day cache + background revalidation
   (css/js have ?v= — bump in components/design/script-list.ts / Chrome.tsx CSS_V when a file changes).
+- The admin's IBM Plex font loads only in the admin (app/admin/layout.tsx, `.admin-root`); public pages load only Thmanyah.
+  The first screen of inner pages rises in by CSS (app.css), not waiting for site.js. Lighthouse (simulated slow 4G, staging):
+  home 43→69 (TBT 146 s→0.5 s), about 76→81; blog/posts are held back by the WordPress JPEGs on staging (fixed by WebP + own media).
 - nginx also: gzip for proxied responses, TLS session cache, open_file_cache, keepalive 64 to Node. Config validated with `nginx -t`
   and run end to end against the app.
 - Next step at high traffic: analytics `events` grows by millions of rows/month — add daily rollups + raw-event retention before

@@ -3,11 +3,12 @@
   --brand:#083A51; --brand-h:#0B4A67; --tint:#E9F0F4; --ink:#0B2A3A; --ink2:#33525F; --muted:#4E6A7A; --meta:#7C93A0;
   --page:#F6F8FA; --card:#FFFFFF; --line:#E1E8ED; --line2:#EDF1F4; --row:#F1F4F7;
   --ok:#1F6B58; --ok-bg:#EEF6F4; --att:#8A6A22; --att-bg:#F6EEDD; --bad:#A3362A; --bad-bg:#FBEDEA;
-  --font:var(--plex),'IBM Plex Sans Arabic',system-ui,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:15px/1.7 var(--font);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.7 system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* IBM Plex (next/font, app/admin/layout.tsx) is defined on the admin's wrapper, so the public site never downloads it */
+.admin-root{font-family:var(--plex),'IBM Plex Sans Arabic',system-ui,sans-serif}
 a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 h1,h2,h3,p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
