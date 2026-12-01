@@ -48,7 +48,7 @@ const before = await (await get(`/${slugOld}/`)).text();
 await p.click('.pside button[type=submit]'); await p.waitForSelector('.msg.ok');
 await new Promise((r) => setTimeout(r, 500));
 const after = await (await get(`/${slugOld}/`)).text();
-const art = (h) => (h.match(/<article class="prose"[\s\S]*?<\/article>/) || [''])[0];
+const art = (h) => (h.match(/<div class="art-body"[\s\S]*?<div class="art-end">/) || [''])[0];   // the post body (design's post page)
 ok(art(before) && art(before) === art(after), 'saving an untouched imported post keeps its HTML identical');
 if (art(before) !== art(after) && process.env.SHOTS) { writeFileSync(`${process.env.SHOTS}/before.html`, art(before)); writeFileSync(`${process.env.SHOTS}/after.html`, art(after)); }
 

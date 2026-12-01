@@ -15,14 +15,14 @@ import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { sql } from 'drizzle-orm';
 import { mkdir, stat, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import * as s from '../lib/db/schema';
 import { dbUrl, isPooled } from '../lib/db/url';
 import { rewriteHtml, yoastToSeo, decodeEntities, stripTags } from '../lib/content';
 
 const API = (process.env.WP_API_URL || 'https://bynh.sa/wp-json/wp/v2').replace(/\/$/, '');
 const ORIGIN = new URL(API).origin;
-const UPLOAD_DIR = process.env.UPLOAD_DIR || join(process.cwd(), 'storage/uploads');
+const UPLOAD_DIR = resolve(process.env.UPLOAD_DIR || join(process.cwd(), 'storage/uploads'));
 const DOWNLOAD = !process.argv.includes('--no-download');
 // --only-new: add what WordPress has and the database doesn't (new posts, their media/tags); never change existing rows
 const ONLY_NEW = process.argv.includes('--only-new');
@@ -148,7 +148,9 @@ async function main() {
     await Promise.all(Array.from({ length: 8 }, async () => {
       for (let p; (p = queue.shift());) {
         const dest = join(UPLOAD_DIR, p.replace(/^\/wp-content\/uploads\//, ''));
-        if (!dest.startsWith(UPLOAD_DIR)) { failed.push(p); continue; }
+        if (!dest.startsWith(UPLOAD_DIR + '/')) { failed.push(p); continue; }
+        // files that can carry script are never copied (nginx and the uploads route refuse to serve them anyway)
+        if (/\.(php\d?|phtml|html?|xht|xhtml|shtml|svgz?|js|mjs|xml|swf|exe|sh)$/i.test(p)) { skipped++; continue; }
         try { await stat(dest); skipped++; continue; } catch {}
         try {
           const r = await fetch(ORIGIN + encodeURI(p));

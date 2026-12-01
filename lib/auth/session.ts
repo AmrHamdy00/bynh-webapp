@@ -1,7 +1,7 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { and, eq, gt, lt, sql, count } from 'drizzle-orm';
+import { and, eq, gt, lt, sql, count, inArray } from 'drizzle-orm';
 import { db, schema as s } from '@/lib/db';
 import { sha256, token } from './crypto';
 import { MFA_DISABLED } from './flags';
@@ -90,11 +90,13 @@ export async function requireUser(min: Role = 'author'): Promise<SessionUser> {
 /* ───────── brute-force protection ───────── */
 
 const WINDOW = sql`now() - interval '15 minutes'`;
-export async function tooManyAttempts(ip: string, username?: string) {
+/** Per IP: any failed step. Per username: only failures of the given steps (the code step counts code failures, so
+ * someone spamming wrong passwords for a username can't block its owner's authenticator step). */
+export async function tooManyAttempts(ip: string, username?: string, kinds: ('password' | 'totp' | 'recovery')[] = ['totp', 'recovery']) {
   const [byIp] = await db.select({ n: count() }).from(s.loginAttempts).where(and(eq(s.loginAttempts.ip, ip), eq(s.loginAttempts.success, false), gt(s.loginAttempts.at, WINDOW)));
   if (byIp.n >= 20) return true;
   if (username) {
-    const [byUser] = await db.select({ n: count() }).from(s.loginAttempts).where(and(eq(s.loginAttempts.username, username), eq(s.loginAttempts.success, false), gt(s.loginAttempts.at, WINDOW)));
+    const [byUser] = await db.select({ n: count() }).from(s.loginAttempts).where(and(eq(s.loginAttempts.username, username), inArray(s.loginAttempts.kind, kinds), eq(s.loginAttempts.success, false), gt(s.loginAttempts.at, WINDOW)));
     if (byUser.n >= 10) return true;
   }
   return false;

@@ -30,7 +30,8 @@ export async function POST(req: Request) {
   const path = str(b.p, 300);
   const session = str(b.s, 40);
   const evs = Array.isArray(b.e) ? b.e.slice(0, 5) : [];
-  if (!path || !path.startsWith('/') || !session || !evs.length) return new Response(null, { status: 400 });
+  // a site path only: "//host" or "/\host" would become an off-site link in the analytics reports
+  if (!path || !path.startsWith('/') || /^\/[\/\\]/.test(path) || !session || !evs.length) return new Response(null, { status: 400 });
 
   const day = new Date().toISOString().slice(0, 10);
   const visitor = hmac(`visitor-${day}`, `${ip}|${ua}`).slice(0, 24);

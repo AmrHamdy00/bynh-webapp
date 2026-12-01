@@ -25,12 +25,14 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
   const password = String(form.get('password') || '').slice(0, 256);
   const ip = await clientIp();
   if (!username || !password) return { error: GENERIC };
-  if (await tooManyAttempts(ip, username)) { await slow(); return { error: 'محاولات كثيرة. حاول مرة أخرى بعد 15 دقيقة.' }; }
+  // password step: limited per IP (a username-wide limit would let anyone lock its owner out); the per-account lock
+  // guards the authenticator step, which needs the password first. Without 2FA (staging only) the username limit applies too.
+  if (await tooManyAttempts(ip, MFA_DISABLED ? username : undefined, ['password'])) { await slow(); return { error: 'محاولات كثيرة. حاول مرة أخرى بعد 15 دقيقة.' }; }
 
   const [u] = await db.select().from(s.users).where(eq(s.users.username, username)).limit(1);
   const ok = await verifyPassword(u?.passwordHash ?? null, password);
   await recordAttempt('password', ip, username, ok && !!u);
-  if (!u || !ok) { if (u) { await registerFailure(u.id); await audit(u.id, 'login_failed', { data: { step: 'password' } }); } await slow(); return { error: GENERIC }; }
+  if (!u || !ok) { if (u) { if (MFA_DISABLED) await registerFailure(u.id); await audit(u.id, 'login_failed', { data: { step: 'password' } }); } await slow(); return { error: GENERIC }; }
   if (u.disabled) { await audit(u.id, 'login_blocked_disabled'); return { error: GENERIC }; }
   if (u.lockedUntil && u.lockedUntil > new Date()) { await audit(u.id, 'login_blocked_locked'); return { error: 'الحساب مقفل مؤقتاً بسبب محاولات خاطئة. حاول لاحقاً.' }; }
 

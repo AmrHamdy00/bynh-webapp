@@ -32,7 +32,7 @@ async function handle(req: NextRequest): Promise<NextResponse> {
     if (!ok) return new NextResponse('Not found', { status: 404 });
     // optional network allow-list, e.g. ADMIN_ALLOWED_IPS="203.0.113.4,198.51.100.0" (exact IPs, as seen by nginx)
     const allow = (process.env.ADMIN_ALLOWED_IPS || '').split(',').map((x) => x.trim()).filter(Boolean);
-    const ip = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0].trim() || '';
+    const ip = req.headers.get('x-real-ip') || '';   // set by nginx / Vercel; X-Forwarded-For is client-controlled
     if (allow.length && !allow.includes(ip)) return new NextResponse('Forbidden', { status: 403 });
     // strict CSP with a per-request nonce: no inline or third-party script can run in the dashboard
     const nonce = btoa(crypto.randomUUID());
@@ -53,6 +53,9 @@ async function handle(req: NextRequest): Promise<NextResponse> {
     res.headers.set('Cache-Control', 'no-store');
     return res;
   }
+  // server actions exist only in the admin; a request invoking one on the public host goes nowhere (an action ID
+  // can be posted to any path, so the path check below alone wouldn't stop it)
+  if (req.headers.has('next-action')) return new NextResponse('Not found', { status: 404 });
   if (path === ADMIN_PREFIX || path.startsWith(ADMIN_PREFIX + '/') || path.startsWith('/api/admin/')) {
     return NextResponse.rewrite(new URL('/_not-found', url), { status: 404 });
   }

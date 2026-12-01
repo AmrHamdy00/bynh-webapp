@@ -9,6 +9,10 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  // what a CSP can enforce without a per-request nonce (public pages are cached HTML): no plugins, no <base> hijack,
+  // no framing by other sites, forms post only here, http sub-resources upgraded. The admin adds its own strict
+  // nonce-based CSP on top (middleware.ts).
+  { key: 'Content-Security-Policy', value: "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests" },
 ];
 
 const nextConfig = {

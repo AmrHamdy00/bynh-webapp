@@ -55,3 +55,19 @@ export const cleanText = (s: unknown, max = 500) =>
 export const slugify = (s: string) =>
   s.normalize('NFC').replace(/[ً-ٰٟـ]/g, '').toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 90).replace(/-+$/, '');
+
+/**
+ * Post bodies on their way to readers (pages, feed, previews). Bodies imported from WordPress are stored untouched,
+ * so a compromised WordPress (or a crafted import) could carry script. Any body with markup that can run code —
+ * script-like tags, event-handler attributes, javascript:/vbscript:/data:text URLs, iframes other than YouTube/Vimeo —
+ * goes through the admin's strict allow-list; clean bodies (all of today's posts) are passed through byte-for-byte.
+ */
+const RISKY = new RegExp([
+  String.raw`<\s*(script|object|embed|applet|base|meta|link|form|input|button|textarea|select|svg|math|frame|frameset|template|noscript)\b`,
+  String.raw`<\s*iframe\b(?![^>]*\ssrc=["']https://(www\.youtube(-nocookie)?\.com|player\.vimeo\.com)/)`,
+  String.raw`[\s/"']on[a-z]+\s*=`,
+  String.raw`(javascript|vbscript|livescript)\s*:`,
+  String.raw`data\s*:\s*text/`,
+  String.raw`\b(href|src|action|formaction|xlink:href)\s*=\s*["']?[\sa-z]*(&#|&colon;|&tab;|&newline;)`,   // a scheme hidden with entities (jav&#x61;script:)
+].join('|'), 'i');
+export const safePostHtml = (html: string) => (RISKY.test(html) ? sanitizePostHtml(html) : html);

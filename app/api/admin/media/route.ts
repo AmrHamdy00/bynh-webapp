@@ -2,7 +2,7 @@ import { and, desc, ilike, like, or, sql, count } from 'drizzle-orm';
 import { db, schema as s } from '@/lib/db';
 import { currentSession, audit, can } from '@/lib/auth/session';
 import { sameOrigin } from '@/lib/auth/origin';
-import { storeUpload } from '@/lib/media';
+import { UploadError, storeUpload } from '@/lib/media';
 import { cleanText } from '@/lib/sanitize';
 
 const json = (d: unknown, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -38,6 +38,8 @@ export async function POST(req: Request) {
     await audit(u.id, 'media.upload', { entity: 'media', entityId: m.id, data: { path: m.path } });
     return json(m);
   } catch (e) {
-    return json({ error: e instanceof Error ? e.message : 'فشل الرفع' }, 400);
+    if (e instanceof UploadError) return json({ error: e.message }, 400);
+    console.error('media upload failed', e);
+    return json({ error: 'فشل الرفع.' }, 500);
   }
 }

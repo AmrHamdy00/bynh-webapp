@@ -1,4 +1,5 @@
 import 'server-only';
+import { safePostHtml } from './sanitize';
 import { unstable_cache } from 'next/cache';
 import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm';
 import { db, schema as s } from './db';
@@ -28,7 +29,7 @@ const imagesIn = (images: string[], cover: string | null) => [...new Set([...(co
 
 const feedBodies = unstable_cache(async (slugs: string[]) => {
   const rows = await db.select({ slug: s.posts.slug, content: s.posts.content }).from(s.posts).where(inArray(s.posts.slug, slugs));
-  return Object.fromEntries(rows.map((r) => [r.slug, r.content]));
+  return Object.fromEntries(rows.map((r) => [r.slug, safePostHtml(r.content)]));
 }, ['feed-bodies'], { tags: [POSTS_TAG], revalidate: 300 });
 
 export async function sitemapIndex() {

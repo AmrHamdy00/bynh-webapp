@@ -10,6 +10,10 @@ import type { FormState } from '../../auth-actions';
 export async function updateMediaAction(_: FormState, form: FormData): Promise<FormState> {
   const me = await requireUser('author');
   const id = Number(form.get('id'));
+  // authors edit only what they uploaded; editors and admins edit any file
+  const [m] = await db.select({ by: s.media.uploadedBy }).from(s.media).where(eq(s.media.id, id));
+  if (!m) return { error: 'غير موجود.' };
+  if (me.role === 'author' && m.by !== me.id) return { error: 'لا تملك صلاحية تعديل هذا الملف.' };
   await db.update(s.media).set({ alt: cleanText(form.get('alt'), 300), title: cleanText(form.get('title'), 200) }).where(eq(s.media.id, id));
   await audit(me.id, 'media.update', { entity: 'media', entityId: id });
   revalidatePath('/admin/media/');

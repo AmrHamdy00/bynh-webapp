@@ -1,4 +1,5 @@
 import 'server-only';
+import { safePostHtml } from './sanitize';
 /**
  * Read side of the blog for the public site. Results are cached (Next data cache, tag "posts") and invalidated by
  * the admin on publish/update (revalidateTag('posts')), so pages stay as fast as static HTML.
@@ -64,7 +65,7 @@ export const getPost = unstable_cache(async (slug: string): Promise<Post | null>
   const tags = (await tagMap([p.id])).get(p.id) || [];
   const cats = await db.select({ name: s.categories.name }).from(s.postCategories).innerJoin(s.categories, eq(s.categories.id, s.postCategories.categoryId)).where(eq(s.postCategories.postId, p.id));
   return {
-    id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, content: p.content, seo: p.seo, schema: p.schema, authorName: p.authorName,
+    id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, content: safePostHtml(p.content), seo: p.seo, schema: p.schema, authorName: p.authorName,
     readingMinutes: p.readingMinutes, minutes: p.readingMinutes, date: day(p.publishedAt), modified: day(p.modifiedAt),
     publishedAt: p.publishedAt!.toISOString(), modifiedAt: p.modifiedAt.toISOString(), tags, categories: cats.map((c) => c.name),
     image: pick(m, 'large', 'medium_large', 'full'), imageSmall: pick(m, 'medium_large', 'medium', 'large'),
@@ -79,7 +80,7 @@ export async function getPostForPreview(id: number): Promise<Post | null> {
   const { p, m } = r;
   const now = new Date().toISOString();
   return {
-    id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, content: p.content, seo: p.seo, schema: null, authorName: p.authorName,
+    id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, content: safePostHtml(p.content), seo: p.seo, schema: null, authorName: p.authorName,
     readingMinutes: p.readingMinutes, minutes: p.readingMinutes, date: day(p.publishedAt ?? new Date()), modified: day(p.modifiedAt),
     publishedAt: p.publishedAt?.toISOString() ?? now, modifiedAt: p.modifiedAt.toISOString(), tags: (await tagMap([p.id])).get(p.id) || [], categories: [],
     image: pick(m, 'large', 'medium_large', 'full'), imageSmall: pick(m, 'medium_large', 'medium', 'large'),

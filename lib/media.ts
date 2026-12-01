@@ -23,6 +23,9 @@ const taken = async (rel: string) => {
   if (BLOB) return (await db.select({ id: s.media.id }).from(s.media).where(like(s.media.path, `%/wp-content/uploads/${rel}`)).limit(1)).length > 0;
   return exists(join(UPLOAD_ROOT, rel));
 };
+
+/** A problem with the uploaded file itself, safe to show the user (anything else is logged, not shown). */
+export class UploadError extends Error {}
 import type { MediaSize } from './db/schema';
 
 export const UPLOAD_ROOT = resolve(process.env.UPLOAD_DIR || join(process.cwd(), 'storage/uploads'));
@@ -39,7 +42,7 @@ const exists = (p: string) => access(p).then(() => true, () => false);
  * re-encoded (drops EXIF/GPS data and anything hidden in the file), SVG/HTML are refused, PDFs checked by signature.
  */
 export async function storeUpload(file: File, alt: string, userId: number) {
-  if (file.size > MAX_UPLOAD) throw new Error('الحد الأقصى 10 ميجابايت.');
+  if (file.size > MAX_UPLOAD) throw new UploadError('الحد الأقصى 10 ميجابايت.');
   const buf = Buffer.from(await file.arrayBuffer());
   const now = new Date();
   const dir = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
@@ -55,9 +58,9 @@ export async function storeUpload(file: File, alt: string, userId: number) {
   }
 
   let meta: SharpMeta;
-  try { meta = await sharp(buf, { limitInputPixels: 40_000_000 }).metadata(); } catch { throw new Error('نوع الملف غير مدعوم. المسموح: JPG, PNG, WebP, GIF, PDF.'); }
+  try { meta = await sharp(buf, { limitInputPixels: 40_000_000 }).metadata(); } catch { throw new UploadError('نوع الملف غير مدعوم. المسموح: JPG, PNG, WebP, GIF, PDF.'); }
   const fmt = meta.format === 'jpeg' || meta.format === 'png' || meta.format === 'webp' || meta.format === 'gif' ? meta.format : null;
-  if (!fmt) throw new Error('نوع الملف غير مدعوم. المسموح: JPG, PNG, WebP, GIF, PDF.');
+  if (!fmt) throw new UploadError('نوع الملف غير مدعوم. المسموح: JPG, PNG, WebP, GIF, PDF.');
   const ext = fmt === 'jpeg' ? 'jpg' : fmt;
   while (await taken(`${dir}/${base}.${ext}`)) base += '-1';
 

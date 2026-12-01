@@ -106,7 +106,9 @@ export async function savePostAction(_: FormState, form: FormData): Promise<Form
     else pid = (await tx.insert(s.posts).values({ ...values, authorId: me.id, authorName: 'فريق بينه' }).returning({ id: s.posts.id }))[0].id;
     if (newTag) {
       const tslug = slugify(newTag);
-      const [t] = await tx.insert(s.tags).values({ slug: tslug, name: newTag }).onConflictDoUpdate({ target: s.tags.slug, set: { name: newTag } }).returning({ id: s.tags.id });
+      const [t] = await tx.insert(s.tags).values({ slug: tslug, name: newTag })
+        // an existing tag keeps its name (no-op update, so its id comes back): an author can't rename a public tag
+        .onConflictDoUpdate({ target: s.tags.slug, set: { slug: tslug } }).returning({ id: s.tags.id });
       tagIds.push(t.id);
     }
     await tx.delete(s.postTags).where(eq(s.postTags.postId, pid));

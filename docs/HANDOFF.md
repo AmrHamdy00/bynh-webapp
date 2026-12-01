@@ -55,6 +55,24 @@ posts at `/<slug>/`, pictures from the DB) and writes `components/design/markup.
 - **Tests** (need running server + fresh account each, see README): `tests/admin-auth.e2e.mjs` (20 ✓), `tests/admin-content.e2e.mjs` (13 ✓),
   `tests/analytics.e2e.mjs` (18 ✓).
 
+## Security (1 Dec 2026 review)
+- **Database:** `scripts/db-lockdown.ts` runs after every migration (`npm run db:migrate`, Vercel build): RLS on every table (no policies),
+  all grants revoked from PUBLIC and Supabase `anon`/`authenticated` (incl. default privileges). The app connects as the tables' owner,
+  so it's unaffected; the script refuses to run otherwise. Applied on staging Supabase (19 tables). Optional extra: turn off the Data API
+  in the Supabase dashboard (the app never uses it).
+- **Post bodies:** `safePostHtml` (lib/sanitize.ts) — any body with script-capable markup goes through the strict allow-list at render
+  (pages, feed, previews); today's 457 bodies are clean and pass through byte-for-byte.
+- **Login:** password failures are limited per IP only (no account lock → no lock-out DoS by username); the per-account lock and the
+  username limit apply to the authenticator step. Staging (2FA off) keeps the username limit.
+- Public CSP (no nonce, pages are cached): `object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests`.
+  Admin keeps its nonce + strict-dynamic CSP. `Next-Action` requests 404 on the public host. Admin IP allow-list trusts only X-Real-IP.
+- nginx: uploads on both hosts refuse svg/html/js/xml…, nosniff + `default-src 'none'` CSP; importer never downloads such files.
+- Authors can't rename existing tags or edit others' media; `/api/collect` rejects `//host` paths; upload errors don't leak internals.
+- `cross-spawn` pinned ≥7.1.2 via overrides (npm audit --omit=dev = 0). Don't run `npm audit fix` blindly — it downgraded @types/node.
+- Open: staging dashboard is public with password-only login (Vercel Deployment Protection or `ADMIN_ALLOWED_IPS` would close it);
+  the bootstrap admin's temporary password appears in the first build log (sign in right after the first production deploy);
+  the Supabase integration put unused secrets (service-role key, JWT secret) in the Vercel env — the app doesn't need them.
+
 ## Recreating the dev environment in a cloud session
 Nothing outside git survives (DB, media). In a fresh container:
 ```bash
