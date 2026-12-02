@@ -37,7 +37,7 @@ export default async function BlogList({ page }: { page: number }) {
     <Frame current={BLOG} scripts={['site.js', 'blog.js']} before={<PageJsonLd path="/المدونة/" />}>
       <section className="bl-hero">
         <div className="wrap">
-          <p className="kicker rv"><Dm />{countPosts(posts.length)} من فريق بينه</p>
+          <p className="kicker rv"><Dm />{countPosts(posts.length)} من فريق بيّنــه</p>
           <h1 className="rv" style={{ '--d': 1 } as React.CSSProperties}>المدونـــــــة<span className="dot"></span></h1>
           {page === 1 && (
             <form className="bl-search rv" style={{ '--d': 2 } as React.CSSProperties} role="search" data-search="">

@@ -14,7 +14,7 @@ export default async function Code({ searchParams }: { searchParams: Promise<{ r
   return (
     <main className="auth">
       <div className="auth-card">
-        <div className="auth-brand"><img src="/img/mark.png" alt="" />بيّنه — لوحة التحكم</div>
+        <div className="auth-brand"><img src="/img/mark.png" alt="" />بيّنــه — لوحة التحكم</div>
         <h1>{recovery ? 'رمز الاسترداد' : 'رمز التحقق'}</h1>
         <p className="lead">{recovery ? 'أدخل أحد رموز الاسترداد التي حفظتها عند تفعيل التحقق بخطوتين.' : 'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة على جوالك.'}</p>
         <ActionForm action={codeAction}>

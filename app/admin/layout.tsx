@@ -6,7 +6,7 @@ import './admin.css';
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--plex' });
 
 export const metadata: Metadata = {
-  title: { default: 'لوحة التحكم | بيّنه', template: '%s | لوحة التحكم' },
+  title: { default: 'لوحة التحكم | بيّنــه', template: '%s | لوحة التحكم' },
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   referrer: 'same-origin',
 };

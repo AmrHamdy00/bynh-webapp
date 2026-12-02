@@ -1,6 +1,7 @@
 import { getAllPosts, type Post, type PostLite } from '@/lib/posts';
 import { withToc, decodeEntities, stripTags } from '@/lib/content';
 import { postJsonLd } from '@/lib/post-meta';
+import { brandText } from '@/lib/brand';
 import Frame from './design/Frame';
 import { BLOG, Card, niceDate, readTime, Dm, Ico } from './design/blog';
 
@@ -46,7 +47,7 @@ export default async function Article({ post }: { post: Post }) {
             <a className="art-back rv" href={BLOG}><Ico id="arrow" />المدونة</a>
             <h1 className="rv" style={{ '--d': 1 } as React.CSSProperties}>{h1}</h1>
             <ul className="art-meta rv" style={{ '--d': 2 } as React.CSSProperties}>
-              <li><Ico id="pen" />{post.authorName || 'فريق بينه'}</li>
+              <li><Ico id="pen" />{brandText(post.authorName || 'فريق بينه')}</li>
               <li><Ico id="calendar" /><time dateTime={post.date}>{niceDate(post.date)}</time></li>
               <li><Ico id="clock" />{readTime(minutes)}</li>
             </ul>

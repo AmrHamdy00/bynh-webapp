@@ -12,7 +12,7 @@ export default function LegalPage({ file, title, crumb, path }: { file: string; 
   return (
     <Shell>
       <PageJsonLd path={path} />
-      <PageHero small crumbs={[crumb]} kicker="بينه" title={title} />
+      <PageHero small crumbs={[crumb]} kicker="بيّنــه" title={title} />
       <section className="abody abody--legal">
         <div className="wrap agrid legal">
           <article className="prose" dangerouslySetInnerHTML={{ __html: html }} />

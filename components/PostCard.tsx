@@ -18,7 +18,7 @@ export default function PostCard({ p }: { p: Pick<Post, 'slug' | 'date' | 'title
           ? <img src={p.imageSmall} alt="" loading="lazy" decoding="async" width={705} height={570} />
           : <span className="post__noimg"><img src="/assets/img/app-icon.png" alt="" width={56} height={56} /></span>}
       </div>
-      <p className="post__meta"><time dateTime={p.date}>{arDate(p.date)}</time><span>فريق بينه</span></p>
+      <p className="post__meta"><time dateTime={p.date}>{arDate(p.date)}</time><span>فريق بيّنــه</span></p>
       <h3>{p.title}</h3>
       <p className="post__ex">{p.excerpt}</p>
     </a>

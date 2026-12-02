@@ -137,6 +137,8 @@ const parts = {
   HOME_BEFORE_BLOG: homeMain.slice(0, blogAt), HOME_AFTER_BLOG: homeMain.slice(endAt),
   ABOUT: about, JOIN: joinMain, CONTACT: contact, FAQ: faq,
 };
+// the brand is written بيّنــه in visible text (same rule as lib/brand.ts)
+for (const k of Object.keys(parts)) parts[k] = parts[k].replace(/(^|[^\u0621-\u064A])([بل]?)بيّ?نـ*ه(?![\u0621-\u064A])/g, '$1$2بيّنــه');
 for (const [k, v] of Object.entries(parts)) {
   if (v.includes('`') || v.includes('${')) throw new Error(`${k} contains a backtick or \${`);
   if (/href="(\.\.\/|https:\/\/bynh\.sa)/.test(v)) throw new Error(`${k} still links to the design's own pages`);

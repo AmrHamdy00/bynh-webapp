@@ -19,7 +19,7 @@ export default async function Setup() {
   return (
     <main className="auth">
       <div className="auth-card">
-        <div className="auth-brand"><img src="/img/mark.png" alt="" />بيّنه — لوحة التحكم</div>
+        <div className="auth-brand"><img src="/img/mark.png" alt="" />بيّنــه — لوحة التحكم</div>
         <h1>فعّل التحقق بخطوتين</h1>
         <p className="lead">امسح الرمز بتطبيق مصادقة (Google Authenticator أو Microsoft Authenticator أو Authy)، ثم أدخل الرمز الذي يظهر.</p>
         <div className="qr"><img src={qr} alt="رمز QR لإضافة الحساب في تطبيق المصادقة" width={220} height={220} /></div>

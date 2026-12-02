@@ -13,7 +13,7 @@ export function SideNav({ items, user, logout }: { items: Item[]; user: { name: 
     <>
       <button className="btn btn-s btn-sm mtoggle" type="button" onClick={() => setOpen(true)} style={{ position: 'fixed', top: 12, insetInlineStart: 12, zIndex: 40 }}>القائمة</button>
       <aside className={`side${open ? ' open' : ''}`}>
-        <div className="brand"><img src="/img/mark.png" alt="" />بيّنه</div>
+        <div className="brand"><img src="/img/mark.png" alt="" />بيّنــه</div>
         {items.map((it, i) => ('group' in it
           ? <div className="grp" key={i}>{it.group}</div>
           : <a key={it.href} href={it.href} aria-current={active(it.href) ? 'page' : undefined}>{it.label}</a>))}

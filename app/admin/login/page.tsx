@@ -11,7 +11,7 @@ export default async function Login() {
   return (
     <main className="auth">
       <div className="auth-card">
-        <div className="auth-brand"><img src="/img/mark.png" alt="" />بيّنه — لوحة التحكم</div>
+        <div className="auth-brand"><img src="/img/mark.png" alt="" />بيّنــه — لوحة التحكم</div>
         <h1>تسجيل الدخول</h1>
         <p className="lead">للمصرّح لهم فقط. يتم تسجيل كل محاولة دخول.</p>
         <ActionForm action={loginAction}>

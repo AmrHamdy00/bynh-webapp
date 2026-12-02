@@ -51,7 +51,7 @@ export const TOP = String.raw`
 
 <header class="nav" data-nav>
   <div class="nav__bar">
-    <a class="logo" href="/" aria-label="بينه، الصفحة الرئيسية"><i></i></a>
+    <a class="logo" href="/" aria-label="بيّنــه، الصفحة الرئيسية"><i></i></a>
     <nav class="nav__links" aria-label="التنقل الرئيسي">
       <a href="/">الرئيسية</a>
       <a href="/طلب-تسجيل-محامي/">انضم كمحامي</a>
@@ -90,7 +90,7 @@ export const FOOT = String.raw`
     <div class="foot__grid">
       <div class="foot__about">
         <span class="logo logo--lg" aria-hidden="true"><i></i></span>
-        <h2>عن بينـــه</h2>
+        <h2>عن بيّنــه</h2>
         <p>منصة قانونية رقمية تقدم كافة الخدمات والاستشارات القانونية التي تسهل وصول العملاء إلى نخبة من المحامين المرخصين من وزارة العدل</p>
       </div>
       <nav aria-labelledby="f1">
@@ -106,13 +106,13 @@ export const FOOT = String.raw`
         <a href="https://client.bynh.app/">تسجيل الدخول</a>
       </nav>
       <nav aria-labelledby="f3">
-        <h2 id="f3">خدمات بينه</h2>
+        <h2 id="f3">خدمات بيّنــه</h2>
         <a href="/استشارات-قانونية/">الاستشارات القانونية</a>
         <a href="/خدمات-قانونية/">الخدمات القانونية</a>
         <a href="https://bynh.go.link/1mPkZ">تحميل التطبيق</a>
       </nav>
     </div>
-    <ul class="foot__social" aria-label="حسابات بينه">
+    <ul class="foot__social" aria-label="حسابات بيّنــه">
       <li><a href="https://wa.me/966920033469">واتساب</a></li>
       <li><a href="https://www.instagram.com/bynh_sa">إنستغرام</a></li>
       <li><a href="https://www.linkedin.com/company/bynh/">لينكدإن</a></li>
@@ -121,7 +121,7 @@ export const FOOT = String.raw`
       <li><a href="https://www.tiktok.com/@bynh_sa">تيك توك</a></li>
     </ul>
     <div class="foot__base">
-      <p>جميع الحقوق محفوظة © شركة بينه للاتصالات وتقنية المعلومات</p>
+      <p>جميع الحقوق محفوظة © شركة بيّنــه للاتصالات وتقنية المعلومات</p>
       <p><a href="/privacy-policy/">سياسة الخصوصية</a><span aria-hidden="true"> · </span><a href="/terms-and-conditions/">الشروط والأحكام</a><span aria-hidden="true"> · </span><a href="/service-provider-agreement/">اتفاقية الاستخدام (مزود الخدمة)</a></p>
     </div>
   </div>
@@ -131,7 +131,7 @@ export const FOOT = String.raw`
 export const DOCK = String.raw`
 <div class="dock" data-dock aria-hidden="true">
   <img src="/assets/img/favicon-180.png" width="44" height="44" alt="">
-  <p><b>تطبيق بينه</b><span>استشارات وخدمات قانونية</span></p>
+  <p><b>تطبيق بيّنــه</b><span>استشارات وخدمات قانونية</span></p>
   <a class="btn btn--sm" href="https://bynh.go.link/1mPkZ" tabindex="-1"><span>تحميل</span></a>
 </div>
 `;
@@ -154,7 +154,7 @@ export const HOME_BEFORE_BLOG = String.raw`
       <div class="stage__bg"><i class="stage__rays"></i></div>
     </div>
     <div class="hero__phones" data-phones>
-      <img src="/assets/img/app-phones.webp?v=4" width="959" height="1000" alt="تطبيق بينه: مساعد بينه القانوني والصفحة الرئيسية للتطبيق" decoding="async" fetchpriority="high">
+      <img src="/assets/img/app-phones.webp?v=4" width="959" height="1000" alt="تطبيق بيّنــه: مساعد بيّنــه القانوني والصفحة الرئيسية للتطبيق" decoding="async" fetchpriority="high">
       <p class="chip chip--a"><svg aria-hidden="true"><use href="#i-shield"/></svg><span>محامون مرخصون من وزارة العدل</span></p>
       <p class="chip chip--b"><span>الاستشارات تبدأ من</span><b>100 ريال</b></p>
     </div>
@@ -163,10 +163,10 @@ export const HOME_BEFORE_BLOG = String.raw`
 
 <section class="say dark" id="about">
   <div class="wrap">
-    <p class="kicker"><i class="dm" aria-hidden="true"></i>عن بينه</p>
-    <p class="say__text" data-words>بالوعي نصل إلى فهم حقوقنا. بينه تطبيق قانوني يربطك بآلاف المحامين المختصين والمرخصين من وزارة العدل، في تطبيق واحد.</p>
+    <p class="kicker"><i class="dm" aria-hidden="true"></i>عن بيّنــه</p>
+    <p class="say__text" data-words>بالوعي نصل إلى فهم حقوقنا. بيّنــه تطبيق قانوني يربطك بآلاف المحامين المختصين والمرخصين من وزارة العدل، في تطبيق واحد.</p>
     <ul class="stats">
-      <li><p class="stats__n"><span data-count="40" data-ar>٤٠</span> ألف<sup>+</sup></p><p class="stats__l">عميل يثق ببينه</p></li>
+      <li><p class="stats__n"><span data-count="40" data-ar>٤٠</span> ألف<sup>+</sup></p><p class="stats__l">عميل يثق ببيّنــه</p></li>
       <li><p class="stats__n"><span data-count="5000" data-ar>٥٠٠٠</span><sup>+</sup></p><p class="stats__l">تعليق إيجابي</p></li>
       <li><p class="stats__n"><span data-count="9">9</span></p><p class="stats__l">أنواع من الخدمات القانونية</p></li>
       <li><p class="stats__n"><span data-count="100">100</span> <small>ريال</small></p><p class="stats__l">تبدأ منها أسعار الاستشارات</p></li>
@@ -178,7 +178,7 @@ export const HOME_BEFORE_BLOG = String.raw`
   <div class="wrap">
     <header class="head head--center">
       <p class="kicker"><i class="dm" aria-hidden="true"></i>المزايا</p>
-      <h2 class="display display--xl">ليش بينه؟</h2>
+      <h2 class="display display--xl">ليش بيّنــه؟</h2>
       <p class="lede">سهولة في اختيار المحامي المناسب لحاجتك، وخيارات تواصل متعددة، وأنظمة دفع آمنة ومتنوعة.</p>
     </header>
 
@@ -386,7 +386,7 @@ export const HOME_BEFORE_BLOG = String.raw`
     <header class="head head--center">
       <p class="kicker"><i class="dm" aria-hidden="true"></i>اختر حاجتك</p>
       <h2 class="display display--xl">وش تحتاج؟</h2>
-      <p class="lede">اختر حاجتك القانونية، ونعرض لك الخدمة المناسبة لها في بينه.</p>
+      <p class="lede">اختر حاجتك القانونية، ونعرض لك الخدمة المناسبة لها في بيّنــه.</p>
     </header>
 
     <div class="finder__grid">
@@ -598,7 +598,7 @@ export const HOME_BEFORE_BLOG = String.raw`
                 <span class="vstep__t">مراقبة جودة الخدمة المقدمة</span>
                 <span class="vstep__ic" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
               </button>
-              <div class="vstep__body" id="vs-p3" role="region" aria-labelledby="vs-h3"><div><p>نراقب جودة الخدمة التي يقدمها المحامون عبر بينه.</p></div></div>
+              <div class="vstep__body" id="vs-p3" role="region" aria-labelledby="vs-h3"><div><p>نراقب جودة الخدمة التي يقدمها المحامون عبر بيّنــه.</p></div></div>
               <i class="vstep__rail" aria-hidden="true"></i>
             </li>
         </ol>
@@ -614,7 +614,7 @@ export const HOME_BEFORE_BLOG = String.raw`
       <div class="join__copy">
         <p class="kicker"><i class="dm" aria-hidden="true"></i>للمحامين</p>
         <h2 class="display">محامي مرخص؟</h2>
-        <p>انضمامك إلى بينه سيتيح لك فرصة تنظيم الطلبات من استشارات قانونية ودراسة القضايا الواردة من العملاء حسب ما تقوم بتقديره مقابل أتعاب كل خدمة.</p>
+        <p>انضمامك إلى بيّنــه سيتيح لك فرصة تنظيم الطلبات من استشارات قانونية ودراسة القضايا الواردة من العملاء حسب ما تقوم بتقديره مقابل أتعاب كل خدمة.</p>
         <ol class="join__steps">
           <li><span>01</span>تحدد أتعابك لكل خدمة.</li>
           <li><span>02</span>تنشئ ملفاً تعريفياً يعكس خبراتك وتخصصاتك.</li>
@@ -626,7 +626,7 @@ export const HOME_BEFORE_BLOG = String.raw`
         <div class="join__rise">
           <div class="join__phone">
             <div class="join__screen">
-              <img src="/assets/img/lawyer-screen.jpg?v=1" width="786" height="1704" loading="lazy" decoding="async" alt="لوحة المحامي في تطبيق بينه: الرصيد والطلبات والمشاهدات">
+              <img src="/assets/img/lawyer-screen.jpg?v=1" width="786" height="1704" loading="lazy" decoding="async" alt="لوحة المحامي في تطبيق بيّنــه: الرصيد والطلبات والمشاهدات">
               <i class="join__isle" aria-hidden="true"></i>
             </div>
           </div>
@@ -663,8 +663,8 @@ export const HOME_BEFORE_BLOG = String.raw`
 
     <div class="faq__list" data-faq>
       <div class="q is-open">
-        <h3><button type="button" aria-expanded="true" aria-controls="a1"><span>ما هي منصة بينـــه؟</span><i aria-hidden="true"></i></button></h3>
-        <div class="q__a" id="a1"><div><p>بينه منصة قانونية رقمية تقدم كافة الخدمات والاستشارات القانونية، مما يسهل وصول العملاء إلى نخبة من المحامين المرخصين من وزارة العدل. نوفر لك سهولة في اختيار المحامي المناسب لحاجتك، وخيارات تواصل متعددة، بالإضافة إلى أنظمة دفع آمنة ومتنوعة لضمان راحتك وأمانك. مع بينه، تحصل على خدمات قانونية موثوقة وميسرة في أي وقت ومن أي مكان.</p></div></div>
+        <h3><button type="button" aria-expanded="true" aria-controls="a1"><span>ما هي منصة بيّنــه؟</span><i aria-hidden="true"></i></button></h3>
+        <div class="q__a" id="a1"><div><p>بيّنــه منصة قانونية رقمية تقدم كافة الخدمات والاستشارات القانونية، مما يسهل وصول العملاء إلى نخبة من المحامين المرخصين من وزارة العدل. نوفر لك سهولة في اختيار المحامي المناسب لحاجتك، وخيارات تواصل متعددة، بالإضافة إلى أنظمة دفع آمنة ومتنوعة لضمان راحتك وأمانك. مع بيّنــه، تحصل على خدمات قانونية موثوقة وميسرة في أي وقت ومن أي مكان.</p></div></div>
       </div>
       <div class="q">
         <h3><button type="button" aria-expanded="false" aria-controls="a2"><span>هل جميع المحامين مرخصين؟</span><i aria-hidden="true"></i></button></h3>
@@ -684,7 +684,7 @@ export const HOME_BEFORE_BLOG = String.raw`
       </div>
       <div class="q">
         <h3><button type="button" aria-expanded="false" aria-controls="a6"><span>هل الاستشارة برسوم أم مجانية؟</span><i aria-hidden="true"></i></button></h3>
-        <div class="q__a" id="a6"><div><p>أسعار الاستشارات القانونية في بينه تبدأ من 100 ريال فقط، وتختلف حسب تقدير كل محامي لأتعابه، يمكنك الاطلاع عليها من التطبيق واختيار المناسب لك.</p></div></div>
+        <div class="q__a" id="a6"><div><p>أسعار الاستشارات القانونية في بيّنــه تبدأ من 100 ريال فقط، وتختلف حسب تقدير كل محامي لأتعابه، يمكنك الاطلاع عليها من التطبيق واختيار المناسب لك.</p></div></div>
       </div>
       <div class="q">
         <h3><button type="button" aria-expanded="false" aria-controls="a7"><span>هل المنصة آمنة؟</span><i aria-hidden="true"></i></button></h3>
@@ -719,10 +719,10 @@ export const ABOUT = String.raw`
     <div class="pg-hero__copy">
       <h1 class="kicker rv"><i class="dm" aria-hidden="true"></i>من نحن</h1>
       <p class="h1 rv rv--words" aria-label="بالوعي نصل إلى فهم حقوقنا."><span class="w" style="--w:0">بالوعي</span> <span class="w" style="--w:1">نصل</span> <span class="w" style="--w:2">إلى</span> <span><span class="w" style="--w:3">فهم</span> <span class="w" style="--w:4">حقوقنا.</span></span></p>
-      <p class="lede rv" style="--d:5">بينه منصة قانونية رقمية تقدم كافة الخدمات والاستشارات القانونية التي تسهل وصول العملاء إلى نخبة من الخبراء والمختصين المرخصين من وزارة العدل.</p>
+      <p class="lede rv" style="--d:5">بيّنــه منصة قانونية رقمية تقدم كافة الخدمات والاستشارات القانونية التي تسهل وصول العملاء إلى نخبة من الخبراء والمختصين المرخصين من وزارة العدل.</p>
       <div class="pg-hero__cta rv" style="--d:6">
         <a class="btn btn--xl" href="https://bynh.go.link/1mPkZ"><span>تحميل التطبيق</span><i class="dm" aria-hidden="true"></i></a>
-        <a class="btn btn--xl btn--ghost" href="#story"><span>عن بينه</span></a>
+        <a class="btn btn--xl btn--ghost" href="#story"><span>عن بيّنــه</span></a>
       </div>
     </div>
     <div class="ab-stage rv" style="--d:2" aria-hidden="true">
@@ -736,12 +736,12 @@ export const ABOUT = String.raw`
   <div class="wrap ab-story">
     <header class="ab-story__head">
       <p class="kicker rv"><i class="dm" aria-hidden="true"></i>قصتنا</p>
-      <h2 class="display rv" style="--d:1">عن بينه</h2>
+      <h2 class="display rv" style="--d:1">عن بيّنــه</h2>
     </header>
     <div class="ab-story__text">
       <p class="rv">في عالمنا المعاصر حيث تتسارع وتيرة الحياة وتزداد التحديات القانونية، يصبح الوصول إلى محامين متخصصين والحصول على المساعدة القانونية أمراً معقداً في بعض الأحيان.</p>
-      <p class="rv" style="--d:1">هنا يأتي دور بينه، التطبيق القانوني المبتكر الذي يوفر الحلول السريعة والموثوقة من خلال ربط العميل بالآلاف من المحامين المختصين والمرخصين من وزارة العدل في تطبيق واحد.</p>
-      <p class="rv" style="--d:2">تطبيق بينه يسهل الوصول إلى الاستشارات والخدمات القانونية المطلوبة عبر واجهة مستخدم بسيطة وآمنة، لضمان الحصول على الدعم القانوني المطلوب في الوقت والمكان المناسبين بكل سهولة وخصوصية.</p>
+      <p class="rv" style="--d:1">هنا يأتي دور بيّنــه، التطبيق القانوني المبتكر الذي يوفر الحلول السريعة والموثوقة من خلال ربط العميل بالآلاف من المحامين المختصين والمرخصين من وزارة العدل في تطبيق واحد.</p>
+      <p class="rv" style="--d:2">تطبيق بيّنــه يسهل الوصول إلى الاستشارات والخدمات القانونية المطلوبة عبر واجهة مستخدم بسيطة وآمنة، لضمان الحصول على الدعم القانوني المطلوب في الوقت والمكان المناسبين بكل سهولة وخصوصية.</p>
     </div>
   </div>
 </section>
@@ -766,7 +766,7 @@ export const ABOUT = String.raw`
     <header class="head head--split">
       <div>
         <p class="kicker rv"><i class="dm" aria-hidden="true"></i>قيمنا</p>
-        <h2 class="display rv" style="--d:1">ما يقوم عليه بينه</h2>
+        <h2 class="display rv" style="--d:1">ما يقوم عليه بيّنــه</h2>
       </div>
     </header>
     <div class="ab-vals">
@@ -783,8 +783,8 @@ export const ABOUT = String.raw`
 <section class="pg-sec pg-sec--tint">
   <div class="wrap pg-split">
     <div class="pg-split__copy">
-      <p class="kicker rv"><i class="dm" aria-hidden="true"></i>لمن بينه؟</p>
-      <h2 class="display rv" style="--d:1">من يحتاج لبينه؟</h2>
+      <p class="kicker rv"><i class="dm" aria-hidden="true"></i>لمن بيّنــه؟</p>
+      <h2 class="display rv" style="--d:1">من يحتاج لبيّنــه؟</h2>
     </div>
     <ul class="pg-list">
       <li class="rv"><svg aria-hidden="true"><use href="#i-work"/></svg><span>رواد الأعمال وأصحاب المؤسسات والشركات.</span></li>
@@ -797,12 +797,12 @@ export const ABOUT = String.raw`
   </div>
 </section>
 
-<section class="pg-sec dark ab-tight" aria-label="بينه بالأرقام">
+<section class="pg-sec dark ab-tight" aria-label="بيّنــه بالأرقام">
   <div class="wrap">
     <ul class="ab-nums">
       <li class="rv"><b><span data-count="7000" data-group="off">٧٠٠٠</span></b><span>محامي</span></li>
       <li class="rv" style="--d:1"><b><span data-count="1500" data-group="off">١٥٠٠</span>+</b><span>محامي مسجل</span></li>
-      <li class="rv" style="--d:2"><b><span data-count="40" data-group="off">٤٠</span> ألف+</b><span>عميل يثق ببينه</span></li>
+      <li class="rv" style="--d:2"><b><span data-count="40" data-group="off">٤٠</span> ألف+</b><span>عميل يثق ببيّنــه</span></li>
       <li class="rv" style="--d:3"><b><span data-count="5000" data-group="off">٥٠٠٠</span>+</b><span>تعليق إيجابي</span></li>
     </ul>
   </div>
@@ -859,12 +859,12 @@ export const JOIN = String.raw`
     <div class="pg-hero__copy">
       <h1 class="kicker rv"><i class="dm" aria-hidden="true"></i>طــلب تسجيــل محــامي</h1>
       <p class="h1 rv" style="--d:1">انضم <span>كمحامي.</span></p>
-      <p class="lede rv" style="--d:2">انضمامك إلى بينه سيتيح لك فرصة تنظيم الطلبات من استشارات قانونية ودراسة القضايا الواردة من العملاء حسب ما تقوم بتقديره مقابل أتعاب كل خدمة، مع إمكانية إنشاء ملف تعريفي خاص بك لعرض خبراتك وتخصصاتك وغيرها.</p>
+      <p class="lede rv" style="--d:2">انضمامك إلى بيّنــه سيتيح لك فرصة تنظيم الطلبات من استشارات قانونية ودراسة القضايا الواردة من العملاء حسب ما تقوم بتقديره مقابل أتعاب كل خدمة، مع إمكانية إنشاء ملف تعريفي خاص بك لعرض خبراتك وتخصصاتك وغيرها.</p>
       <div class="pg-hero__cta rv" style="--d:3">
         <a class="btn btn--xl" href="https://bynh.go.link/1mPkZ"><span>ابدأ الآن</span><i class="dm" aria-hidden="true"></i></a>
         <a class="btn btn--xl btn--ghost" href="#steps"><span>كيف يتم التسجيل؟</span></a>
       </div>
-      <p class="pg-hero__trust rv" style="--d:4"><svg aria-hidden="true"><use href="#i-shield"/></svg>جميع المحامين المنضمين إلى بينه حاصلون على ترخيص من وزارة العدل</p>
+      <p class="pg-hero__trust rv" style="--d:4"><svg aria-hidden="true"><use href="#i-shield"/></svg>جميع المحامين المنضمين إلى بيّنــه حاصلون على ترخيص من وزارة العدل</p>
     </div>
     <div class="pg-stage rv" style="--d:2" aria-hidden="true">
       <div class="pg-phone">
@@ -877,7 +877,7 @@ export const JOIN = String.raw`
   </div>
 </section>
 
-<section class="pg-figs" aria-label="بينه بالأرقام">
+<section class="pg-figs" aria-label="بيّنــه بالأرقام">
   <div class="wrap">
     <ul class="pg-stats">
       <li class="pg-stat pg-stat--top rv">
@@ -903,13 +903,13 @@ export const JOIN = String.raw`
   <div class="wrap">
     <header class="head head--split">
       <div>
-        <p class="kicker rv"><i class="dm" aria-hidden="true"></i>لماذا بينه؟</p>
+        <p class="kicker rv"><i class="dm" aria-hidden="true"></i>لماذا بيّنــه؟</p>
         <h2 class="display rv" style="--d:1">ركّز على عملك دون انشغال بالجوانب الإدارية</h2>
       </div>
       <p class="lede rv" style="--d:2">تستطيع تحديد أتعابك لكل خدمة، وإنشاء ملف تعريفي يعكس خبراتك وتخصصاتك، مع دعم تقني متواصل وتنظيم مواعيد مرن.</p>
     </header>
     <div class="pg-ben">
-      <article class="pg-card pg-card--ink rv"><span class="pg-card__ic"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><h3>طلبات من عملاء يبحثون عنك</h3><p>من خلال بينه، يمكنك استقبال طلبات من عملاء يبحثون عن محامٍ مرخّص.</p></article>
+      <article class="pg-card pg-card--ink rv"><span class="pg-card__ic"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><h3>طلبات من عملاء يبحثون عنك</h3><p>من خلال بيّنــه، يمكنك استقبال طلبات من عملاء يبحثون عن محامٍ مرخّص.</p></article>
       <article class="pg-card rv" style="--d:1"><span class="pg-card__ic"><svg aria-hidden="true"><use href="#i-card"/></svg></span><h3>أتعابك تحددها أنت</h3><p>تستطيع تحديد أتعابك لكل خدمة، حسب ما تقوم بتقديره.</p></article>
       <article class="pg-card rv"><span class="pg-card__ic"><svg aria-hidden="true"><use href="#i-pick"/></svg></span><h3>ملف تعريفي خاص بك</h3><p>إنشاء ملف تعريفي يعكس خبراتك وتخصصاتك.</p></article>
       <article class="pg-card rv" style="--d:1"><span class="pg-card__ic"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><h3>دعم تقني ومواعيد مرنة</h3><p>دعم تقني متواصل وتنظيم مواعيد مرن يتيح لك التركيز على عملك دون انشغال بالجوانب الإدارية.</p></article>
@@ -922,8 +922,8 @@ export const JOIN = String.raw`
   <div class="wrap pg-split">
     <div class="pg-split__copy">
       <p class="kicker rv"><i class="dm" aria-hidden="true"></i>الخدمات</p>
-      <h2 class="display rv" style="--d:1">خدمات تقدّمها عبر بينه</h2>
-      <p class="lede rv" style="--d:2">من خلال بينه، يمكنك استقبال طلبات من عملاء يبحثون عن محامٍ مرخّص لتقديم خدمات مثل:</p>
+      <h2 class="display rv" style="--d:1">خدمات تقدّمها عبر بيّنــه</h2>
+      <p class="lede rv" style="--d:2">من خلال بيّنــه، يمكنك استقبال طلبات من عملاء يبحثون عن محامٍ مرخّص لتقديم خدمات مثل:</p>
     </div>
     <ul class="pg-list">
       <li class="rv"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>تقديم الاستشارات القانونية المكتوبة أو الصوتية أو المرئية</span></li>
@@ -940,7 +940,7 @@ export const JOIN = String.raw`
     <header class="head head--center">
       <p class="kicker rv"><i class="dm" aria-hidden="true"></i>كيف يتم التسجيل؟</p>
       <h2 class="display display--xl rv" style="--d:1">برقم الرخصة فقط</h2>
-      <p class="lede rv" style="--d:2">يستطيع المحامي التسجيل في بينه بسهولة، برقم الرخصة فقط.</p>
+      <p class="lede rv" style="--d:2">يستطيع المحامي التسجيل في بيّنــه بسهولة، برقم الرخصة فقط.</p>
     </header>
     <div class="pg-reg" data-reg>
       <div class="pg-reg__list">
@@ -988,7 +988,7 @@ export const JOIN = String.raw`
     <div class="pg-split__copy">
       <p class="kicker rv"><i class="dm" aria-hidden="true"></i>المتطلبات</p>
       <h2 class="display rv" style="--d:1">ترخيص من وزارة العدل</h2>
-      <p class="lede rv" style="--d:2">جميع المحامين المنضمين إلى بينه حاصلون على ترخيص من وزارة العدل في المملكة العربية السعودية، مما يضمن جودة الخدمة ويمنح العملاء الثقة، ويمنحك أنت فرصة التوسع والاستقرار المهني.</p>
+      <p class="lede rv" style="--d:2">جميع المحامين المنضمين إلى بيّنــه حاصلون على ترخيص من وزارة العدل في المملكة العربية السعودية، مما يضمن جودة الخدمة ويمنح العملاء الثقة، ويمنحك أنت فرصة التوسع والاستقرار المهني.</p>
     </div>
     <div class="pg-need rv" style="--d:1">
       <h3>جهّز قبل التسجيل</h3>
@@ -1018,7 +1018,7 @@ export const CONTACT = String.raw`
   <div class="wrap">
     <p class="kicker rv"><i class="dm" aria-hidden="true"></i>نلتزم بالرد خلال 24 ساعة</p>
     <h1 class="rv" style="--d:1">تواصـــل <span class="dot">معنا</span></h1>
-    <p class="lede rv" style="--d:2">نُقدّر اهتمامكم وثقتكم في خدماتنا القانونية. إذا كانت لديكم أي استفسارات، مقترحات، أو طلب مساعدة، فإن فريق بينه مستعد لخدمتكم بكل احترافية واحترام.</p>
+    <p class="lede rv" style="--d:2">نُقدّر اهتمامكم وثقتكم في خدماتنا القانونية. إذا كانت لديكم أي استفسارات، مقترحات، أو طلب مساعدة، فإن فريق بيّنــه مستعد لخدمتكم بكل احترافية واحترام.</p>
   </div>
 </section>
 
@@ -1043,7 +1043,7 @@ export const CONTACT = String.raw`
         <span class="ct-card__ic" aria-hidden="true"><svg><use href="#i-wa"/></svg></span>
         <h2>واتساب</h2>
         <p class="ct-card__v" dir="ltr">+966 9200 33469</p>
-        <p class="ct-card__n">محادثة مباشرة مع فريق بينه.</p>
+        <p class="ct-card__n">محادثة مباشرة مع فريق بيّنــه.</p>
         <p class="ct-card__go"><a class="btn" href="https://wa.me/966920033469" target="_blank" rel="noopener"><span>فتح واتساب</span><i class="dm" aria-hidden="true"></i></a><button class="ct-copy" type="button" data-copy="+966920033469"><svg class="ct-copy__a" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ct-copy__b" aria-hidden="true"><use href="#i-check"/></svg><span data-copy-label aria-live="polite">نسخ الرقم</span></button></p>
       </article>
       <article class="ct-card ct-card--hours rv" style="--d:3">
@@ -1057,7 +1057,7 @@ export const CONTACT = String.raw`
       </article>
     </div>
     <div class="ct-social rv">
-      <h2>حسابات بينه</h2>
+      <h2>حسابات بيّنــه</h2>
       <ul><li><a href="https://wa.me/966920033469" target="_blank" rel="noopener" aria-label="واتساب"><svg aria-hidden="true"><use href="#i-wa"/></svg></a></li><li><a href="https://www.instagram.com/bynh_sa" target="_blank" rel="noopener" aria-label="إنستغرام"><svg aria-hidden="true"><use href="#i-insta"/></svg></a></li><li><a href="https://www.linkedin.com/company/bynh/" target="_blank" rel="noopener" aria-label="لينكدإن"><svg aria-hidden="true"><use href="#i-linkedin"/></svg></a></li><li><a href="https://x.com/bynh_sa" target="_blank" rel="noopener" aria-label="إكس"><svg aria-hidden="true"><use href="#i-xcom"/></svg></a></li><li><a href="https://www.facebook.com/bynh.sa" target="_blank" rel="noopener" aria-label="فيسبوك"><svg aria-hidden="true"><use href="#i-facebook"/></svg></a></li><li><a href="https://www.tiktok.com/@bynh_sa" target="_blank" rel="noopener" aria-label="تيك توك"><svg aria-hidden="true"><use href="#i-tiktok"/></svg></a></li></ul>
     </div>
   </div>
@@ -1095,7 +1095,7 @@ export const FAQ = String.raw`
   <div class="wrap">
     <p class="kicker rv"><i class="dm" aria-hidden="true"></i>مساعدة</p>
     <h1 class="rv" style="--d:1">الأسئلة <span class="dot">الشائعة</span></h1>
-    <p class="lede rv" style="--d:2">الأسئلة الشائعة حول تطبيق بينه للخدمات والاستشارات القانونية.</p>
+    <p class="lede rv" style="--d:2">الأسئلة الشائعة حول تطبيق بيّنــه للخدمات والاستشارات القانونية.</p>
     <form class="bl-search rv" style="--d:3" role="search" data-search>
       <label class="bl-sr" for="fq-q">ابحث في الأسئلة</label>
       <svg aria-hidden="true"><use href="#i-search"/></svg>
@@ -1109,15 +1109,15 @@ export const FAQ = String.raw`
   <div class="wrap fq-grid">
     <div class="fq-col">
       <div class="fq-bar">
-        <div class="bl-chips rv" role="group" aria-label="تصفية الأسئلة حسب الموضوع"><button class="bl-chip" type="button" aria-pressed="true" data-cat="">الكل<span>١٠</span></button><button class="bl-chip" type="button" aria-pressed="false" data-cat="about">عن بينه<span>٢</span></button><button class="bl-chip" type="button" aria-pressed="false" data-cat="lawyers">المحامون<span>٤</span></button><button class="bl-chip" type="button" aria-pressed="false" data-cat="requests">الاستشارات والخدمات<span>٣</span></button><button class="bl-chip" type="button" aria-pressed="false" data-cat="prices">الأسعار<span>١</span></button></div>
+        <div class="bl-chips rv" role="group" aria-label="تصفية الأسئلة حسب الموضوع"><button class="bl-chip" type="button" aria-pressed="true" data-cat="">الكل<span>١٠</span></button><button class="bl-chip" type="button" aria-pressed="false" data-cat="about">عن بيّنــه<span>٢</span></button><button class="bl-chip" type="button" aria-pressed="false" data-cat="lawyers">المحامون<span>٤</span></button><button class="bl-chip" type="button" aria-pressed="false" data-cat="requests">الاستشارات والخدمات<span>٣</span></button><button class="bl-chip" type="button" aria-pressed="false" data-cat="prices">الأسعار<span>١</span></button></div>
         <p class="fq-count" data-count aria-live="polite"></p>
       </div>
       <div class="fq-list">
         <div class="fq-item rv" id="what-is-bynh" data-cat="about">
-          <h2 class="fq-q"><button type="button" id="what-is-bynh-q" aria-expanded="true" aria-controls="what-is-bynh-a"><span>ما هي منصة بينـــه؟</span><em class="fq-hint" hidden>في الإجابة</em><i class="fq-ic" aria-hidden="true"></i></button></h2>
+          <h2 class="fq-q"><button type="button" id="what-is-bynh-q" aria-expanded="true" aria-controls="what-is-bynh-a"><span>ما هي منصة بيّنــه؟</span><em class="fq-hint" hidden>في الإجابة</em><i class="fq-ic" aria-hidden="true"></i></button></h2>
           <div class="fq-panel" id="what-is-bynh-a" role="region" aria-labelledby="what-is-bynh-q"><div>
-            <div class="fq-a"><p>بينه منصة قانونية رقمية تقدم كافة الخدمات والاستشارات القانونية، مما يسهل وصول العملاء إلى نخبة من المحامين المرخصين من وزارة العدل. نوفر لك سهولة في اختيار المحامي المناسب لحاجتك، وخيارات تواصل متعددة، بالإضافة إلى أنظمة دفع آمنة ومتنوعة لضمان راحتك وأمانك. مع بينه، تحصل على خدمات قانونية موثوقة وميسرة في أي وقت ومن أي مكان.</p></div>
-            <p class="fq-tools"><span class="bl-tag">عن بينه</span><button class="fq-link" type="button" data-link><svg aria-hidden="true"><use href="#i-link"/></svg><span>نسخ رابط السؤال</span></button></p>
+            <div class="fq-a"><p>بيّنــه منصة قانونية رقمية تقدم كافة الخدمات والاستشارات القانونية، مما يسهل وصول العملاء إلى نخبة من المحامين المرخصين من وزارة العدل. نوفر لك سهولة في اختيار المحامي المناسب لحاجتك، وخيارات تواصل متعددة، بالإضافة إلى أنظمة دفع آمنة ومتنوعة لضمان راحتك وأمانك. مع بيّنــه، تحصل على خدمات قانونية موثوقة وميسرة في أي وقت ومن أي مكان.</p></div>
+            <p class="fq-tools"><span class="bl-tag">عن بيّنــه</span><button class="fq-link" type="button" data-link><svg aria-hidden="true"><use href="#i-link"/></svg><span>نسخ رابط السؤال</span></button></p>
           </div></div>
         </div>
         <div class="fq-item rv" id="licensed-lawyers" data-cat="lawyers" style="--d:1">
@@ -1138,7 +1138,7 @@ export const FAQ = String.raw`
           <h2 class="fq-q"><button type="button" id="security-q" aria-expanded="true" aria-controls="security-a"><span>هل المنصة آمنة؟</span><em class="fq-hint" hidden>في الإجابة</em><i class="fq-ic" aria-hidden="true"></i></button></h2>
           <div class="fq-panel" id="security-a" role="region" aria-labelledby="security-q"><div>
             <div class="fq-a"><p>نعم، نحن نولي أهمية قصوى لأمن وخصوصية بيانات عملائنا، ونستخدم أحدث التقنيات والمعايير الأمنية لحماية المعلومات الشخصية والبيانات القانونية التي يتم تبادلها عبر المنصة، جميع الاتصالات مشفرة بشكل آمن، ويتم تخزين البيانات في بيئات آمنة تحميها من أي وصول غير مصرح به، نحن ملتزمون بتطبيق أفضل الممارسات الأمنية لضمان أن تظل تجربتك معنا آمنة وسرية تماما.</p></div>
-            <p class="fq-tools"><span class="bl-tag">عن بينه</span><button class="fq-link" type="button" data-link><svg aria-hidden="true"><use href="#i-link"/></svg><span>نسخ رابط السؤال</span></button></p>
+            <p class="fq-tools"><span class="bl-tag">عن بيّنــه</span><button class="fq-link" type="button" data-link><svg aria-hidden="true"><use href="#i-link"/></svg><span>نسخ رابط السؤال</span></button></p>
           </div></div>
         </div>
         <div class="fq-item rv" id="right-lawyer" data-cat="lawyers" style="--d:4">
@@ -1165,7 +1165,7 @@ export const FAQ = String.raw`
         <div class="fq-item rv" id="consultation-price" data-cat="prices" style="--d:5">
           <h2 class="fq-q"><button type="button" id="consultation-price-q" aria-expanded="true" aria-controls="consultation-price-a"><span>هل الاستشارة برسوم أم مجانية؟</span><em class="fq-hint" hidden>في الإجابة</em><i class="fq-ic" aria-hidden="true"></i></button></h2>
           <div class="fq-panel" id="consultation-price-a" role="region" aria-labelledby="consultation-price-q"><div>
-            <div class="fq-a"><p>أسعار الاستشارات القانونية في بينه تبدأ من 100 ريال فقط، وتختلف حسب تقدير كل محامي لأتعابه، يمكنك الاطلاع عليها من التطبيق واختيار المناسب لك.</p></div>
+            <div class="fq-a"><p>أسعار الاستشارات القانونية في بيّنــه تبدأ من 100 ريال فقط، وتختلف حسب تقدير كل محامي لأتعابه، يمكنك الاطلاع عليها من التطبيق واختيار المناسب لك.</p></div>
             <p class="fq-tools"><span class="bl-tag">الأسعار</span><button class="fq-link" type="button" data-link><svg aria-hidden="true"><use href="#i-link"/></svg><span>نسخ رابط السؤال</span></button></p>
           </div></div>
         </div>

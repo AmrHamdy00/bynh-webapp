@@ -102,7 +102,7 @@ export function Duo({ n, kicker, title, children, visual, flip }: { n?: string; 
 }
 
 /** Closing call in the homepage's style: app icon, headline, line, button, on deep teal. */
-export function CloseCall({ title = 'حمل تطبيق بينه', text, href = APP, label = 'حمل تطبيق بينه', note = '#درعك_وأمانك_القانوني', phones = true }: {
+export function CloseCall({ title = 'حمل تطبيق بيّنــه', text, href = APP, label = 'حمل تطبيق بيّنــه', note = '#درعك_وأمانك_القانوني', phones = true }: {
   title?: ReactNode; text?: ReactNode; href?: string; label?: string; note?: string | null; phones?: boolean;
 }) {
   return (
