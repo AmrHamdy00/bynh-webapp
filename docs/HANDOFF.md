@@ -48,6 +48,14 @@ is NOT usable (Claude GitHub App not installed there). The README is the human g
 - Cached HTML everywhere: Vercel CDN (ISR) or nginx `proxy_cache` (1 min, stale-while-updating, lock; cache key ignores utm/fbclid/gclid).
   Local load test: nginx 1,200–1,900 req/s at p99 ≈ 80–130 ms; Node alone 400–500 req/s.
 - 3D hero only with a real GPU and ≥4 cores/4 GB; admin font only in the admin; inner pages' first screen revealed by CSS.
+- Smooth scrolling on every device (4 Dec 2026): `public/assets/js/perf.js` (ours, runs before scroll.js) marks slow devices
+  `html.lite` (data saver / <4 cores / <4 GB, or a frame watchdog: 2 of the first 6 windows of 60 scrolling frames with >25% late
+  frames; remembered 30 days in localStorage). Lite = native scroll (no Lenis glide), no pinned home hero, no 3D, no backdrop blur,
+  no page-wide colour fade (app.css). Test with `?lite` / `?full`; `bynhPerf.stats` shows the counts. Also for everyone: the home
+  backdrop no longer changes root CSS variables every frame (only at ink flips), and Lenis no longer toggles `<html>` classes per scroll
+  (each was a ~2,000-element restyle). main.js changes are re-applied by `tools/port-design.mjs` from `tools/main-js-speed.json`.
+  Measure: scratchpad scripts were throwaway; method = Playwright + CDP `Emulation.setCPUThrottlingRate` 4 + `Input.synthesizeScrollGesture`,
+  trace `UpdateLayoutTree` elementCount.
   Lighthouse on staging (mobile): home 43→75, about 76→90; blog/posts (~72) held back by WordPress JPEGs until media is self-hosted (WebP).
 
 ## Verification

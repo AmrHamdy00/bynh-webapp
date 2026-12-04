@@ -1,0 +1,42 @@
+[
+ [
+  "  const saver = navigator.connection && navigator.connection.saveData;\n  if (heroPhones && SELF && !still && !saver && !/[?&]flat\\b/.test(location.search) && canGL()) {\n    const go = () => import(new URL('hero3d.js?v=9', SELF).href)\n",
+  "  const saver = navigator.connection && navigator.connection.saveData;\n  const isLite = () => html.classList.contains('lite');   // a device that can't keep up (perf.js): no 3D, no pinned hero\n  if (heroPhones && SELF && !still && !saver && !isLite() && !/[?&]flat\\b/.test(location.search) && canGL()) {\n    const go = () => import(new URL('hero3d.js?v=9', SELF).href)\n"
+ ],
+ [
+  "      .catch(() => {});                                   // any failure: the picture simply stays\n    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 300));\n    if (d.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });\n",
+  "      .catch(() => {});                                   // any failure: the picture simply stays\n    const later = () => { if (!isLite()) go(); };\n    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(later, { timeout: 1500 }) : setTimeout(later, 300));\n    if (d.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });\n"
+ ],
+ [
+  "  d.body.prepend(world);\n\n",
+  "  d.body.prepend(world);\n  const deep = world.firstChild, grain = world.lastChild;\n  deep.style.transition = grain.style.transition = 'none';   // set smoothly every frame below, so no transition to restart each time\n  const bgUsers = $$('.svx__steps');\n\n"
+ ],
+ [
+  "  let W = 0, H = 0;\n  let sy = scrollY, lastSy = -1, lastQ = -1, lastBg = '', inkLight = null;\n  let mx = 0, my = 0, tx = 0, ty = 0;\n",
+  "  let W = 0, H = 0;\n  let sy = scrollY, lastSy = -1, lastBg = '', lastM = -1, inkLight = null;\n  let mx = 0, my = 0, tx = 0, ty = 0;\n"
+ ],
+ [
+  "    html.style.setProperty('--pinv', PINV);\n    const fits = !still && heroCopy.offsetHeight <= VH * .6 - 76;\n    pin = fits;\n",
+  "    html.style.setProperty('--pinv', PINV);\n    const fits = !still && !isLite() && heroCopy.offsetHeight <= VH * .6 - 76;\n    pin = fits;\n"
+ ],
+ [
+  "    });\n    lastSy = -1; lastQ = -1; stepNow = -1;\n  };\n",
+  "    });\n    lastSy = -1; lastM = -1; lastBg = ''; stepNow = -1;\n  };\n"
+ ],
+ [
+  "    const bgs = rgb(bg);\n    if (bgs !== lastBg) { lastBg = bgs; world.style.backgroundColor = bgs; }\n    const q = Math.round(m * 40);\n    const st = html.style;\n    // the ink never blends through grey: it flips once the backdrop is clearly light or clearly dark, and CSS fades the flip\n    const want = inkLight === null ? m > .5 : inkLight ? m > .42 : m > .58;\n",
+  "    const bgs = rgb(bg);\n    if (bgs !== lastBg) {\n      lastBg = bgs; world.style.backgroundColor = bgs;\n      bgUsers.forEach(el => el.style.setProperty('--bgc', bgs));   // the few things painted in the backdrop's colour\n    }\n    // the fade and the grain follow the backdrop smoothly: two layers, so this is cheap\n    if (Math.abs(m - lastM) > .004) { lastM = m; deep.style.opacity = (1 - m).toFixed(3); grain.style.opacity = (.05 * (1 - m)).toFixed(4); }\n    /* Speed: everything else that follows the backdrop lives on the page root, and changing it makes the browser\n       restyle every element on the page (~2,000 here: 30 ms on a fast computer, 160 ms on a slow one). So it changes\n       only when the ink flips, a few times per page, never on each scroll frame.\n       The ink never blends through grey: it flips once the backdrop is clearly light or clearly dark, and CSS fades the flip. */\n    const want = inkLight === null ? m > .5 : inkLight ? m > .42 : m > .58;\n"
+ ],
+ [
+  "    const want = inkLight === null ? m > .5 : inkLight ? m > .42 : m > .58;\n    const flip = want !== inkLight;\n    if (q === lastQ && !flip) return;\n    lastQ = q;\n    const mm = q / 40, k = want ? 1 : 0;\n    const mid = 1 - Math.abs(2 * mm - 1);                  // 0 on a settled backdrop, 1 halfway between two\n    st.setProperty('--m', mm.toFixed(3));\n    st.setProperty('--bgc', bgs);\n    st.setProperty('--fg2', rgb(mix3(k ? SOFT_L : SOFT_D, k ? INK : WHITE, mid * .9)));   // soft text firms up while the backdrop is in between\n    if (!flip) return;\n    inkLight = want;\n",
+  "    const want = inkLight === null ? m > .5 : inkLight ? m > .42 : m > .58;\n    if (want === inkLight) return;\n    inkLight = want;\n"
+ ],
+ [
+  "    inkLight = want;\n    st.setProperty('--fg', rgb(k ? INK : WHITE));\n",
+  "    inkLight = want;\n    const k = want ? 1 : 0, st = html.style;\n    st.setProperty('--m', k);\n    st.setProperty('--fg2', rgb(k ? SOFT_L : SOFT_D));\n    st.setProperty('--fg', rgb(k ? INK : WHITE));\n"
+ ],
+ [
+  "  const layout = () => { measure(); if (still) sy = scrollY; wake(); };\n  addEventListener('scroll', wake, { passive: true });\n",
+  "  const layout = () => { measure(); if (still) sy = scrollY; wake(); };\n  // perf.js found this device too slow while scrolling: drop the 3D (its own handler puts the picture back) and unpin the hero\n  d.addEventListener('bynh:lite', () => {\n    const gl = heroPhones && heroPhones._gl && heroPhones._gl.getContext('webgl2');\n    const lose = gl && gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();\n    layout();\n  });\n  addEventListener('scroll', wake, { passive: true });\n"
+ ]
+]

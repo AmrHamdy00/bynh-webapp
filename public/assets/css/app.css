@@ -34,3 +34,16 @@ h1.kicker{font-family:inherit;line-height:inherit}
 .js :is(.pg-hero,.ct-hero,.fq-hero,.bl-hero,.bl-top,.art-head) .rv--words{animation:none}
 .js :is(.pg-hero,.ct-hero,.fq-hero,.bl-hero,.bl-top,.art-head) .rv--words .w{opacity:1;transform:none;filter:none;transition:none;animation:bynh-w 1s var(--ease) both;animation-delay:calc(var(--w,0) * 110ms + 140ms)}
 @media (prefers-reduced-motion:reduce){.js :is(.pg-hero,.ct-hero,.fq-hero,.bl-hero,.bl-top,.art-head) :is(.rv,.rv--words .w){animation:none}}
+
+/* Light page for devices that can't keep up (html.lite, set by js/perf.js): the same design without the effects that
+   cost the most to draw on every scroll frame. Frosted glass becomes a near-solid fill, the grain goes, and words
+   arrive without the blur. (No smooth wheel, no pinned home hero and no 3D: handled in the scripts.) */
+.lite .nav__bar,.lite .dock,.lite .hero__phones .chip{-webkit-backdrop-filter:none;backdrop-filter:none}
+@supports (color:rgb(from red r g b)){.lite .nav__bar{background:rgb(from var(--navbg) r g b / .96)}}
+.lite .dock{background:#fff}
+.lite .hero__phones .chip{background:rgba(8,58,81,.55)}
+.lite .world__grain{display:none}
+.lite .rv--words .w{filter:none}
+/* the light and dark sections swap their colours at once: the design's fade animates colours on <html>, which restyles
+   every element of the page on each frame of it */
+html.flow.lite{transition:none}

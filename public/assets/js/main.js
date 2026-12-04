@@ -72,7 +72,8 @@
     } catch (e) { return false; }
   };
   const saver = navigator.connection && navigator.connection.saveData;
-  if (heroPhones && SELF && !still && !saver && !/[?&]flat\b/.test(location.search) && canGL()) {
+  const isLite = () => html.classList.contains('lite');   // a device that can't keep up (perf.js): no 3D, no pinned hero
+  if (heroPhones && SELF && !still && !saver && !isLite() && !/[?&]flat\b/.test(location.search) && canGL()) {
     const go = () => import(new URL('hero3d.js?v=9', SELF).href)
       .then(m => m.init(heroPhones, {
         lite: coarse.matches || !wide.matches,
@@ -82,7 +83,8 @@
         rear: new URL('../img/screen-rear.jpg?v=1', SELF).href      // the second phone's screen
       }))
       .catch(() => {});                                   // any failure: the picture simply stays
-    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 300));
+    const later = () => { if (!isLite()) go(); };
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(later, { timeout: 1500 }) : setTimeout(later, 300));
     if (d.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
   }
 
@@ -521,6 +523,9 @@
   world.setAttribute('aria-hidden', 'true');
   world.innerHTML = '<i class="world__deep"></i><i class="world__grain"></i>';   // a soft fade and a fine grain, both only on the teal sections
   d.body.prepend(world);
+  const deep = world.firstChild, grain = world.lastChild;
+  deep.style.transition = grain.style.transition = 'none';   // set smoothly every frame below, so no transition to restart each time
+  const bgUsers = $$('.svx__steps');
 
   /* ----- sections and their tones ----- */
   const TONE = { paper: [255, 255, 255], mist: [255, 255, 255], teal: [8, 58, 81], deep: [4, 31, 44] };   // every light section is pure white
@@ -585,7 +590,7 @@
 
   /* ----- state ----- */
   let W = 0, H = 0;
-  let sy = scrollY, lastSy = -1, lastQ = -1, lastBg = '', inkLight = null;
+  let sy = scrollY, lastSy = -1, lastBg = '', lastM = -1, inkLight = null;
   let mx = 0, my = 0, tx = 0, ty = 0;
   let sayT = 0, sayH = 1, endT = 0;
   const end = $('[data-end]');
@@ -597,7 +602,7 @@
     VH = vhProbe.offsetHeight || H;
     PINV = wide.matches ? 2.5 : 1.6;                      // how many screens of scroll the hero holds for: shorter on phones and tablets
     html.style.setProperty('--pinv', PINV);
-    const fits = !still && heroCopy.offsetHeight <= VH * .6 - 76;
+    const fits = !still && !isLite() && heroCopy.offsetHeight <= VH * .6 - 76;
     pin = fits;
     html.classList.toggle('pin', pin);
     if (!pin) { stage.style.clipPath = ''; stage.style.opacity = ''; hero.style.visibility = ''; heroImg.style.transform = ''; heroImg.style.opacity = ''; phones.style.removeProperty('--away'); lastAway = -1; }
@@ -640,7 +645,7 @@
         i++;
       });
     });
-    lastSy = -1; lastQ = -1; stepNow = -1;
+    lastSy = -1; lastM = -1; lastBg = ''; stepNow = -1;
   };
 
   /* ----- colour: the backdrop follows the scroll; the ink flips cleanly so text is always readable ----- */
@@ -658,21 +663,22 @@
       m = lerp(m, LIGHT[SECT[j].tone], w);
     }
     const bgs = rgb(bg);
-    if (bgs !== lastBg) { lastBg = bgs; world.style.backgroundColor = bgs; }
-    const q = Math.round(m * 40);
-    const st = html.style;
-    // the ink never blends through grey: it flips once the backdrop is clearly light or clearly dark, and CSS fades the flip
+    if (bgs !== lastBg) {
+      lastBg = bgs; world.style.backgroundColor = bgs;
+      bgUsers.forEach(el => el.style.setProperty('--bgc', bgs));   // the few things painted in the backdrop's colour
+    }
+    // the fade and the grain follow the backdrop smoothly: two layers, so this is cheap
+    if (Math.abs(m - lastM) > .004) { lastM = m; deep.style.opacity = (1 - m).toFixed(3); grain.style.opacity = (.05 * (1 - m)).toFixed(4); }
+    /* Speed: everything else that follows the backdrop lives on the page root, and changing it makes the browser
+       restyle every element on the page (~2,000 here: 30 ms on a fast computer, 160 ms on a slow one). So it changes
+       only when the ink flips, a few times per page, never on each scroll frame.
+       The ink never blends through grey: it flips once the backdrop is clearly light or clearly dark, and CSS fades the flip. */
     const want = inkLight === null ? m > .5 : inkLight ? m > .42 : m > .58;
-    const flip = want !== inkLight;
-    if (q === lastQ && !flip) return;
-    lastQ = q;
-    const mm = q / 40, k = want ? 1 : 0;
-    const mid = 1 - Math.abs(2 * mm - 1);                  // 0 on a settled backdrop, 1 halfway between two
-    st.setProperty('--m', mm.toFixed(3));
-    st.setProperty('--bgc', bgs);
-    st.setProperty('--fg2', rgb(mix3(k ? SOFT_L : SOFT_D, k ? INK : WHITE, mid * .9)));   // soft text firms up while the backdrop is in between
-    if (!flip) return;
+    if (want === inkLight) return;
     inkLight = want;
+    const k = want ? 1 : 0, st = html.style;
+    st.setProperty('--m', k);
+    st.setProperty('--fg2', rgb(k ? SOFT_L : SOFT_D));
     st.setProperty('--fg', rgb(k ? INK : WHITE));
     st.setProperty('--card', rgba(WHITE, k ? 1 : .07));
     st.setProperty('--chip', k ? rgb(CHIP_L) : rgba(WHITE, .1));
@@ -821,6 +827,12 @@
   const wake = () => { idle = 0; if (!raf) { prev = 0; raf = requestAnimationFrame(frame); } };
 
   const layout = () => { measure(); if (still) sy = scrollY; wake(); };
+  // perf.js found this device too slow while scrolling: drop the 3D (its own handler puts the picture back) and unpin the hero
+  d.addEventListener('bynh:lite', () => {
+    const gl = heroPhones && heroPhones._gl && heroPhones._gl.getContext('webgl2');
+    const lose = gl && gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    layout();
+  });
   addEventListener('scroll', wake, { passive: true });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / W - .5; my = e.clientY / H - .5; wake(); } }, { passive: true });
   d.addEventListener('visibilitychange', wake);

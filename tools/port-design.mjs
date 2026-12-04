@@ -61,6 +61,13 @@ mainJs = mainJs.replace(glFrom, `      const info = gl.getExtension('WEBGL_debug
       if (/swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(gpu)) return false;   // no real GPU
       if ((navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 4) return false;   // low-end device
       return true;`);
+// main.js, speed (Dec 2026): the backdrop's colours change on the page root only when the ink flips (each change restyles
+// the whole page), and the light page for slow devices (js/perf.js) gets no 3D and no pinned hero. Exact text swaps,
+// kept in tools/main-js-speed.json; a design change that moves this code stops the port so it can be redone by hand.
+for (const [from, to] of JSON.parse(readFileSync('tools/main-js-speed.json', 'utf8'))) {
+  if (!mainJs.includes(from)) throw new Error(`main.js changed (speed patch): ${from.slice(0, 80)}`);
+  mainJs = mainJs.replace(from, to);
+}
 writeFileSync('public/assets/js/main.js', mainJs);
 
 /* ---------------------------------------------------------------- markup */
