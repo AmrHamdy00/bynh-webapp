@@ -15,3 +15,4 @@ seo/live-today.json
 .env
 backups/
 docker/certs/
+static-next/

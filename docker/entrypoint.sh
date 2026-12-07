@@ -12,9 +12,18 @@ fi
 
 # 1. files: uploads volume writable by the app; static files shared with nginx
 chown node:node "$UPLOAD_DIR"
+#    Never a moment without them: Next's files have unique (hashed) names, so the new build's are added beside the old ones
+#    (pages cached before this start still find theirs) and files untouched for 30 days are pruned; public/ is copied to a
+#    new folder and swapped in.
 if [ -d /srv/static ]; then
-  rm -rf /srv/static/public /srv/static/next
-  cp -r public /srv/static/public && cp -r .next/static /srv/static/next
+  mkdir -p /srv/static/next
+  cp -r .next/static/. /srv/static/next/
+  find /srv/static/next -type f -mtime +30 -delete 2>/dev/null || true
+  rm -rf /srv/static/public.new /srv/static/public.old
+  cp -r public /srv/static/public.new
+  [ -d /srv/static/public ] && mv /srv/static/public /srv/static/public.old
+  mv /srv/static/public.new /srv/static/public
+  rm -rf /srv/static/public.old
 fi
 
 # 2. database: wait, migrate, lock down (RLS + grants), all idempotent

@@ -32,7 +32,7 @@ pick_cert || true
 # deploy/nginx.conf → Docker: app container upstream, shared static files, this certificate, this domain, no IPv6 listeners
 sed -e "s#server 127.0.0.1:3000#server app:3000#" \
     -e "s#/opt/bynh-web/public/#/srv/static/public/#g" \
-    -e "s#/opt/bynh-web/.next/static/#/srv/static/next/#g" \
+    -e "s#/opt/bynh-web/static-next/#/srv/static/next/#g" \
     -e "s#/etc/letsencrypt/live/bynh.sa/fullchain.pem#$CUR/fullchain.pem#g" \
     -e "s#/etc/letsencrypt/live/bynh.sa/privkey.pem#$CUR/privkey.pem#g" \
     -e "s#listen \[::\]:[0-9]*\( ssl http2\)\{0,1\};##g" \

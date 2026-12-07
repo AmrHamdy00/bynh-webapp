@@ -117,3 +117,7 @@ software GPU (3D hero is skipped there by design); Lighthouse is installable wit
 8. Owner to confirm: Thmanyah font web licence; lawyer count (٧٠٠٠ home, ١٥٠٠+ join/about, 4000 meta); real customer photos and an
    official logo SVG; about-page values and FAQ topics written by the designer.
 9. The user mentioned "many more requirements" — ask for them.
+10. Pre-live https://bynh-stg.baeynh.net (user's own server, nginx + Postgres, media 302 → bynh.sa; admin on admin.bynh-stg.baeynh.net),
+    checked 7 Dec 2026: runs d15156f (not the speed commit); live bynh.sa is still being edited — 7 posts rewritten on 7 Dec and 12 posts
+    now 301 to other posts on live, both missing on pre-live → content freeze + final sync before cut-over (importer has no
+    "update changed / mirror redirects" mode yet). Static files: entrypoint/deploy now add-only (`static-next/`), no 1-year cache on 404s.

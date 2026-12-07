@@ -187,7 +187,7 @@ The same pieces, installed by hand. The files are in `deploy/`.
 1. Install Node 22, PostgreSQL 16 and nginx. Create a `bynh` user, put the code in `/opt/bynh-web`, and create
    `/var/lib/bynh/uploads` for images.
 2. Create `.env.production` from `.env.example`. Set `TRUST_PROXY=1` plus a real `APP_SECRET`, `DATABASE_URL` and `UPLOAD_DIR`.
-3. `npm ci && npm run db:migrate && npm run build`. Then copy `deploy/bynh-web.service` to `/etc/systemd/system/`
+3. `npm ci && npm run db:migrate && npm run build && mkdir -p static-next && cp -r .next/static/. static-next/` (nginx serves Next's files from `static-next/`). Then copy `deploy/bynh-web.service` to `/etc/systemd/system/`
    and run `systemctl enable --now bynh-web`.
 4. Copy `deploy/nginx.conf` into nginx and get a certificate for the three names (e.g. with certbot).
    Behind Cloudflare, also include `deploy/cloudflare-realip.conf`. Then `nginx -t && systemctl reload nginx`.
