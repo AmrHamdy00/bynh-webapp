@@ -133,7 +133,7 @@ async function main() {
   const legacy: [string, string, string][] = [
     ['/training/', '/', 'old empty page'], ['/landing/', '/', 'old copy of the home page'], ['/soon/', '/', 'old placeholder'],
     ['/my-account/', '/', 'old WooCommerce page'], ['/checkout/', '/', 'old WooCommerce page'],
-    ['/بينه-محامين-مرخصين/', '/', 'old WordPress home page slug'], ['/افضل-محامي-في-الرياض/', '/المدونة/', 'deleted post still linked from articles'],
+    ['/بينه-محامين-مرخصين/', '/', 'old WordPress home page slug'], ['/افضل-محامي-في-الرياض/', '/أفضل-محامي-في-الرياض/', 'old spelling of the post slug (live bynh.sa redirects it there)'],
   ];
   for (const [fromPath, toPath, note] of legacy) await db.insert(s.redirects).values({ fromPath, toPath, code: 301, note }).onConflictDoNothing();
 
