@@ -128,6 +128,14 @@ their authenticator again (an admin can reset it from the users page).
 
 ---
 
+### AI assistants (SEO)
+
+An AI assistant such as Claude can read the site's SEO and suggest improvements that an editor approves in the dashboard.
+Create a key under **وكلاء الذكاء الاصطناعي**, connect the assistant, and review its suggestions under
+**اقتراحات الذكاء الاصطناعي**. Step-by-step guide: [docs/MCP.md](docs/MCP.md).
+
+---
+
 ## 3. Before switching bynh.sa to the new site
 
 1. Freeze edits in WordPress, let one article sync run (restart the app, or `docker compose exec app npx tsx scripts/import-wp.ts --no-download --sync`)

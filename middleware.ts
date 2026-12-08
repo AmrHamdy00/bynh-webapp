@@ -35,7 +35,9 @@ async function handle(req: NextRequest): Promise<NextResponse> {
     if (path === '/robots.txt') return hidden(new NextResponse('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }));
     if (path === '/' ) return hidden(NextResponse.redirect(new URL('/admin/', url)));
     const ok = path.startsWith(ADMIN_PREFIX + '/') || path === ADMIN_PREFIX || path.startsWith('/api/admin/') || path.startsWith('/_next/') || path.startsWith('/img/') || path.startsWith('/wp-content/') || path === '/favicon.ico';
-    if (!ok) return hidden(new NextResponse('Not found', { status: 404 }));
+    if (!ok && !path.startsWith('/api/mcp/')) return hidden(new NextResponse('Not found', { status: 404 }));
+    // AI agents (MCP): their own key and network list (MCP_ALLOWED_IPS, checked in lib/mcp/handler.ts), not the dashboard's
+    if (path.startsWith('/api/mcp/')) { const r = NextResponse.next(); r.headers.set('Cache-Control', 'no-store'); return hidden(r); }
     // optional network allow-list, e.g. ADMIN_ALLOWED_IPS="203.0.113.4,198.51.100.0" (exact IPs, as seen by nginx)
     const allow = (process.env.ADMIN_ALLOWED_IPS || '').split(',').map((x) => x.trim()).filter(Boolean);
     const ip = req.headers.get('x-real-ip') || '';   // set by nginx / Vercel; X-Forwarded-For is client-controlled
@@ -62,7 +64,7 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   // server actions exist only in the admin; a request invoking one on the public host goes nowhere (an action ID
   // can be posted to any path, so the path check below alone wouldn't stop it)
   if (req.headers.has('next-action')) return new NextResponse('Not found', { status: 404 });
-  if (path === ADMIN_PREFIX || path.startsWith(ADMIN_PREFIX + '/') || path.startsWith('/api/admin/')) {
+  if (path === ADMIN_PREFIX || path.startsWith(ADMIN_PREFIX + '/') || path.startsWith('/api/admin/') || path.startsWith('/api/mcp')) {
     return NextResponse.rewrite(new URL('/_not-found', url), { status: 404 });
   }
 

@@ -11,7 +11,7 @@ export default async function Panel({ children }: { children: React.ReactNode })
     { group: 'المحتوى' },
     { href: '/admin/posts/', label: 'المقالات' },
     { href: '/admin/media/', label: 'الوسائط' },
-    ...(can(u, 'editor') ? [{ href: '/admin/pages-seo/', label: 'سيو الصفحات' }, { href: '/admin/redirects/', label: 'التحويلات' }] : []),
+    ...(can(u, 'editor') ? [{ href: '/admin/pages-seo/', label: 'سيو الصفحات' }, { href: '/admin/redirects/', label: 'التحويلات' }, { href: '/admin/suggestions/', label: 'اقتراحات الذكاء الاصطناعي' }] : []),
     { group: 'التحليلات' },
     { href: '/admin/analytics/', label: 'الزيارات' },
     { href: '/admin/analytics/blog/', label: 'قراءة المدونة' },
@@ -19,7 +19,7 @@ export default async function Panel({ children }: { children: React.ReactNode })
     { href: '/admin/funnels/', label: 'مسارات التحويل' },
     { href: '/admin/analytics/404/', label: 'روابط مكسورة' },
     ...(can(u, 'editor') ? [{ group: 'الطلبات' }, { href: '/admin/leads/', label: 'طلبات التسجيل' }] : []),
-    ...(can(u, 'admin') ? [{ group: 'الإدارة' }, { href: '/admin/users/', label: 'المستخدمون' }, { href: '/admin/audit/', label: 'سجل النشاط' }] : []),
+    ...(can(u, 'admin') ? [{ group: 'الإدارة' }, { href: '/admin/users/', label: 'المستخدمون' }, { href: '/admin/ai/', label: 'وكلاء الذكاء الاصطناعي' }, { href: '/admin/audit/', label: 'سجل النشاط' }] : []),
     { href: '/admin/account/', label: 'حسابي والأمان' },
   ];
   return (

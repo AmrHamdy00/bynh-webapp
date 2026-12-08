@@ -262,3 +262,35 @@ export const pageSeo = pgTable('page_seo', {
   modifiedAt: ts('modified_at').notNull().defaultNow(),
   wpId: integer('wp_id'),
 });
+
+/* ───────────── AI agents (MCP): access keys and the SEO suggestions they make ───────────── */
+
+/** Keys AI agents use to reach /api/mcp. Only the SHA-256 of a key is stored; the key itself is shown once. */
+export const mcpTokens = pgTable('mcp_tokens', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),                         // what the admin called it, e.g. "Claude, weekly SEO review"
+  tokenHash: text('token_hash').notNull(),
+  hint: text('hint').notNull(),                         // last 4 characters, to tell keys apart
+  scope: text('scope', { enum: ['read', 'suggest'] }).notNull().default('read'),
+  userId: integer('user_id').references(() => users.id, { onDelete: 'set null' }),   // who created it
+  createdAt: ts('created_at').notNull().defaultNow(),
+  lastUsedAt: ts('last_used_at'),
+  expiresAt: ts('expires_at'),
+  revokedAt: ts('revoked_at'),
+}, (t) => [uniqueIndex('mcp_tokens_hash_uq').on(t.tokenHash)]);
+
+/** Changes an agent proposes. Nothing reaches the site until an editor approves it in the dashboard. */
+export const seoSuggestions = pgTable('seo_suggestions', {
+  id: serial('id').primaryKey(),
+  kind: text('kind', { enum: ['post_seo', 'page_seo', 'redirect'] }).notNull(),
+  target: text('target').notNull(),                     // post slug, page path, or the redirect's "from" path
+  postId: integer('post_id').references(() => posts.id, { onDelete: 'cascade' }),
+  current: jsonb('current').$type<Record<string, unknown>>().notNull().default({}),   // what was live when suggested
+  proposed: jsonb('proposed').$type<Record<string, unknown>>().notNull(),
+  reason: text('reason').notNull().default(''),
+  status: text('status', { enum: ['pending', 'approved', 'rejected', 'outdated'] }).notNull().default('pending'),
+  tokenId: integer('token_id').references(() => mcpTokens.id, { onDelete: 'set null' }),
+  createdAt: ts('created_at').notNull().defaultNow(),
+  decidedBy: integer('decided_by').references(() => users.id, { onDelete: 'set null' }),
+  decidedAt: ts('decided_at'),
+}, (t) => [index('seo_sugg_status_idx').on(t.status, t.createdAt)]);

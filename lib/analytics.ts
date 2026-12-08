@@ -81,6 +81,14 @@ export async function clicks(r: Range) {
   return { byKind, byLabel, byPage };
 }
 
+/** Views and visitors of one page per day (for the AI agents' traffic tool). */
+export async function pathDaily(r: Range, path: string) {
+  return rows<{ day: string; visitors: number; views: number }>(sql`
+    with t as (select day, sum(visitors) v, sum(views) p from ${src(r)} s where kind = 'path' and key = ${path} group by day)
+    select to_char(d.dt, 'YYYY-MM-DD') as "day", coalesce(t.v, 0)::int visitors, coalesce(t.p, 0)::int views
+    from generate_series(${r.d1}::date, ${r.d2}::date, interval '1 day') d(dt) left join t on t.day = d.dt::date order by d.dt`);
+}
+
 export async function notFound(r: Range) {
   return rows<{ path: string; hits: number; referrer: string | null; last: string }>(sql`
     select key path, sum(views)::int hits, (array_agg(label order by views desc))[1] referrer, max(last_at)::text last

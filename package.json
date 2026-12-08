@@ -12,12 +12,14 @@
     "db:migrate": "drizzle-kit migrate && tsx scripts/db-lockdown.ts",
     "import:wp": "tsx scripts/import-wp.ts",
     "admin:create": "tsx scripts/create-admin.ts",
+    "mcp:key": "tsx scripts/mcp-key.ts",
     "seo:snapshot": "node scripts/seo/snapshot.mjs",
     "seo:compare": "node scripts/seo/compare.mjs",
     "media:webp": "tsx scripts/optimize-images.ts",
     "analytics:rollup": "tsx scripts/analytics-rollup.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@node-rs/argon2": "^2.0.2",
     "@tiptap/core": "^3.35.0",
     "@tiptap/extension-image": "^3.35.0",
