@@ -44,6 +44,22 @@ fi
 # 4. in the background: WebP copies of new images (only what's missing)
 ( as_node npm run -s media:webp || true ) &
 
-# 5. the server (analytics rollups + retention run inside it every hour)
+# 5. in the background, while the old WordPress is still edited: article sync at start and every WP_SYNC_HOURS (default 6)
+#    hours; new posts, posts edited on WordPress (unless edited in the dashboard), posts the live site now redirects.
+#    WP_SYNC=0 turns it off: do that once WordPress is switched off (go-live). WP_SYNC_HOURS=0: at start only.
+if [ "${WP_SYNC:-1}" = "1" ]; then
+  (
+    sleep 30
+    while :; do
+      log "article sync from ${WP_API_URL:-https://bynh.sa/wp-json/wp/v2}"
+      as_node npx tsx scripts/import-wp.ts --no-download --sync || log "WARNING: article sync failed (is WordPress reachable?)"
+      h="${WP_SYNC_HOURS:-6}"
+      [ "$h" -gt 0 ] 2>/dev/null || break
+      sleep $((h * 3600))
+    done
+  ) &
+fi
+
+# 6. the server (analytics rollups + retention run inside it every hour)
 log "starting"
 exec setpriv --reuid=node --regid=node --init-groups node node_modules/next/dist/bin/next start -H 0.0.0.0 -p 3000

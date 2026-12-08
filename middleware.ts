@@ -12,7 +12,12 @@ const BLOG = '/المدونة/';
 // admin.bynh.sa in production; on a test copy without subdomains set ADMIN_HOST (e.g. bynh-admin-staging.vercel.app)
 const isAdminHost = (host: string) => host.split(':')[0].startsWith('admin.') || (!!process.env.ADMIN_HOST && host === process.env.ADMIN_HOST);
 const STAGING = process.env.STAGING === '1';
-const noindex = (r: NextResponse) => { if (STAGING) r.headers.set('X-Robots-Tag', 'noindex, nofollow'); return r; };
+const noindex = (r: NextResponse) => { if (STAGING && !r.headers.has('X-Robots-Tag')) r.headers.set('X-Robots-Tag', 'noindex, nofollow'); return r; };
+/* The dashboard is never indexed, cached, archived or previewed by any crawler: every answer on the admin host carries
+   this header (pages, logins, redirects, 404s, 403s), its robots.txt disallows everything, and its pages say the same
+   in <meta name="robots">. Nothing on the public site links to it or names it. */
+const ADMIN_ROBOTS = 'noindex, nofollow, noarchive, nosnippet, noimageindex';
+const hidden = (r: NextResponse) => { r.headers.set('X-Robots-Tag', ADMIN_ROBOTS); return r; };
 const enc = (p: string) => p.split('/').map((x) => encodeURIComponent(x)).join('/');
 
 export async function middleware(req: NextRequest) {
@@ -27,13 +32,14 @@ async function handle(req: NextRequest): Promise<NextResponse> {
 
   /* 1. admin host */
   if (isAdminHost(host)) {
-    if (path === '/' ) return NextResponse.redirect(new URL('/admin/', url));
+    if (path === '/robots.txt') return hidden(new NextResponse('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }));
+    if (path === '/' ) return hidden(NextResponse.redirect(new URL('/admin/', url)));
     const ok = path.startsWith(ADMIN_PREFIX + '/') || path === ADMIN_PREFIX || path.startsWith('/api/admin/') || path.startsWith('/_next/') || path.startsWith('/img/') || path.startsWith('/wp-content/') || path === '/favicon.ico';
-    if (!ok) return new NextResponse('Not found', { status: 404 });
+    if (!ok) return hidden(new NextResponse('Not found', { status: 404 }));
     // optional network allow-list, e.g. ADMIN_ALLOWED_IPS="203.0.113.4,198.51.100.0" (exact IPs, as seen by nginx)
     const allow = (process.env.ADMIN_ALLOWED_IPS || '').split(',').map((x) => x.trim()).filter(Boolean);
     const ip = req.headers.get('x-real-ip') || '';   // set by nginx / Vercel; X-Forwarded-For is client-controlled
-    if (allow.length && !allow.includes(ip)) return new NextResponse('Forbidden', { status: 403 });
+    if (allow.length && !allow.includes(ip)) return hidden(new NextResponse('Forbidden', { status: 403 }));
     // strict CSP with a per-request nonce: no inline or third-party script can run in the dashboard
     const nonce = btoa(crypto.randomUUID());
     const dev = process.env.NODE_ENV !== 'production';
@@ -48,7 +54,7 @@ async function handle(req: NextRequest): Promise<NextResponse> {
     reqHeaders.set('x-admin-path', path);
     const res = NextResponse.next({ request: { headers: reqHeaders } });
     res.headers.set('Content-Security-Policy', csp);
-    res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    hidden(res);
     res.headers.set('X-Frame-Options', 'DENY');
     res.headers.set('Cache-Control', 'no-store');
     return res;

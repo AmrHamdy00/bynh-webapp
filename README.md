@@ -91,7 +91,7 @@ That's it. The site is at https://bynh.sa.
 | Part | Job |
 |---|---|
 | `db` | PostgreSQL. Data lives in a Docker volume and survives restarts and updates. |
-| `app` | The website and dashboard. On every start it updates the database safely. Every hour it summarizes analytics. |
+| `app` | The website and dashboard. On every start it updates the database safely. Every hour it summarizes analytics. While WordPress is still edited (`WP_SYNC=1`), it syncs articles from it at start and every 6 hours. |
 | `nginx` | HTTPS, compression, page caching, serving images, blocking WordPress attack paths. |
 | `certbot` | Gets the HTTPS certificate and renews it before it expires. |
 | `backup` | Every night (~03:15 Riyadh) saves the database and new images to `./backups`, keeping 14 days. |
@@ -130,9 +130,11 @@ their authenticator again (an admin can reset it from the users page).
 
 ## 3. Before switching bynh.sa to the new site
 
-1. Run the SEO check (below) against the new server and make sure it says **0 blocking**.
-2. Switch DNS. Then in Google Search Console, submit `https://bynh.sa/sitemap_index.xml`.
-3. For the first weeks, check **روابط مكسورة** (broken links) in the dashboard and add redirects for anything listed.
+1. Freeze edits in WordPress, let one article sync run (restart the app, or `docker compose exec app npx tsx scripts/import-wp.ts --no-download --sync`)
+   and read its summary: articles listed as "kept, edited in the dashboard" have a newer WordPress version to merge by hand.
+2. Run the SEO check (below) against the new server and make sure it says **0 blocking**.
+3. Switch DNS, and set `WP_SYNC=0` (WordPress is gone). Then in Google Search Console, submit `https://bynh.sa/sitemap_index.xml`.
+4. For the first weeks, check **روابط مكسورة** (broken links) in the dashboard and add redirects for anything listed.
 
 **SEO check:** it compares every old address (about 490: posts, pages, blog pages, feed, sitemaps): status, title,
 description, canonical, robots, Open Graph, dates, h1 and structured data.

@@ -7,7 +7,7 @@ const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400'
 
 export const metadata: Metadata = {
   title: { default: 'لوحة التحكم | بيّنــه', template: '%s | لوحة التحكم' },
-  robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
+  robots: { index: false, follow: false, nocache: true, noarchive: true, nosnippet: true, noimageindex: true, googleBot: { index: false, follow: false, noimageindex: true } },
   referrer: 'same-origin',
 };
 export const dynamic = 'force-dynamic';
