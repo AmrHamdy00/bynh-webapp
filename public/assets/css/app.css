@@ -50,3 +50,7 @@ html.flow.lite{transition:none}
 
 /* footer without the logo: the about column lines up with the link columns (same heading-to-text spacing) */
 .foot__about{gap:6px;align-content:start}
+
+/* Saudi Business Center seal (components/TrustSeal.tsx, a fixed iframe the SBC script adds at bottom-left): on phones it
+   sits above the app download bar instead of covering its button */
+@media (max-width:899px){iframe.sbc-seal-frame{bottom:calc(90px + env(safe-area-inset-bottom)) !important}}

@@ -202,9 +202,10 @@ async function main() {
     for (const k of synced.kept) console.log(`  kept, edited in the dashboard (WordPress has a newer version): ${k}`);
   }
 
-  // keep serial sequences ahead of imported ids
+  // rows made on this site get ids from 1,000,000 up (see drizzle/0004): far above WordPress's, so a post, tag or image
+  // the sync brings in later can never take the id of one made in the dashboard
   for (const t of ['posts', 'media', 'tags', 'categories'])
-    await client.unsafe(`select setval(pg_get_serial_sequence('${t}','id'), greatest((select max(id) from ${t}), 1))`);
+    await client.unsafe(`select setval(pg_get_serial_sequence('${t}','id'), greatest((select max(id) from ${t}), 999999))`);
 
   /* files */
   if (DOWNLOAD) {

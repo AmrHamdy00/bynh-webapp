@@ -1,6 +1,6 @@
 # Handoff — bynh.sa rebuild (read this first)
 
-Last updated 8 Dec 2026. Everything below is done, tested and pushed to `main` unless listed under **Open items**.
+Last updated 8 Dec 2026 (evening). Everything below is done, tested and pushed to `main` unless listed under **Open items**.
 
 ## Project
 بيّنه (bynh.sa), a Saudi legal-consultation app's website. Goal: replace WordPress with one Next.js 15.5 app (Node) + PostgreSQL behind
@@ -32,7 +32,9 @@ is NOT usable (Claude GitHub App not installed there). The README is the human g
 | Analytics | `components/Tracker.tsx` → `/api/collect/` → `events`. Daily rollups: `lib/analytics-agg.ts` (one aggregation, used to store finished days and to compute not-yet-rolled days live), `lib/analytics-rollup.ts` (rollup + delete raw events older than `ANALYTICS_RAW_DAYS`=90, never before their day is rolled), reports `lib/analytics.ts`. Runs hourly in the Node server (`instrumentation.ts`), daily on Vercel (cron → `/api/cron/analytics/`, needs `CRON_SECRET`), or `npm run analytics:rollup`. Funnels need raw events (last 90 days). Visitor salt rotates at Riyadh midnight. |
 | Importer | `npm run import:wp` (457 posts, Yoast SEO, 17 pages' SEO, 2177 media records, 33k files / 5.4 GB at identical `/wp-content/uploads/...` paths). `--no-download` = records only; `--only-new` = add missing posts/files, never change existing rows. `--sync` = keep up with a still-edited WordPress: new posts; posts edited there since (skipped and listed if edited in the dashboard: a revision within 10 s of `modified_at`); changed slug → 301; posts the live site 301s (merged: WP keeps them published but noindex) → same redirect + unpublished. Runs at container start and every `WP_SYNC_HOURS` (6) from `docker/entrypoint.sh` and `docker/staging-start.sh`; `WP_SYNC=0` at go-live. Needs the old WordPress online. |
 | Images | `npm run media:webp` writes `<file>.jpg.webp` beside JPEG/PNG (~85–90% smaller); nginx and the uploads route serve it at the same URL to browsers that accept WebP (`Vary: Accept`). Importer, admin uploads, `deploy.sh` and the Docker entrypoint run it. |
-| AI agents (MCP) | `/api/mcp/` on the admin host (Streamable HTTP, stateless, JSON): 11 read tools + 3 suggest tools, guidelines resource, 2 prompts (`lib/mcp/`). Keys in `mcp_tokens` (SHA-256, read/suggest, expiry, revoke; dashboard `/admin/ai/` or `npm run mcp:key`). Suggestions in `seo_suggestions`, approved by editors at `/admin/suggestions/` (snapshot check → outdated, OG/Twitter/JSON-LD follow, revision + audit). Guide: `docs/MCP.md`; test `tests/mcp.e2e.mjs` 40/40. |
+| AI agents (MCP) | `/api/mcp/` on the admin host (Streamable HTTP, stateless, JSON): 13 read tools + 9 suggest tools (SEO of articles/pages, new article, article edit of any field, trash, tags/categories, redirect add/remove, image upload), guidelines resource, 3 prompts (`lib/mcp/`). Keys in `mcp_tokens` (SHA-256, read/suggest, expiry, revoke; dashboard `/admin/ai/` or `npm run mcp:key`). Suggestions in `seo_suggestions`, approved by editors at `/admin/suggestions/` (preview + paragraph diff; snapshot check → outdated; applied through `lib/post-write.ts`, the editor's own save code; new article: publish or draft). Staged images in `mcp_uploads`. Guide: `docs/MCP.md`; test `tests/mcp.e2e.mjs` 80/80. |
+| Article writes | `lib/post-write.ts` (`savePost`, `trashPosts`): the only code that writes posts, used by the dashboard editor and approved AI suggestions. New rows get ids from 1,000,000 up (`drizzle/0004`, importer) so the WordPress sync never collides with them. |
+| SBC seal | `components/TrustSeal.tsx` in the public layout: Saudi Business Center "متجر موثّق" badge (floating iframe, bottom-left; lifted above the phone download bar in `app.css`). |
 | Smooth scrolling | `public/assets/js/perf.js` (ours): `html.lite` on weak devices (hints + scroll-frame watchdog, remembered 30 days) → native scroll, no pinned hero, no 3D, no blur, no colour fade (`app.css`). `?lite` / `?full` to test. See Performance. |
 | Hosting files | Docker: `Dockerfile`, `docker-compose.yml`, `docker/` (entrypoint, nginx start script, certbot, backup, db-init), `.env.docker.example`. Plain server: `deploy/nginx.conf` (also the source of the Docker nginx config), `deploy/cloudflare-realip.conf`, `deploy/bynh-web.service`, `scripts/deploy.sh`, `scripts/backup.sh`. Vercel: `vercel.json`, `scripts/vercel-build.sh`. |
 
@@ -68,7 +70,7 @@ is NOT usable (Claude GitHub App not installed there). The README is the human g
   then `node scripts/seo/compare.mjs seo/baseline.json seo/x.json`. Fresh live snapshot: `NODE_USE_ENV_PROXY=1 node scripts/seo/snapshot.mjs
   --base https://bynh.sa --out seo/live-today.json` (bynh.sa is sometimes 504/524; fall back to the baseline). PDF report: `docs/reports/`.
 - E2E (running server + a fresh account each; `npm run admin:create -- <u> "<n>" admin`, then `ADMIN_USER=<u> ADMIN_PASS='<temp>' node tests/<file>`):
-  `admin-auth.e2e.mjs` 20/20 (8 Dec), `admin-content.e2e.mjs` 13/13, `analytics.e2e.mjs` 18/18 (1 Dec), `mcp.e2e.mjs` 40/40 (8 Dec; also needs
+  `admin-auth.e2e.mjs` 20/20 (8 Dec), `admin-content.e2e.mjs` 13/13 (8 Dec, after the post-write refactor), `analytics.e2e.mjs` 18/18 (1 Dec), `mcp.e2e.mjs` 80/80 (8 Dec; also needs
   `MCP_READ_KEY`/`MCP_SUGGEST_KEY` from `npm run mcp:key`, and `127.0.0.1 admin.localhost` in /etc/hosts for Node's fetch).
 - Pre-live vs live bynh.sa (7 Dec): 479/489 identical; differences = articles still being edited on live (see Open items).
 - Docker stack tested end to end (build without DB, first start, import, pages via nginx, cache, admin host, WebP, analytics job, restart,
@@ -141,8 +143,13 @@ software GPU (3D hero is skipped there by design); Lighthouse is installable wit
    before switching DNS: freeze WordPress, let one sync run, merge by hand any post listed "kept, edited in the dashboard", run the SEO
    compare against a fresh live snapshot, then `WP_SYNC=0`. Media migration (WebP) must happen before WordPress is switched off
    (images currently 302 to bynh.sa).
-10. MCP: built and tested locally (40/40) but not yet used by a real Claude against a deployed site: first check after the team deploys
-    (`docs/MCP.md`; PDF version was handed to the user). Don't set `MCP_ALLOWED_IPS` if claude.ai / the Claude API connect.
+10. MCP (now also blog management: create/edit/trash articles, tags, images, redirects; all approved in the dashboard): tested
+    locally (80/80) but not yet used by a real Claude against a deployed site: first check after the team deploys (`docs/MCP.md`;
+    PDF handed to the user). Don't set `MCP_ALLOWED_IPS` if claude.ai / the Claude API connect. On Vercel, image uploads >~3 MB
+    must use image_url (4.5 MB request limit).
+13. Browsers kept old pages after deploys on pre-live (Next sends `s-maxage, stale-while-revalidate` and nginx passes it on).
+    Proposed: nginx `proxy_hide_header Cache-Control; add_header Cache-Control "no-cache" always;` for HTML in
+    `deploy/nginx.conf` and the team's `/etc/bynh` nginx. Waiting for the user's go-ahead.
 11. Smooth-scrolling light mode: confirm on real devices (strong laptop stays full, weak one switches). The test container has no GPU,
     so the home page goes lite there even at normal speed.
 12. The user mentioned more requirements over time; ask what's next.

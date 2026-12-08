@@ -6,7 +6,7 @@
 import { SPRITE, FOOT } from './design/markup';
 import { top } from './design/Frame';
 
-export const CSS_V = '51';
+export const CSS_V = '52';
 export function SiteCss() {
   return (
     <>

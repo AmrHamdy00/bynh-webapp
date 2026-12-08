@@ -5,7 +5,7 @@
  */
 import { sql } from 'drizzle-orm';
 import {
-  pgTable, pgEnum, serial, bigserial, integer, bigint, smallint, text, boolean, timestamp, date, jsonb, primaryKey, index, uniqueIndex,
+  pgTable, pgEnum, serial, bigserial, integer, bigint, smallint, text, boolean, timestamp, date, jsonb, primaryKey, index, uniqueIndex, customType,
 } from 'drizzle-orm/pg-core';
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
@@ -279,11 +279,11 @@ export const mcpTokens = pgTable('mcp_tokens', {
   revokedAt: ts('revoked_at'),
 }, (t) => [uniqueIndex('mcp_tokens_hash_uq').on(t.tokenHash)]);
 
-/** Changes an agent proposes. Nothing reaches the site until an editor approves it in the dashboard. */
+/** Changes an agent proposes (SEO, articles, tags, redirects). Nothing reaches the site until an editor approves it in the dashboard. */
 export const seoSuggestions = pgTable('seo_suggestions', {
   id: serial('id').primaryKey(),
-  kind: text('kind', { enum: ['post_seo', 'page_seo', 'redirect'] }).notNull(),
-  target: text('target').notNull(),                     // post slug, page path, or the redirect's "from" path
+  kind: text('kind', { enum: ['post_seo', 'page_seo', 'redirect', 'redirect_remove', 'post_create', 'post_update', 'post_trash', 'term'] }).notNull(),
+  target: text('target').notNull(),                     // post slug, page path, the redirect's "from" path, or tag:/category:<slug>
   postId: integer('post_id').references(() => posts.id, { onDelete: 'cascade' }),
   current: jsonb('current').$type<Record<string, unknown>>().notNull().default({}),   // what was live when suggested
   proposed: jsonb('proposed').$type<Record<string, unknown>>().notNull(),
@@ -294,3 +294,24 @@ export const seoSuggestions = pgTable('seo_suggestions', {
   decidedBy: integer('decided_by').references(() => users.id, { onDelete: 'set null' }),
   decidedAt: ts('decided_at'),
 }, (t) => [index('seo_sugg_status_idx').on(t.status, t.createdAt)]);
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
+
+/**
+ * Images an agent sent (upload_image) for an article it proposes. Kept here, unpublished, until the suggestion that
+ * uses them is approved: then they go through the normal media pipeline (re-encoded, sizes, WebP) into the library.
+ * Unused ones are deleted after a few days.
+ */
+export const mcpUploads = pgTable('mcp_uploads', {
+  id: serial('id').primaryKey(),
+  tokenId: integer('token_id').references(() => mcpTokens.id, { onDelete: 'set null' }),
+  filename: text('filename').notNull(),
+  alt: text('alt').notNull().default(''),
+  mime: text('mime').notNull(),
+  width: integer('width'),
+  height: integer('height'),
+  bytes: integer('bytes').notNull(),
+  data: bytea('data').notNull(),
+  mediaId: integer('media_id').references(() => media.id, { onDelete: 'set null' }),   // set once approved
+  createdAt: ts('created_at').notNull().defaultNow(),
+});

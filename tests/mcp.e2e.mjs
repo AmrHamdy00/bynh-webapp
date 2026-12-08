@@ -10,7 +10,9 @@ import { createRequire } from 'node:module';
 import { authenticator } from 'otplib';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const sharp = require('sharp');
 
 const ADMIN = 'http://admin.localhost:3000', PUBLIC = 'http://localhost:3000';
 const READ = process.env.MCP_READ_KEY, SUGGEST = process.env.MCP_SUGGEST_KEY;
@@ -44,8 +46,8 @@ ok(/noindex/.test(adm.headers.get('x-robots-tag') || '') && adm.headers.get('cac
 /* read key */
 const r = await connect(READ);
 const tools = (await r.listTools()).tools.map((t) => t.name);
-ok(tools.length === 14, `14 tools listed (${tools.join(', ')})`);
-ok((await r.listPrompts()).prompts.length === 2, '2 ready-made prompts');
+ok(tools.length === 22, `22 tools listed (${tools.join(', ')})`);
+ok((await r.listPrompts()).prompts.length === 3, '3 ready-made prompts');
 const guide = await r.readResource({ uri: 'bynh://guidelines' });
 ok(/SEO guidelines/.test(guide.contents[0].text), 'guidelines resource readable');
 
@@ -134,5 +136,105 @@ ok((await fetch(PUBLIC + '/e2e-broken-link/', { redirect: 'manual' })).status ==
 const hist = await call(sg, 'list_suggestions', { status: 'all', limit: 10 });
 ok(hist.data?.find((x) => x.id === s1.data.suggestionId)?.status === 'approved' && hist.data.find((x) => x.id === s4.data.suggestionId)?.status === 'rejected',
   'agents see what happened to their suggestions');
+
+/* ---------------------------------------------------------------- articles: create, update, trash, terms, images */
+const approve = async (text, button = 'موافقة') => {
+  await p.goto(`${ADMIN}/admin/suggestions/`);
+  const c = p.locator('section.card', { hasText: text }).first();
+  if (!(await c.count())) return false;
+  await c.locator(`button:has-text("${button}")`).first().click();
+  await p.waitForURL(/done=/); await new Promise((res) => setTimeout(res, 700));
+  return true;
+};
+let TAG0 = '';
+const list_tag_name = () => TAG0;
+const status = async (path) => (await fetch(PUBLIC + enc(path), { redirect: 'manual' })).status;
+ok((await call(r, 'upload_image', { image_base64: 'aGVsbG8=', alt: 'صورة' })).error, 'read key cannot upload images');
+const lt = await call(r, 'list_terms');
+TAG0 = lt.data?.tags?.[0]?.name || '';
+ok(lt.data?.tags?.length > 0, 'list_terms lists tags and categories');
+ok(Array.isArray((await call(r, 'list_media', { limit: 3 })).data), 'list_media');
+const drafts = await call(r, 'list_articles', { status: 'all', limit: 3 });
+ok(drafts.data?.articles?.[0]?.status, 'list_articles can include drafts');
+ok(typeof (await call(r, 'get_article', { slug: any.slug, include_html: true })).data?.html === 'string', 'get_article include_html returns the body');
+
+const png = (w, h, c) => sharp({ create: { width: w, height: h, channels: 3, background: c } }).png().toBuffer();
+const up = await call(sg, 'upload_image', { image_base64: (await png(800, 450, '#083A51')).toString('base64'), filename: 'e2e-cover.png', alt: 'غلاف اختباري' });
+ok(/^mcp-image:\d+$/.test(up.data?.ref || ''), `upload_image → ${up.data?.ref}`);
+ok((await call(sg, 'upload_image', { image_base64: Buffer.from('not an image').toString('base64'), alt: 'ليست صورة' })).error, 'a file that is not an image is refused');
+ok((await call(sg, 'upload_image', { image_url: 'https://127.0.0.1/x.png', alt: 'عنوان داخلي' })).error, 'image URLs on private addresses are refused');
+const inline = 'data:image/png;base64,' + (await png(300, 200, '#1565C0')).toString('base64');
+const T = `مقال اختباري من الذكاء الاصطناعي ${Date.now() % 100000}`;
+const SLUG = `مقال-اختباري-ذكاء-${Date.now() % 100000}`;
+const body = `<p>مقدمة المقال الاختباري: يشرح هذا المقال الخطوات الأساسية لطلب استشارة قانونية في السعودية بطريقة مبسطة وواضحة للقارئ.</p>
+<h2>الخطوات</h2><p>الخطوة الأولى أن تحدد موضوع استشارتك بدقة، ثم تختار التخصص المناسب، ثم تتواصل مع محامٍ مرخص من وزارة العدل.</p>
+<p><img src="${up.data.ref}" alt="صورة توضيحية"></p><p><img src="${inline}" alt="صورة مضمّنة"></p>
+<script>alert(1)</script><p onclick="x()">فقرة بنص كافٍ لاختبار التنظيف من الشيفرات الضارة قبل الحفظ.</p>
+<h2>الأسئلة الشائعة</h2><p>هل الاستشارة سرية؟ نعم، تتم بين العميل والمحامي فقط.</p>`;
+const short = await call(sg, 'suggest_article_create', { title: T, content_html: '<p>' + 'ق'.repeat(250) + '</p>'.replace('ق', ''), slug: any.slug, reason: 'should be refused: slug used' });
+ok(short.error && /already used/.test(short.text), 'a new article cannot take an existing address');
+const badRef = await call(sg, 'suggest_article_create', { title: T, slug: SLUG + '-x', content_html: body.replace(up.data.ref, 'mcp-image:999999'), reason: 'should be refused: unknown image' });
+ok(badRef.error && /Unknown image/.test(badRef.text), 'unknown image references are refused');
+const cr = await call(sg, 'suggest_article_create', { title: T, slug: SLUG, content_html: body, seo_title: `${T} | بينه`, meta_description: 'وصف اختباري للمقال الجديد يشرح خطوات طلب الاستشارة القانونية في السعودية بشكل مبسط عبر تطبيق بيّنه.',
+  tags: [list_tag_name(), 'وسم اختباري جديد'], cover_image: up.data.ref, reason: 'موضوع يبحث عنه الناس ولا يوجد له مقال في المدونة.' });
+ok(cr.data?.queued, `suggest_article_create queued (#${cr.data?.suggestionId})`);
+ok(await status(`/${SLUG}/`) === 404, 'the new article is not on the site before approval');
+
+await p.goto(`${ADMIN}/admin/suggestions/`);
+const cc = p.locator('section.card', { hasText: T }).first();
+ok(await cc.locator('button:has-text("موافقة ونشر")').count() === 1 && await cc.locator('button:has-text("موافقة كمسودة")').count() === 1, 'new article: publish or save as draft');
+const reviewSrc = await cc.locator('.ai-cover').getAttribute('src');
+ok((await p.request.get(ADMIN + reviewSrc)).status() === 200, 'editors see the uploaded image before approval');
+ok((await fetch(ADMIN + reviewSrc)).status === 404, 'the uploaded image is private before approval');
+ok(await approve(T, 'موافقة ونشر'), 'approved and published');
+const live = await (await fetch(PUBLIC + enc(`/${SLUG}/`))).text();
+ok(live.includes(T) && /<h2[^>]*>الخطوات<\/h2>/.test(live), 'the new article is live');
+ok(!live.includes('alert(1)') && !/onclick=/.test(live), 'its HTML was sanitized');
+const imgs = [...live.matchAll(/src="(\/wp-content\/uploads\/[^"]+)"/g)].map((m) => m[1]);
+ok(imgs.length >= 2 && !live.includes('/admin/ai-image/') && !live.includes('mcp-image:'), `its images are in the media library (${imgs.length})`);
+ok(/og:image" content="[^"]*e2e-cover/.test(live), 'the cover is the og:image');
+ok(live.includes('وسم اختباري جديد'), 'tags attached (a new one created)');
+
+const u1 = await call(sg, 'suggest_article_update', { slug: SLUG, new_slug: SLUG + '-محدث', title: T + ' (محدث)',
+  content_html: body.replace(inline, '').replace('<h2>الأسئلة الشائعة</h2>', '<p>فقرة جديدة أضافها المساعد تشرح مدة الاستشارة وطريقة الدفع داخل التطبيق.</p><h2>الأسئلة الشائعة</h2>').replace('mcp-image:', 'mcp-image:'),
+  reason: 'إضافة معلومة مفيدة وتحسين العنوان.' });
+ok(u1.data?.queued, 'suggest_article_update queued');
+const nochange = await call(sg, 'suggest_article_update', { slug: SLUG, title: T, reason: 'nothing to change here' });
+ok(nochange.error && /Nothing to change/.test(nochange.text), 'an update that changes nothing is refused');
+await p.goto(`${ADMIN}/admin/suggestions/`);
+ok(await p.locator('section.card', { hasText: T + ' (محدث)' }).locator('.ai-diff .add').count() >= 1, 'the editor sees the text changes');
+ok(await approve(T + ' (محدث)'), 'update approved');
+ok(await status(`/${SLUG}/`) === 301, 'old address 301s to the new one');
+ok((await (await fetch(PUBLIC + enc(`/${SLUG}-محدث/`))).text()).includes('فقرة جديدة أضافها المساعد'), 'updated text live at the new address');
+
+const NEW = `/${SLUG}-محدث/`;
+const a1 = await call(sg, 'suggest_article_update', { slug: NEW, meta_description: 'وصف أول مقترح عبر التعديل الشامل للمقال، يجب أن يُعلَّم قديماً لأن الوصف تغيّر قبل الموافقة عليه.', reason: 'اختبار تعارض تعديلين على الحقل نفسه' });
+const a2 = await call(sg, 'suggest_article_seo', { slug: NEW, meta_description: 'وصف ثانٍ مقترح عبر أداة السيو، تتم الموافقة عليه أولاً فيتغير الوصف الحالي للمقال قبل الأول.', reason: 'اختبار تعارض تعديلين على الحقل نفسه' });
+ok(a1.data?.queued && a2.data?.queued, 'two suggestions on the same field');
+await approve('وصف ثانٍ مقترح');
+await p.goto(`${ADMIN}/admin/suggestions/`);
+await p.locator('section.card', { hasText: 'وصف أول مقترح' }).locator('button:has-text("موافقة")').click();
+ok(await p.locator('.msg.err', { hasText: 'تغيّر المقال' }).waitFor({ timeout: 8000 }).then(() => true, () => false), 'a suggestion overtaken by another change is marked outdated, not applied');
+
+const tg = await call(sg, 'suggest_term', { type: 'tag', name: `وسم المساعد ${Date.now() % 1000}`, description: 'وصف الوسم', reason: 'تجميع المقالات المتشابهة' });
+ok(tg.data?.queued, 'suggest_term queued');
+ok(await approve('وسم المساعد'), 'term approved');
+ok((await call(r, 'list_terms')).data.tags.some((t) => t.name.startsWith('وسم المساعد')), 'new tag exists');
+
+const tr2 = await call(sg, 'suggest_article_trash', { slug: NEW, redirect_to: `/${any.slug}/`, reason: 'مقال اختباري مكرر.' });
+ok(tr2.data?.queued, 'suggest_article_trash queued');
+ok(await approve('مقال اختباري مكرر'), 'trash approved');
+const loc = (await fetch(PUBLIC + enc(NEW), { redirect: 'manual' })).headers.get('location') || '';
+ok(decodeURIComponent(loc).includes(any.slug), 'trashed article 301s to the chosen article');
+
+const rr = await call(sg, 'suggest_redirect_remove', { from: NEW, reason: 'إزالة التحويل الاختباري.' });
+ok(rr.data?.queued, 'suggest_redirect_remove queued');
+ok(await approve('إزالة التحويل الاختباري'), 'redirect removal approved');
+ok(await status(NEW) === 404, 'redirect removed');
+
+const D = `مسودة اختبارية ${Date.now() % 100000}`;
+await call(sg, 'suggest_article_create', { title: D, slug: `مسودة-اختبار-${Date.now() % 100000}`, content_html: body.replace(up.data.ref, '').replace(inline, ''), reason: 'اختبار الحفظ كمسودة بدل النشر' });
+ok(await approve(D, 'موافقة كمسودة'), 'approved as a draft');
+ok((await call(r, 'list_articles', { status: 'draft', search: 'مسودة اختبارية' })).data?.total >= 1, 'draft saved, not published');
 await b.close();
 await r.close(); await sg.close();

@@ -7,15 +7,18 @@ import { SITE_URL, encPath } from '@/lib/content';
 import { PAGES } from '@/lib/seo';
 import { parseRange, summary, breakdown, notFound, pathDaily } from '@/lib/analytics';
 import { checkArticle, effectiveTitle, effectiveDescription, LIMITS } from './seo-check';
-import { suggestPostSeo, suggestPageSeo, suggestRedirect, normPath, pathExists } from './suggestions';
+import { suggestPostSeo, suggestPageSeo, suggestRedirect, suggestRedirectRemove, suggestArticleCreate, suggestArticleUpdate, suggestArticleTrash, suggestTerm,
+  normPath, pathExists, type ArticleFields } from './suggestions';
+import { stageImage, ImageError } from './uploads';
 import { redirectMap } from '@/lib/redirects';
 import type { McpKey } from './tokens';
 
 /**
  * The bynh.sa MCP server: what an AI agent (Claude, or any MCP client) can see and do.
- * Read tools work with every key. Suggest tools need a "suggest" key, and only queue a proposal for an editor to
- * approve in the dashboard. No tool can publish, edit article text, change addresses, robots or canonicals, or read
- * users, leads or the audit log.
+ * Read tools work with every key. Suggest tools need a "suggest" key and only queue a proposal: SEO of articles and
+ * pages, new articles, edits to any part of an article (text, title, address, excerpt, tags, categories, cover, SEO,
+ * publish/unpublish), moving an article to trash, tags/categories, redirects (add, change, remove), images for articles.
+ * Nothing reaches the site until an editor approves it in the dashboard. No tool can read users, leads or the audit log.
  */
 export const GUIDELINES = `# bynh.sa SEO guidelines for AI agents
 
@@ -23,10 +26,30 @@ Site: بيّنه (bynh.sa), a Saudi legal-consultation app. Arabic (Saudi audien
 service pages. Every address on the site has ranked for years: addresses never change.
 
 ## What you can do
-- Read: articles and pages with their SEO, site-wide audits, redirects, what any address does, broken links (404s), traffic.
-- Suggest (with a "suggest" key): a new SEO title / meta description for an article or page, or a 301 redirect for a broken
-  address. Each suggestion waits for a person to approve it in the dashboard. Always give a short reason a busy editor
-  understands (what is wrong, why your version is better).
+- Read: articles (published and drafts, with their full HTML), pages with their SEO, site-wide audits, tags and categories,
+  the media library, redirects, what any address does, broken links (404s), traffic.
+- Suggest (with a "suggest" key), each waiting for an editor to approve it in the dashboard:
+  - SEO of an article or page (title, description, social title/description, noindex, canonical, focus keyword);
+  - a new article (suggest_article_create), with images (upload_image) and a cover;
+  - changes to an existing article (suggest_article_update): text, title, address, excerpt, tags, categories, cover,
+    SEO, publish or unpublish. Send every change for one article in ONE suggestion: a new one replaces your pending one;
+  - moving an article to the trash, with a redirect to the closest live page (suggest_article_trash);
+  - new tags/categories, or a better name/description for one (suggest_term);
+  - adding, changing or removing a redirect.
+- Always give a short reason a busy editor understands (what is wrong, why your version is better).
+
+## Writing and editing articles
+- Modern Standard Arabic with a natural Saudi tone, for people looking for legal help in Saudi Arabia. Accurate, calm, useful.
+- The article title is the page's h1: the body starts with an introduction, never with an h1. Use h2 for sections and h3 inside them.
+- Short paragraphs, lists where they help, a FAQ section (h2 "الأسئلة الشائعة") when searchers ask questions.
+- Link 2-5 related bynh.sa articles (search_article_text) with descriptive anchor text; links to bynh.sa use the address only
+  (e.g. /استشارة-قانونية-مجانية-في-السعودية/). Outside links only to official sources (e.g. moj.gov.sa, laws.boe.gov.sa).
+- End with a soft call to action to consult a licensed lawyer through the بيّنه app.
+- Every image needs an alt text describing it in Arabic. Images: upload_image first, then <img src="mcp-image:ID" alt="…">.
+- Keep what is good: when updating, change what needs changing and keep the rest of the article as it is (same HTML).
+- Addresses of published articles rank on Google: change a slug only for a real reason (a 301 is added automatically).
+- Trash only duplicate, outdated or harmful articles, and redirect them to the closest live article, never to the home page
+  unless nothing is related.
 
 ## Writing SEO titles
 - ${LIMITS.titleMin}-60 characters. Main search phrase first, the way Saudis search it (e.g. "استشارة قانونية مجانية", "محامي في الرياض").
@@ -40,10 +63,12 @@ service pages. Every address on the site has ranked for years: addresses never c
 - A soft call to action is fine ("اعرف التفاصيل", "استشر محامياً مرخصاً عبر بيّنه").
 
 ## Never
-- Invent facts: numbers of lawyers, prices, ratings, laws, articles of law, deadlines. Use only what the article or page says.
+- Invent facts: numbers of lawyers, prices, ratings, laws, articles of law, deadlines, court procedures. Write legal facts only
+  when you are sure of them, and name the law (e.g. نظام العمل) rather than quoting article numbers you are not sure of.
 - Promise legal outcomes or give legal advice of your own.
 - Suggest a redirect away from a live article or page, or a chain of redirects (point straight at the final page).
-- Suggest changes to many articles in one go without being asked: start with the highest-traffic or highest-severity ones.`;
+- Suggest changes to many articles in one go without being asked: start with the highest-traffic or highest-severity ones.
+- Copy text from other websites: write in your own words.`;
 
 const json = (v: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(v, null, 1) }] });
 const fail = (msg: string) => ({ content: [{ type: 'text' as const, text: msg }], isError: true });
@@ -55,10 +80,10 @@ async function viewsByPath(d: string) {
   return new Map(rows.map((r) => [r.key, r.views]));
 }
 
-async function allArticles() {
+async function allArticles(status: 'published' | 'draft' | 'scheduled' | 'all' = 'published') {
   return db.select({ id: s.posts.id, slug: s.posts.slug, title: s.posts.title, excerpt: s.posts.excerpt, content: s.posts.content, seo: s.posts.seo,
     status: s.posts.status, publishedAt: s.posts.publishedAt, modifiedAt: s.posts.modifiedAt })
-    .from(s.posts).where(eq(s.posts.status, 'published')).orderBy(desc(s.posts.publishedAt));
+    .from(s.posts).where(status === 'all' ? ne(s.posts.status, 'trash') : eq(s.posts.status, status)).orderBy(desc(s.posts.modifiedAt));
 }
 
 const dupes = (rows: { slug: string; v: string }[]) => {
@@ -101,16 +126,17 @@ export function buildMcpServer(key: McpKey) {
 
   server.registerTool('list_articles', {
     title: 'List articles', annotations: RO,
-    description: 'Published articles with their SEO title/description lengths and views. Filter to find work: missing or bad descriptions, long titles, duplicates, noindex. Sort by views to start with what matters.',
+    description: 'Articles (published by default; drafts with status) with their SEO title/description lengths and views. Filter to find work: missing or bad descriptions, long titles, duplicates, noindex. Sort by views to start with what matters.',
     inputSchema: {
+      status: z.enum(['published', 'draft', 'scheduled', 'all']).default('published'),
       search: z.string().max(100).optional().describe('Words in the title or address'),
       filter: z.enum(['all', 'missing_description', 'long_title', 'long_description', 'short_description', 'no_seo_title', 'duplicate_title', 'duplicate_description', 'noindex', 'thin', 'few_internal_links'])
         .default('all'),
       sort: z.enum(['views', 'newest', 'oldest', 'least_recently_updated']).default('views'),
       period: days, limit: z.number().int().min(1).max(100).default(25), offset: z.number().int().min(0).default(0),
     },
-  }, async ({ search, filter, sort, period, limit, offset }) => {
-    const [rows, views] = await Promise.all([allArticles(), viewsByPath(period)]);
+  }, async ({ status, search, filter, sort, period, limit, offset }) => {
+    const [rows, views] = await Promise.all([allArticles(status), viewsByPath(period)]);
     let list = rows.map((p) => {
       const title = effectiveTitle(p.title, p.seo), description = effectiveDescription(p.excerpt, p.seo);
       return { p, title, description, views: views.get(`/${p.slug}/`) || 0 };
@@ -141,7 +167,7 @@ export function buildMcpServer(key: McpKey) {
     return json({
       total: list.length, offset, period: `${period} days`,
       articles: list.slice(offset, offset + limit).map((x) => ({
-        slug: x.p.slug, url: url(`/${x.p.slug}/`), articleTitle: x.p.title, seoTitle: x.title, seoTitleLength: x.title.length,
+        slug: x.p.slug, url: url(`/${x.p.slug}/`), status: x.p.status, articleTitle: x.p.title, seoTitle: x.title, seoTitleLength: x.title.length,
         metaDescription: x.description, metaDescriptionLength: x.description.length, hasOwnDescription: !!x.p.seo.description,
         views: x.views, published: x.p.publishedAt?.toISOString().slice(0, 10), updated: x.p.modifiedAt.toISOString().slice(0, 10),
       })),
@@ -150,10 +176,10 @@ export function buildMcpServer(key: McpKey) {
 
   server.registerTool('get_article', {
     title: 'Get one article', annotations: RO,
-    description: 'Everything about one article: SEO as Google sees it, outline (headings), internal links, images, traffic, and an issue list with fixes. Set include_text to also get the article text (plain, for reading).',
+    description: 'Everything about one article (published or draft): SEO as Google sees it, outline (headings), internal links, images, tags, categories, cover, traffic, and an issue list with fixes. include_text adds the text (plain, for reading); include_html adds the exact HTML body (to edit it with suggest_article_update).',
     inputSchema: { slug: z.string().min(1).max(300).describe('Address of the article, e.g. "استشارة-قانونية-مجانية-في-السعودية" or its full URL'),
-      include_text: z.boolean().default(false), period: days },
-  }, async ({ slug: raw, include_text, period }) => {
+      include_text: z.boolean().default(false), include_html: z.boolean().default(false), period: days },
+  }, async ({ slug: raw, include_text, include_html, period }) => {
     const slug = normPath(raw).replace(/^\/|\/$/g, '');
     const [p] = await db.select().from(s.posts).where(and(eq(s.posts.slug, slug), ne(s.posts.status, 'trash'))).limit(1);
     if (!p) {
@@ -164,17 +190,22 @@ export function buildMcpServer(key: McpKey) {
     const r = parseRange({ range: period });
     const daily = await pathDaily(r, `/${slug}/`);
     const tags = await db.select({ name: s.tags.name }).from(s.postTags).innerJoin(s.tags, eq(s.tags.id, s.postTags.tagId)).where(eq(s.postTags.postId, p.id));
-    const pending = await db.select({ id: s.seoSuggestions.id, proposed: s.seoSuggestions.proposed }).from(s.seoSuggestions)
+    const cats = await db.select({ name: s.categories.name }).from(s.postCategories).innerJoin(s.categories, eq(s.categories.id, s.postCategories.categoryId)).where(eq(s.postCategories.postId, p.id));
+    const [cover] = p.coverMediaId ? await db.select({ id: s.media.id, path: s.media.path, alt: s.media.alt }).from(s.media).where(eq(s.media.id, p.coverMediaId)).limit(1) : [];
+    const pending = await db.select({ id: s.seoSuggestions.id, kind: s.seoSuggestions.kind }).from(s.seoSuggestions)
       .where(and(eq(s.seoSuggestions.target, slug), eq(s.seoSuggestions.status, 'pending')));
     return json({
       slug, url: url(`/${slug}/`), status: p.status, h1: c.h1, published: p.publishedAt?.toISOString().slice(0, 10), updated: p.modifiedAt.toISOString().slice(0, 10),
       seo: { title: c.title, titleLength: c.title.length, ownTitle: !!p.seo.title, metaDescription: c.description, metaDescriptionLength: c.description.length,
-        ownDescription: !!p.seo.description, robots: p.seo.robots || 'index, follow', canonical: p.seo.canonical || url(`/${slug}/`), focusKeyword: p.seo.focusKeyword || null },
-      tags: tags.map((t) => t.name), words: c.stats.words, readingMinutes: p.readingMinutes,
+        ownDescription: !!p.seo.description, robots: p.seo.robots || 'index, follow', canonical: p.seo.canonical || url(`/${slug}/`), focusKeyword: p.seo.focusKeyword || null,
+        ogTitle: p.seo.ogTitle || null, ogDescription: p.seo.ogDescription || null },
+      articleTitle: p.title, excerpt: p.excerpt, tags: tags.map((t) => t.name), categories: cats.map((x) => x.name),
+      cover: cover ? { mediaId: cover.id, url: cover.path, alt: cover.alt } : null, words: c.stats.words, readingMinutes: p.readingMinutes,
       outline: c.stats.headings, internalLinks: c.stats.internalLinks, externalLinks: c.stats.externalLinks,
       images: { total: c.stats.images, withoutAlt: c.stats.imagesWithoutAlt },
       traffic: { period: `${period} days`, views: daily.reduce((a, d) => a + d.views, 0), visitors: daily.reduce((a, d) => a + d.visitors, 0) },
       issues: c.issues, pendingSuggestions: pending,
+      ...(include_html ? { html: p.content } : {}),
       ...(include_text ? { text: p.content.replace(/<\/(p|h\d|li)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 60_000) } : {}),
     });
   });
@@ -212,6 +243,7 @@ export function buildMcpServer(key: McpKey) {
       const seo = byPath.get(p)?.seo || {};
       const title = seo.title || d.title, description = seo.description || d.description;
       return { path: p, url: url(p), seoTitle: title, seoTitleLength: title.length, metaDescription: description, metaDescriptionLength: description.length,
+        ogTitle: seo.ogTitle || null, ogDescription: seo.ogDescription || null,
         robots: seo.robots || 'index, follow', updated: byPath.get(p)?.modifiedAt.toISOString().slice(0, 10) ?? null };
     });
     return list.length ? json(list) : fail(`Unknown page. Pages: ${Object.keys(PAGES).join(', ')}`);
@@ -285,6 +317,33 @@ export function buildMcpServer(key: McpKey) {
     return json({ period: `${period} days`, now: sum.now, before: sum.before, topPages: pages, sources });
   });
 
+  server.registerTool('list_terms', {
+    title: 'Tags and categories', annotations: RO,
+    description: 'Every tag and category with how many published articles use it. Use these names on articles (or suggest_term for a new one).',
+  }, async () => {
+    const [tags, cats] = await Promise.all([
+      db.select({ name: s.tags.name, slug: s.tags.slug, description: s.tags.description, articles: sql<number>`count(${s.posts.id})::int` }).from(s.tags)
+        .leftJoin(s.postTags, eq(s.postTags.tagId, s.tags.id)).leftJoin(s.posts, and(eq(s.posts.id, s.postTags.postId), eq(s.posts.status, 'published')))
+        .groupBy(s.tags.id).orderBy(desc(sql`count(${s.posts.id})`)),
+      db.select({ name: s.categories.name, slug: s.categories.slug, description: s.categories.description, articles: sql<number>`count(${s.posts.id})::int` }).from(s.categories)
+        .leftJoin(s.postCategories, eq(s.postCategories.categoryId, s.categories.id)).leftJoin(s.posts, and(eq(s.posts.id, s.postCategories.postId), eq(s.posts.status, 'published')))
+        .groupBy(s.categories.id).orderBy(desc(sql`count(${s.posts.id})`)),
+    ]);
+    return json({ tags, categories: cats });
+  });
+
+  server.registerTool('list_media', {
+    title: 'Media library', annotations: RO,
+    description: 'Images already on the site (search by file name, alt text or title). Use an id as cover_image, or its url inside an article.',
+    inputSchema: { search: z.string().max(100).optional(), limit: z.number().int().min(1).max(100).default(30) },
+  }, async ({ search, limit }) => {
+    const q = search?.trim();
+    const rows = await db.select({ id: s.media.id, path: s.media.path, alt: s.media.alt, title: s.media.title, width: s.media.width, height: s.media.height, mime: s.media.mime })
+      .from(s.media).where(and(ilike(s.media.mime, 'image/%'), q ? or(ilike(s.media.path, `%${q}%`), ilike(s.media.alt, `%${q}%`), ilike(s.media.title, `%${q}%`)) : undefined))
+      .orderBy(desc(s.media.id)).limit(limit);
+    return json(rows.map((m) => ({ id: m.id, url: m.path, alt: m.alt, title: m.title, width: m.width, height: m.height })));
+  });
+
   server.registerTool('list_suggestions', {
     title: 'List suggestions', annotations: RO,
     description: 'Suggestions made by agents and what happened to them (pending, approved, rejected, outdated).',
@@ -298,7 +357,7 @@ export function buildMcpServer(key: McpKey) {
 
   /* ---------------------------------------------------------------- suggest (queued for approval) */
 
-  const W = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
+  const W = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } as { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean };
   const gate = () => (key.scope === 'suggest' ? null : fail('This key is read-only. Ask the site admin for a key with the "suggest" permission.'));
   const queued = (r: { ok: true; id: number } | { ok: false; error: string }) =>
     r.ok ? json({ queued: true, suggestionId: r.id, next: 'An editor will review it in the dashboard (اقتراحات الذكاء الاصطناعي). Nothing changed on the site yet.' }) : fail(r.error);
@@ -311,16 +370,86 @@ export function buildMcpServer(key: McpKey) {
   }, async (a) => gate() ?? queued(await suggestPostSeo(key.id, a.slug, { title: a.seo_title, description: a.meta_description }, a.reason)));
 
   server.registerTool('suggest_page_seo', {
-    title: 'Suggest SEO title/description for a page', annotations: W,
-    description: 'Same as suggest_article_seo, for the fixed pages (see get_page_seo for their paths).',
-    inputSchema: { path: z.string().min(1).max(200), seo_title: z.string().min(10).max(120).optional(), meta_description: z.string().min(50).max(300).optional(), reason },
-  }, async (a) => gate() ?? queued(await suggestPageSeo(key.id, a.path, { title: a.seo_title, description: a.meta_description }, a.reason)));
+    title: 'Suggest SEO for a page', annotations: W,
+    description: 'For the fixed pages (see get_page_seo for their paths): a new SEO title, meta description, social (Open Graph) title/description, or noindex. Queued for an editor.',
+    inputSchema: { path: z.string().min(1).max(200), seo_title: z.string().min(10).max(120).optional(), meta_description: z.string().min(50).max(300).optional(),
+      og_title: z.string().min(5).max(200).optional(), og_description: z.string().min(20).max(400).optional(), noindex: z.boolean().optional(), reason },
+  }, async (a) => gate() ?? queued(await suggestPageSeo(key.id, a.path,
+    { title: a.seo_title, description: a.meta_description, ogTitle: a.og_title, ogDescription: a.og_description, noindex: a.noindex }, a.reason)));
 
   server.registerTool('suggest_redirect', {
     title: 'Suggest a redirect', annotations: W,
     description: 'Proposes a permanent (301) redirect from a broken or retired address to the best live page. Refused if the old address is still live, or if the target is not a live page.',
     inputSchema: { from: z.string().min(2).max(500), to: z.string().min(1).max(500), reason },
   }, async (a) => gate() ?? queued(await suggestRedirect(key.id, a.from, a.to, a.reason)));
+
+  server.registerTool('suggest_redirect_remove', {
+    title: 'Suggest removing a redirect', annotations: { ...W, destructiveHint: true },
+    description: 'Proposes deleting an existing redirect (e.g. a wrong one, or one that hides a page that should be live again). After removal the old address shows whatever is there now (a live page, or a 404).',
+    inputSchema: { from: z.string().min(2).max(500), reason },
+  }, async (a) => gate() ?? queued(await suggestRedirectRemove(key.id, a.from, a.reason)));
+
+  const tagList = z.array(z.string().min(1).max(60)).max(20);
+  const article = {
+    seo_title: z.string().min(10).max(120).optional().describe('SEO title (shown in Google), ending with " | بينه"'),
+    meta_description: z.string().min(50).max(300).optional(),
+    focus_keyword: z.string().max(100).optional(),
+    excerpt: z.string().max(600).optional().describe('Short summary shown on the blog list'),
+    tags: tagList.optional().describe('Tag names (existing ones from list_terms, or new ones, created on approval)'),
+    categories: tagList.optional().describe('Category names'),
+    cover_image: z.string().max(40).optional().describe('mcp-image:<id> from upload_image, or the id of a library image (list_media)'),
+  };
+
+  server.registerTool('upload_image', {
+    title: 'Upload an image for an article', annotations: { ...W, idempotentHint: false },
+    description: 'Sends an image (JPG, PNG, WebP or GIF, up to 8 MB) for an article you will suggest: as base64, or as a public https URL the site downloads. Returns a reference "mcp-image:<id>" to use as <img src="mcp-image:<id>" alt="…"> in content_html, or as cover_image. The image stays private until an editor approves the suggestion that uses it; unused images are deleted after 7 days. Only use images you have the right to publish.',
+    inputSchema: { image_base64: z.string().max(11_500_000).optional(), image_url: z.string().url().max(2000).optional(),
+      filename: z.string().max(100).optional(), alt: z.string().min(3).max(300).describe('Arabic description of the image (alt text)') },
+  }, async (a) => {
+    const g = gate(); if (g) return g;
+    try {
+      const r = await stageImage(key.id, { base64: a.image_base64, url: a.image_url, filename: a.filename, alt: a.alt });
+      return json({ ref: r.ref, width: r.width, height: r.height, bytes: r.bytes, use: `<img src="${r.ref}" alt="${a.alt}">  or  cover_image: "${r.ref}"` });
+    } catch (e) { if (e instanceof ImageError) return fail(e.message); throw e; }
+  });
+
+  server.registerTool('suggest_article_create', {
+    title: 'Suggest a new article', annotations: { ...W, idempotentHint: false },
+    description: 'Proposes a new blog article. An editor reviews it (full preview) and publishes it or saves it as a draft. Read bynh://guidelines first; check that the topic is not already covered (search_article_text, list_articles).',
+    inputSchema: {
+      title: z.string().min(10).max(200).describe('Article title (the page h1)'),
+      slug: z.string().max(200).optional().describe('Address, Arabic words joined with hyphens; made from the title if empty'),
+      content_html: z.string().min(200).max(1_200_000).describe('Article body in HTML: p, h2, h3, ul/ol/li, a, img (src="mcp-image:<id>" or a library url), table, blockquote. No h1, no scripts or styles.'),
+      ...article, status: z.enum(['published', 'draft']).default('published').describe('What you recommend; the editor decides'), reason,
+    },
+  }, async (a) => gate() ?? queued(await suggestArticleCreate(key.id, a as ArticleFields, a.reason)));
+
+  server.registerTool('suggest_article_update', {
+    title: 'Suggest changes to an article', annotations: W,
+    description: 'Proposes changes to an existing article: give only the fields to change. content_html replaces the whole body (start from get_article include_html and keep what you do not change). new_slug changes the address (a 301 from the old one is added automatically). status publishes a draft or unpublishes. Every change for one article goes in one call; a new call replaces your pending one for that article.',
+    inputSchema: {
+      slug: z.string().min(1).max(300).describe('Current address of the article'),
+      title: z.string().min(10).max(200).optional(), new_slug: z.string().max(200).optional(),
+      content_html: z.string().min(200).max(1_200_000).optional(),
+      ...article,
+      canonical: z.string().max(500).optional().describe('Only when this article duplicates another: that page, as /path/ or https://…'),
+      noindex: z.boolean().optional(), og_title: z.string().max(200).optional(), og_description: z.string().max(400).optional(),
+      status: z.enum(['published', 'draft']).optional(), reason,
+    },
+  }, async (a) => gate() ?? queued(await suggestArticleUpdate(key.id, a.slug, { ...(a as ArticleFields), slug: a.new_slug }, a.reason)));
+
+  server.registerTool('suggest_article_trash', {
+    title: 'Suggest moving an article to trash', annotations: { ...W, destructiveHint: true },
+    description: 'Proposes removing an article (duplicate, outdated, thin). On approval it moves to the trash (an editor can restore it) and its address 301-redirects to redirect_to (the closest live article; the blog if empty).',
+    inputSchema: { slug: z.string().min(1).max(300), redirect_to: z.string().max(500).optional(), reason },
+  }, async (a) => gate() ?? queued(await suggestArticleTrash(key.id, a.slug, a.redirect_to, a.reason)));
+
+  server.registerTool('suggest_term', {
+    title: 'Suggest a tag or category', annotations: W,
+    description: 'Proposes a new tag/category, or a better name or description for an existing one (its address stays the same). Give "existing" (name or slug) to change one; leave it empty to create one.',
+    inputSchema: { type: z.enum(['tag', 'category']), existing: z.string().max(200).optional(), name: z.string().min(2).max(60).optional(),
+      description: z.string().max(1000).optional(), reason },
+  }, async (a) => gate() ?? queued(await suggestTerm(key.id, a.type, a.existing, { name: a.name, description: a.description }, a.reason)));
 
   /* ---------------------------------------------------------------- prompts (ready-made tasks) */
 
@@ -339,6 +468,15 @@ export function buildMcpServer(key: McpKey) {
     `Review the SEO of the article "${slug}" on bynh.sa. Read bynh://guidelines, then get_article with include_text. Check its traffic. ` +
     'Suggest a better SEO title and meta description if they can be improved (with reasons), list related articles it should link to (search_article_text), ' +
     'and note content gaps (questions searchers ask that it does not answer). Answer in Arabic.' } }] }));
+
+  server.registerPrompt('write_article', {
+    title: 'Write a new article', description: 'Research the site, then propose a complete new article on a topic.',
+    argsSchema: { topic: z.string().describe('Topic or search phrase, e.g. "إجراءات الطلاق في السعودية"') },
+  }, ({ topic }) => ({ messages: [{ role: 'user', content: { type: 'text', text:
+    `Write a new article for the bynh.sa blog about: "${topic}". Read bynh://guidelines first. Check the site does not already cover it ` +
+    '(search_article_text, list_articles with search); if an article exists, suggest improving it with suggest_article_update instead. ' +
+    'Plan the outline searchers need, write it in Arabic following the guidelines (h2/h3, FAQ, 2-5 internal links found with search_article_text), ' +
+    'pick tags from list_terms, add an SEO title and meta description, then suggest_article_create with a clear reason. Report in Arabic what you proposed.' } }] }));
 
   return server;
 }

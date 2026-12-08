@@ -36,7 +36,7 @@ export async function handleMcp(req: Request, keyInPath?: string) {
   if (limited(`mcp:${key.id}`, 120, 60_000)) return err(429, 'Slow down: 120 calls a minute per key.', { 'Retry-After': '30' });
 
   const server = buildMcpServer(key);
-  const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true, maxRequestBodySize: 1_000_000 });
+  const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true, maxRequestBodySize: 12_000_000 });   // articles with images
   await server.connect(transport);
   try {
     const res = await transport.handleRequest(req, { authInfo: { token: 'redacted', clientId: String(key.id), scopes: [key.scope] } });

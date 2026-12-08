@@ -165,7 +165,7 @@ export const HOME_BEFORE_BLOG = String.raw`
     <p class="kicker"><i class="dm" aria-hidden="true"></i>عن بيّنــه</p>
     <p class="say__text" data-words>بالوعي نصل إلى فهم حقوقنا. بيّنــه تطبيق قانوني يربطك بآلاف المحامين المختصين والمرخصين من وزارة العدل، في تطبيق واحد.</p>
     <ul class="stats">
-      <li><p class="stats__n"><span data-count="400" data-ar>٤٠٠</span> ألف<sup>+</sup></p><p class="stats__l">زيارة</p></li>
+      <li><p class="stats__n"><span data-count="400" data-ar>٤٠٠</span> ألف<sup>+</sup></p><p class="stats__l">زيارة شهرياً</p></li>
       <li><p class="stats__n"><span data-count="40" data-ar>٤٠</span> ألف<sup>+</sup></p><p class="stats__l">تعليق إيجابي</p></li>
       <li><p class="stats__n"><span data-count="9">9</span></p><p class="stats__l">أنواع من الخدمات القانونية</p></li>
       <li><p class="stats__n"><span data-count="100">100</span> <small>ريال</small></p><p class="stats__l">تبدأ منها أسعار الاستشارات</p></li>
@@ -799,7 +799,7 @@ export const ABOUT = String.raw`
 <section class="pg-sec dark ab-tight" aria-label="بيّنــه بالأرقام">
   <div class="wrap">
     <ul class="ab-nums">
-      <li class="rv"><b><span data-count="400" data-group="off">٤٠٠</span> ألف+</b><span>زيارة</span></li>
+      <li class="rv"><b><span data-count="400" data-group="off">٤٠٠</span> ألف+</b><span>زيارة شهرياً</span></li>
       <li class="rv" style="--d:1"><b><span data-count="40" data-group="off">٤٠</span> ألف+</b><span>تعليق إيجابي</span></li>
       <li class="rv" style="--d:2"><b><span data-count="9" data-group="off">٩</span></b><span>أنواع من الخدمات القانونية</span></li>
       <li class="rv" style="--d:3"><b><span data-count="100" data-group="off">١٠٠</span> ريال</b><span>تبدأ منها أسعار الاستشارات</span></li>
