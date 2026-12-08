@@ -1,6 +1,6 @@
 # Handoff — bynh.sa rebuild (read this first)
 
-Last updated 2 Dec 2026. Everything below is done, tested and pushed to `main` unless listed under **Open items**.
+Last updated 8 Dec 2026. Everything below is done, tested and pushed to `main` unless listed under **Open items**.
 
 ## Project
 بيّنه (bynh.sa), a Saudi legal-consultation app's website. Goal: replace WordPress with one Next.js 15.5 app (Node) + PostgreSQL behind
@@ -9,7 +9,9 @@ Repo: https://github.com/AmrHamdy00/bynh-webapp (branch `main`; pushing to `main
 is NOT usable (Claude GitHub App not installed there). The README is the human guide (Docker setup, everyday tasks, go-live, troubleshooting).
 
 ## User rules
-- Short replies, results over explanations; the user sometimes writes in Egyptian Arabic. Security "to the max level".
+- Short replies, results over explanations. **Chat in English** (user's request, 7 Dec). Security "to the max level".
+- Brand in visible text is written **بيّنــه** (shadda + kashida; `lib/brand.ts`, applied by `tools/port-design.mjs` on re-port).
+  SEO titles/descriptions/OG/JSON-LD and URLs keep the live spelling (بينه).
 - Design: the user's own site design (navy `#083A51`, Thmanyah Serif Text, RTL, teal only — no gold). Never animate Arabic per letter.
   The admin uses IBM Plex.
 - SEO: every h1, title, description, canonical, OG and JSON-LD must match live bynh.sa; re-run the SEO compare after any public-page change.
@@ -28,9 +30,10 @@ is NOT usable (Claude GitHub App not installed there). The README is the human g
 | Data | `lib/db/schema.ts` (Drizzle; migrations in `drizzle/`, applied by `npm run db:migrate`, which also runs `scripts/db-lockdown.ts`). Cached reads in `lib/posts.ts`, `lib/feeds.ts`, `lib/seo.ts` via `lib/db/cache.ts` (`dbCache`; empty results in a DB-less Docker build). |
 | Admin | `app/admin` (only on `admin.*` host / `ADMIN_HOST`): argon2id + mandatory TOTP + recovery codes, hashed sessions, nonce CSP, roles admin/editor/author, audit log, posts (Tiptap + HTML mode, sanitize-html), media (sharp), redirects, page SEO, leads, users, analytics, funnels. |
 | Analytics | `components/Tracker.tsx` → `/api/collect/` → `events`. Daily rollups: `lib/analytics-agg.ts` (one aggregation, used to store finished days and to compute not-yet-rolled days live), `lib/analytics-rollup.ts` (rollup + delete raw events older than `ANALYTICS_RAW_DAYS`=90, never before their day is rolled), reports `lib/analytics.ts`. Runs hourly in the Node server (`instrumentation.ts`), daily on Vercel (cron → `/api/cron/analytics/`, needs `CRON_SECRET`), or `npm run analytics:rollup`. Funnels need raw events (last 90 days). Visitor salt rotates at Riyadh midnight. |
-| Importer | `npm run import:wp` (457 posts, Yoast SEO, 17 pages' SEO, 2177 media records, 33k files / 5.4 GB at identical `/wp-content/uploads/...` paths). `--no-download` = records only; `--only-new` = add missing posts/files, never change existing rows. Needs the old WordPress online. |
+| Importer | `npm run import:wp` (457 posts, Yoast SEO, 17 pages' SEO, 2177 media records, 33k files / 5.4 GB at identical `/wp-content/uploads/...` paths). `--no-download` = records only; `--only-new` = add missing posts/files, never change existing rows. `--sync` = keep up with a still-edited WordPress: new posts; posts edited there since (skipped and listed if edited in the dashboard: a revision within 10 s of `modified_at`); changed slug → 301; posts the live site 301s (merged: WP keeps them published but noindex) → same redirect + unpublished. Runs at container start and every `WP_SYNC_HOURS` (6) from `docker/entrypoint.sh` and `docker/staging-start.sh`; `WP_SYNC=0` at go-live. Needs the old WordPress online. |
 | Images | `npm run media:webp` writes `<file>.jpg.webp` beside JPEG/PNG (~85–90% smaller); nginx and the uploads route serve it at the same URL to browsers that accept WebP (`Vary: Accept`). Importer, admin uploads, `deploy.sh` and the Docker entrypoint run it. |
 | AI agents (MCP) | `/api/mcp/` on the admin host (Streamable HTTP, stateless, JSON): 11 read tools + 3 suggest tools, guidelines resource, 2 prompts (`lib/mcp/`). Keys in `mcp_tokens` (SHA-256, read/suggest, expiry, revoke; dashboard `/admin/ai/` or `npm run mcp:key`). Suggestions in `seo_suggestions`, approved by editors at `/admin/suggestions/` (snapshot check → outdated, OG/Twitter/JSON-LD follow, revision + audit). Guide: `docs/MCP.md`; test `tests/mcp.e2e.mjs` 40/40. |
+| Smooth scrolling | `public/assets/js/perf.js` (ours): `html.lite` on weak devices (hints + scroll-frame watchdog, remembered 30 days) → native scroll, no pinned hero, no 3D, no blur, no colour fade (`app.css`). `?lite` / `?full` to test. See Performance. |
 | Hosting files | Docker: `Dockerfile`, `docker-compose.yml`, `docker/` (entrypoint, nginx start script, certbot, backup, db-init), `.env.docker.example`. Plain server: `deploy/nginx.conf` (also the source of the Docker nginx config), `deploy/cloudflare-realip.conf`, `deploy/bynh-web.service`, `scripts/deploy.sh`, `scripts/backup.sh`. Vercel: `vercel.json`, `scripts/vercel-build.sh`. |
 
 ## Security (review 1 Dec 2026)
@@ -65,7 +68,9 @@ is NOT usable (Claude GitHub App not installed there). The README is the human g
   then `node scripts/seo/compare.mjs seo/baseline.json seo/x.json`. Fresh live snapshot: `NODE_USE_ENV_PROXY=1 node scripts/seo/snapshot.mjs
   --base https://bynh.sa --out seo/live-today.json` (bynh.sa is sometimes 504/524; fall back to the baseline). PDF report: `docs/reports/`.
 - E2E (running server + a fresh account each; `npm run admin:create -- <u> "<n>" admin`, then `ADMIN_USER=<u> ADMIN_PASS='<temp>' node tests/<file>`):
-  `admin-auth.e2e.mjs` 20/20, `admin-content.e2e.mjs` 13/13, `analytics.e2e.mjs` 18/18 (1 Dec).
+  `admin-auth.e2e.mjs` 20/20 (8 Dec), `admin-content.e2e.mjs` 13/13, `analytics.e2e.mjs` 18/18 (1 Dec), `mcp.e2e.mjs` 40/40 (8 Dec; also needs
+  `MCP_READ_KEY`/`MCP_SUGGEST_KEY` from `npm run mcp:key`, and `127.0.0.1 admin.localhost` in /etc/hosts for Node's fetch).
+- Pre-live vs live bynh.sa (7 Dec): 479/489 identical; differences = articles still being edited on live (see Open items).
 - Docker stack tested end to end (build without DB, first start, import, pages via nginx, cache, admin host, WebP, analytics job, restart,
   backup + restore). In the cloud container Docker Hub is rate-limited: pull from `mirror.gcr.io/library/...` and tag locally, and build
   with a test-only override adding `/root/.ccr/ca-bundle.crt` + `network: host` (see /root/.ccr/README.md) — never commit that.
@@ -84,6 +89,21 @@ is NOT usable (Claude GitHub App not installed there). The README is the human g
   were refused by the session's permission classifier — ask the user to do those in the Vercel UI.
 - Team write-up: Claude Doc https://claude.ai/artifact/L6gjnq3woFQBe5xhfNQyhq · screenshot tour https://claude.ai/artifact/TpNyQy9ii3PcoTFMHetdqW.
   The user also keeps technical notes in Notion.
+
+## Team repo and pre-live server (Baeynh-app/bynh-website-FE-BE)
+- The team deploys from their own repo `Baeynh-app/bynh-website-FE-BE` (branch `staging` auto-deploys via GitHub Actions →
+  ECR → AWS SSM `docker compose pull/up` on their server, `/etc/bynh` holds compose + `.env` + nginx, which are not in any repo).
+  Their image is `Dockerfile.staging`: start command `sh docker/staging-start.sh` (migrations → background WordPress sync → `next start`).
+  Pre-live: https://bynh-stg.baeynh.net, dashboard https://admin.bynh-stg.baeynh.net.
+- We have no access to that repo from here: the user uploads it as a zip and we hand back a zip. Procedure: unzip into the scratchpad,
+  `git format-patch <last commit they have>..HEAD` in this repo, `git am --3way` onto their `staging` branch (identity Claude), check
+  `diff -rq` against `git archive HEAD` (expected extra on their side: `.github/`, `.nvmrc`, `Dockerfile.staging`, `LICENSE`, README clone
+  line), zip with LF line endings (`.gitattributes` forces LF; their Windows checkouts were CRLF and broke the shell scripts).
+- Last zip handed over (8 Dec) = their 4 commits + all ours up to `0ff5566` (MCP fixes). Their own repo may already have newer commits:
+  ask for a fresh zip before changing it again.
+- They saw a script 404 after a deploy (old cached pages pointing at removed chunks): our Docker/deploy scripts are now add-only for
+  static files, but their image-swap deploy + nginx in `/etc/bynh` needs an nginx cache purge (or no HTML caching) after deploy —
+  suggested, not done (not in a repo we can reach).
 
 ## Recreating the dev environment in a cloud session
 Nothing outside git survives (DB, media). Only when a task needs it:
@@ -104,21 +124,25 @@ actions (they return `{ go }`); middleware and routes share caches only via `glo
 software GPU (3D hero is skipped there by design); Lighthouse is installable with npm in the scratchpad (`CHROME_PATH=/opt/pw-browsers/chromium`).
 
 ## Open items
-1. **`CRON_SECRET`** in the Vercel `bynh-staging` env (`openssl rand -hex 32`) — the user must add it; until then staging reports are
-   still complete but raw events there are never pruned.
+1. **`CRON_SECRET`** in the Vercel `bynh-staging` env (`openssl rand -hex 32`): still missing (checked 2 Dec). Until then staging
+   reports are complete but raw events there are never pruned.
 2. Production host decision (own server/Docker vs Vercel). Docker is ready (README §1). Vercel production would need: remove staging
    flags, add bynh.sa domain, copy media to Blob (+ WebP), browser-to-Blob uploads, Redis/DB rate limits, backups, Vercel Pro, PDPL OK
    for Frankfurt.
-3. Staging dashboard is public with password-only login — Vercel Deployment Protection or `ADMIN_ALLOWED_IPS` would close it.
-4. The bootstrap admin's temporary password is printed in logs (build log on Vercel, `docker compose logs app`) — sign in right away.
-5. Unused Supabase secrets (service-role key, JWT secret) sit in the Vercel env; the app doesn't need them. Optionally turn off
-   Supabase's Data API.
-6. Google Search Console integration in the dashboard (needs a service account / access from the user).
+3. Dashboards are public with password login: Vercel staging (2FA off there) and pre-live. `ADMIN_ALLOWED_IPS` or Deployment Protection
+   would close them. Both are now hidden from crawlers (robots.txt + X-Robots-Tag on every admin-host answer).
+4. The bootstrap admin's temporary password is printed in logs (build log on Vercel, `docker compose logs app`): sign in right away.
+5. Unused Supabase secrets (service-role key, JWT secret) sit in the Vercel env; optionally turn off Supabase's Data API.
+6. Google Search Console integration (dashboard and as MCP tools) needs a service account / access from the user.
 7. Countries in analytics need GeoIP (`X-Country-Code` from nginx, or Cloudflare's `CF-IPCountry`).
-8. Owner to confirm: Thmanyah font web licence; lawyer count (٧٠٠٠ home, ١٥٠٠+ join/about, 4000 meta); real customer photos and an
-   official logo SVG; about-page values and FAQ topics written by the designer.
-9. The user mentioned "many more requirements" — ask for them.
-10. Pre-live https://bynh-stg.baeynh.net (user's own server, nginx + Postgres, media 302 → bynh.sa; admin on admin.bynh-stg.baeynh.net),
-    checked 7 Dec 2026: runs d15156f (not the speed commit); live bynh.sa is still being edited — 7 posts rewritten on 7 Dec and 12 posts
-    now 301 to other posts on live, both missing on pre-live → content freeze + final sync before cut-over (importer has no
-    "update changed / mirror redirects" mode yet). Static files: entrypoint/deploy now add-only (`static-next/`), no 1-year cache on 404s.
+8. Owner to confirm: Thmanyah font web licence; lawyer count (٧٠٠٠ home, ١٥٠٠+ join/about, 4000 / 6000 meta); real customer photos and
+   an official logo SVG; about-page values and FAQ topics written by the designer.
+9. Content cut-over: live WordPress is still edited daily. The sync now mirrors new/edited posts and live redirects automatically;
+   before switching DNS: freeze WordPress, let one sync run, merge by hand any post listed "kept, edited in the dashboard", run the SEO
+   compare against a fresh live snapshot, then `WP_SYNC=0`. Media migration (WebP) must happen before WordPress is switched off
+   (images currently 302 to bynh.sa).
+10. MCP: built and tested locally (40/40) but not yet used by a real Claude against a deployed site: first check after the team deploys
+    (`docs/MCP.md`; PDF version was handed to the user). Don't set `MCP_ALLOWED_IPS` if claude.ai / the Claude API connect.
+11. Smooth-scrolling light mode: confirm on real devices (strong laptop stays full, weak one switches). The test container has no GPU,
+    so the home page goes lite there even at normal speed.
+12. The user mentioned more requirements over time; ask what's next.
