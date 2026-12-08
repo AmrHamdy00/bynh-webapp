@@ -47,3 +47,6 @@ h1.kicker{font-family:inherit;line-height:inherit}
 /* the light and dark sections swap their colours at once: the design's fade animates colours on <html>, which restyles
    every element of the page on each frame of it */
 html.flow.lite{transition:none}
+
+/* footer without the logo: the about column lines up with the link columns (same heading-to-text spacing) */
+.foot__about{gap:6px;align-content:start}

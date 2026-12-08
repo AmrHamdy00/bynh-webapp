@@ -89,7 +89,6 @@ export const FOOT = String.raw`
   <div class="wrap">
     <div class="foot__grid">
       <div class="foot__about">
-        <span class="logo logo--lg" aria-hidden="true"><i></i></span>
         <h2>عن بيّنــه</h2>
         <p>منصة قانونية رقمية تقدم كافة الخدمات والاستشارات القانونية التي تسهل وصول العملاء إلى نخبة من المحامين المرخصين من وزارة العدل</p>
       </div>
@@ -140,7 +139,7 @@ export const HOME_BEFORE_BLOG = String.raw`
 <section class="hero" id="top" data-hero>
   <div class="hero__copy">
     <p class="tagpill" style="--k:0"><b>3.0</b><span>نسخة جديدة كلياً</span></p>
-    <p class="hero__h" style="--k:1" aria-label="٧٠٠٠ محامي"><b class="hero__n" data-hero-count="7000">٧٠٠٠</b> <span>محامي.</span></p>
+    <p class="hero__h" style="--k:1" aria-label="٧٠٠٠ محامي"><b class="hero__n" data-hero-count="7000">٧٠٠٠</b> <span>محامي</span></p>
     <div class="hero__p" style="--k:2"><h1 class="hero__h1">تحتاج استشـــارة أو خدمة قانونـــية؟</h1> نخبة من المحامين والمستشارين القانونيين، في تطبيق واحد.</div>
     <div class="hero__cta" style="--k:3">
       <a class="btn btn--xl" href="https://bynh.go.link/1mPkZ" data-magnet><span>تحميل التطبيق</span><i class="dm" aria-hidden="true"></i></a>
@@ -166,8 +165,8 @@ export const HOME_BEFORE_BLOG = String.raw`
     <p class="kicker"><i class="dm" aria-hidden="true"></i>عن بيّنــه</p>
     <p class="say__text" data-words>بالوعي نصل إلى فهم حقوقنا. بيّنــه تطبيق قانوني يربطك بآلاف المحامين المختصين والمرخصين من وزارة العدل، في تطبيق واحد.</p>
     <ul class="stats">
-      <li><p class="stats__n"><span data-count="40" data-ar>٤٠</span> ألف<sup>+</sup></p><p class="stats__l">عميل يثق ببيّنــه</p></li>
-      <li><p class="stats__n"><span data-count="5000" data-ar>٥٠٠٠</span><sup>+</sup></p><p class="stats__l">تعليق إيجابي</p></li>
+      <li><p class="stats__n"><span data-count="400" data-ar>٤٠٠</span> ألف<sup>+</sup></p><p class="stats__l">زيارة</p></li>
+      <li><p class="stats__n"><span data-count="40" data-ar>٤٠</span> ألف<sup>+</sup></p><p class="stats__l">تعليق إيجابي</p></li>
       <li><p class="stats__n"><span data-count="9">9</span></p><p class="stats__l">أنواع من الخدمات القانونية</p></li>
       <li><p class="stats__n"><span data-count="100">100</span> <small>ريال</small></p><p class="stats__l">تبدأ منها أسعار الاستشارات</p></li>
     </ul>
@@ -226,7 +225,7 @@ export const HOME_BEFORE_BLOG = String.raw`
           </div>
           <div class="mk-call">
             <span class="mk-call__av"><svg><use href="#i-video"/></svg></span>
-            <b>جلسة مرئية</b>
+            <b>استشارة مرئية</b>
             <span class="mk-call__t">متبقي 14:50 دقيقة</span>
             <div class="mk-call__btns"><i><svg><use href="#i-mic"/></svg></i><i><svg><use href="#i-video"/></svg></i><i class="is-end"></i></div>
           </div>
@@ -290,13 +289,13 @@ export const HOME_BEFORE_BLOG = String.raw`
 
       <article class="mcard">
         <div class="mcard__art onink cx cx--call" aria-hidden="true">
-          <span class="cx-live"><i></i>جلسة مباشرة</span>
+          <span class="cx-live"><i></i>استشارة مباشرة</span>
           <div class="cx-who"><span class="cx-av cx-av--xl">ن</span><b>المحامية نورة</b><span class="cx-stars">★★★★★</span></div>
           <div class="cx-timer"><small>متبقي</small><b data-live-timer>14:50</b><small>دقيقة</small></div>
           <div class="cx-ctl"><i><svg><use href="#i-mic"/></svg></i><i><svg><use href="#i-video"/></svg></i><i><svg><use href="#i-chat"/></svg></i><i class="is-end"><svg viewBox="0 0 24 24"><path d="M3.500 14.500c5-4.700 12-4.700 17 0l-2.300 2.400-3.200-1.400v-2.600c-2-.6-4-.6-6 0v2.600l-3.200 1.400-2.300-2.400Z"/></svg></i></div>
         </div>
         <span class="mcard__n">02</span>
-        <h3>جلسة صوتية أو مرئية فورية</h3>
+        <h3>استشارة صوتية أو مرئية فورية</h3>
         <p>اختر مدة الاستشارة وصف موضوعك، ويتم توصيلك بالمحامي المتواجد والمناسب خلال وقت قصير، بالصوت والصورة أو بالكتابة.</p>
         <a class="textlink" href="https://bynh.go.link/ej79m"><span>ابدأ الآن</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
@@ -309,8 +308,8 @@ export const HOME_BEFORE_BLOG = String.raw`
           <div class="cx-confirm"><span><small>موعدك</small>الثلاثاء، 8:30 م</span><b><svg><use href="#i-check"/></svg>تأكيد الحجز</b></div>
         </div>
         <span class="mcard__n">03</span>
-        <h3>جلسة مجدولة بموعد مسبق</h3>
-        <p>اختر التخصص، استعرض المحامين المتاحين، واحجز جلستك في الموعد الذي تختاره، مع إمكانية إرسال الملفات والمستندات مسبقاً.</p>
+        <h3>استشارة مجدولة بموعد مسبق</h3>
+        <p>اختر التخصص، استعرض المحامين المتاحين، واحجز استشارتك في الموعد الذي تختاره، مع إمكانية إرسال الملفات والمستندات مسبقاً.</p>
         <a class="textlink" href="https://bynh.go.link/ej79m"><span>ابدأ الآن</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
     </div>
@@ -384,8 +383,8 @@ export const HOME_BEFORE_BLOG = String.raw`
 <section class="finder" id="finder" data-finder>
   <div class="wrap">
     <header class="head head--center">
-      <p class="kicker"><i class="dm" aria-hidden="true"></i>اختر حاجتك</p>
-      <h2 class="display display--xl">وش تحتاج؟</h2>
+      <p class="kicker"><i class="dm" aria-hidden="true"></i>اختر استشارتك</p>
+      <h2 class="display display--xl">تحتاج استشارة؟</h2>
       <p class="lede">اختر حاجتك القانونية، ونعرض لك الخدمة المناسبة لها في بيّنــه.</p>
     </header>
 
@@ -393,8 +392,8 @@ export const HOME_BEFORE_BLOG = String.raw`
       <div class="needs">
         <p class="needs__g">استشارة قانونية</p>
         <div class="needs__list" role="group" aria-label="استشارة قانونية">
-          <button type="button" class="need is-on" data-need="text" aria-pressed="true"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>عندي سؤال وأريد إجابة مكتوبة</span><i aria-hidden="true"></i></button>
-          <button type="button" class="need" data-need="instant" aria-pressed="false"><svg aria-hidden="true"><use href="#i-video"/></svg><span>أريد التحدث مع محامٍ الآن</span><i aria-hidden="true"></i></button>
+          <button type="button" class="need is-on" data-need="instant" aria-pressed="true"><svg aria-hidden="true"><use href="#i-video"/></svg><span>أريد التحدث مع محامٍ الآن</span><i aria-hidden="true"></i></button>
+          <button type="button" class="need" data-need="text" aria-pressed="false"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>عندي سؤال وأريد إجابة مكتوبة</span><i aria-hidden="true"></i></button>
           <button type="button" class="need" data-need="scheduled" aria-pressed="false"><svg aria-hidden="true"><use href="#i-calendar"/></svg><span>أريد موعداً يناسب وقتي</span><i aria-hidden="true"></i></button>
         </div>
         <p class="needs__g">خدمة قانونية</p>
@@ -414,13 +413,13 @@ export const HOME_BEFORE_BLOG = String.raw`
         <div class="match__card onink" data-match>
           <div class="match__top">
             <span class="match__kind" data-m="kind">استشارة قانونية</span>
-            <svg class="match__ic" aria-hidden="true"><use href="#i-chat" data-m="icon"/></svg>
+            <svg class="match__ic" aria-hidden="true"><use href="#i-video" data-m="icon"/></svg>
           </div>
           <p class="match__label">الخدمة المناسبة لك</p>
-          <h3 class="match__name" data-m="name">استشارة عن طريق محادثة نصية</h3>
-          <p class="match__desc" data-m="desc">تتم الاستشارة عبر الرسائل النصية، مع إمكانية إرسال الصور والمستندات المتعلقة بالقضية، مما يسهل على المحامي فهم التفاصيل وتقديم المشورة التي تحتاجها.</p>
+          <h3 class="match__name" data-m="name">استشارة صوتية أو مرئية فورية</h3>
+          <p class="match__desc" data-m="desc">تتم الاستشارة الفورية عبر الصوت والصورة أو عبر الكتابة، مع إمكانية إرسال الصور والمستندات المتعلقة بالقضية، مما يتيح لك الحصول على إجابات سريعة ودقيقة حسب احتياجاتك.</p>
           <dl class="match__meta">
-            <div><dt>طريقة الطلب</dt><dd data-m="how">من الصفحة الرئيسية في التطبيق: «الاستشارات القانونية»، ثم التخصص، ثم المحامي المناسب.</dd></div>
+            <div><dt>طريقة الطلب</dt><dd data-m="how">اختر مدة الاستشارة وصف موضوعها، وسيتم توصيلك بالمحامي المتواجد والمناسب لموضوعك خلال وقت قصير.</dd></div>
             <div><dt>الأتعاب</dt><dd data-m="fee">أسعار الاستشارات تبدأ من 100 ريال، وتختلف حسب تقدير كل محامي لأتعابه.</dd></div>
           </dl>
           <a class="btn btn--lg" href="https://bynh.go.link/1mPkZ" data-magnet><span>اطلبها من التطبيق</span><i class="dm" aria-hidden="true"></i></a>
@@ -443,9 +442,9 @@ export const HOME_BEFORE_BLOG = String.raw`
     <div class="svx" data-svx>
       <div class="svx__side">
         <div class="svx__tabs" role="tablist" aria-label="الخدمات القانونية" aria-orientation="vertical">
-        <button type="button" class="svx__tab is-on" role="tab" id="svx-t0" aria-selected="true" aria-controls="svx-p0" tabindex="0"><span class="svx__tn" aria-hidden="true">01</span><span class="svx__ti" aria-hidden="true"><svg><use href="#i-case"/></svg></span><span class="svx__tt">دراسة قضية</span><i class="svx__bar" aria-hidden="true"></i></button>
+        <button type="button" class="svx__tab is-on" role="tab" id="svx-t0" aria-selected="true" aria-controls="svx-p0" tabindex="0"><span class="svx__tn" aria-hidden="true">01</span><span class="svx__ti" aria-hidden="true"><svg><use href="#i-scales"/></svg></span><span class="svx__tt">الترافع والتوكيل</span><i class="svx__bar" aria-hidden="true"></i></button>
         <button type="button" class="svx__tab" role="tab" id="svx-t1" aria-selected="false" aria-controls="svx-p1" tabindex="-1"><span class="svx__tn" aria-hidden="true">02</span><span class="svx__ti" aria-hidden="true"><svg><use href="#i-court"/></svg></span><span class="svx__tt">حضور الجلسات</span><i class="svx__bar" aria-hidden="true"></i></button>
-        <button type="button" class="svx__tab" role="tab" id="svx-t2" aria-selected="false" aria-controls="svx-p2" tabindex="-1"><span class="svx__tn" aria-hidden="true">03</span><span class="svx__ti" aria-hidden="true"><svg><use href="#i-scales"/></svg></span><span class="svx__tt">الترافع والتوكيل</span><i class="svx__bar" aria-hidden="true"></i></button>
+        <button type="button" class="svx__tab" role="tab" id="svx-t2" aria-selected="false" aria-controls="svx-p2" tabindex="-1"><span class="svx__tn" aria-hidden="true">03</span><span class="svx__ti" aria-hidden="true"><svg><use href="#i-case"/></svg></span><span class="svx__tt">دراسة قضية</span><i class="svx__bar" aria-hidden="true"></i></button>
         <button type="button" class="svx__tab" role="tab" id="svx-t3" aria-selected="false" aria-controls="svx-p3" tabindex="-1"><span class="svx__tn" aria-hidden="true">04</span><span class="svx__ti" aria-hidden="true"><svg><use href="#i-pen"/></svg></span><span class="svx__tt">كتابات قانونية</span><i class="svx__bar" aria-hidden="true"></i></button>
         <button type="button" class="svx__tab" role="tab" id="svx-t4" aria-selected="false" aria-controls="svx-p4" tabindex="-1"><span class="svx__tn" aria-hidden="true">05</span><span class="svx__ti" aria-hidden="true"><svg><use href="#i-contract"/></svg></span><span class="svx__tt">العقود والاتفاقيات</span><i class="svx__bar" aria-hidden="true"></i></button>
         <button type="button" class="svx__tab" role="tab" id="svx-t5" aria-selected="false" aria-controls="svx-p5" tabindex="-1"><span class="svx__tn" aria-hidden="true">06</span><span class="svx__ti" aria-hidden="true"><svg><use href="#i-stamp"/></svg></span><span class="svx__tt">طلبات تنفيذ</span><i class="svx__bar" aria-hidden="true"></i></button>
@@ -460,12 +459,12 @@ export const HOME_BEFORE_BLOG = String.raw`
       </div>
       <div class="svx__stage" data-svx-stage>
         <article class="svx__panel is-on" role="tabpanel" id="svx-p0" aria-labelledby="svx-t0">
-          <div class="svx__top"><span class="svx__ic" aria-hidden="true"><svg><use href="#i-case"/></svg></span><span class="svx__num" aria-hidden="true"><b data-svx-n>01</b> / 09</span></div>
-          <h3 class="svx__name">دراسة قضية</h3>
-          <p class="svx__desc">إذا كانت قضيتك معقدة وتحتاج إلى فحص شامل للعقود، الأحكام، والمرفقات للوصول إلى الإجابات الدقيقة.</p>
+          <div class="svx__top"><span class="svx__ic" aria-hidden="true"><svg><use href="#i-scales"/></svg></span><span class="svx__num" aria-hidden="true"><b data-svx-n>01</b> / 09</span></div>
+          <h3 class="svx__name">الترافع والتوكيل</h3>
+          <p class="svx__desc">توكيل محامي للترافع عنك في القضية حتى صدور الحكم الابتدائي أو القطعي، مع تقديم طلبات التنفيذ عند الحاجة.</p>
           <div class="svx__how"><p class="svx__label">كيف تطلبها؟</p><ol class="svx__steps"><li><i aria-hidden="true">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden="true">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden="true">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>
-          <p class="svx__who"><b class="svx__label">لمن هذه الخدمة؟</b><span>لمن قضيته معقدة وتحتاج فحصاً شاملاً.</span></p>
-          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>احجز استشارة</span><i class="dm" aria-hidden="true"></i></a>
+          <p class="svx__who"><b class="svx__label">لمن هذه الخدمة؟</b><span>لمن يحتاج محامياً يترافع عنه.</span></p>
+          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>ابدأ الخدمة</span><i class="dm" aria-hidden="true"></i></a>
         </article>
         <article class="svx__panel" role="tabpanel" id="svx-p1" aria-labelledby="svx-t1">
           <div class="svx__top"><span class="svx__ic" aria-hidden="true"><svg><use href="#i-court"/></svg></span><span class="svx__num" aria-hidden="true"><b data-svx-n>02</b> / 09</span></div>
@@ -473,15 +472,15 @@ export const HOME_BEFORE_BLOG = String.raw`
           <p class="svx__desc">إذا كنت غير قادر على حضور الجلسة لأي سبب، نحن نوفر لك محاميا مختصا للحضور والترافع بالنيابة عنك.</p>
           <div class="svx__how"><p class="svx__label">كيف تطلبها؟</p><ol class="svx__steps"><li><i aria-hidden="true">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden="true">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden="true">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>
           <p class="svx__who"><b class="svx__label">لمن هذه الخدمة؟</b><span>لمن لا يستطيع حضور الجلسة بنفسه.</span></p>
-          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>احجز استشارة</span><i class="dm" aria-hidden="true"></i></a>
+          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>ابدأ الخدمة</span><i class="dm" aria-hidden="true"></i></a>
         </article>
         <article class="svx__panel" role="tabpanel" id="svx-p2" aria-labelledby="svx-t2">
-          <div class="svx__top"><span class="svx__ic" aria-hidden="true"><svg><use href="#i-scales"/></svg></span><span class="svx__num" aria-hidden="true"><b data-svx-n>03</b> / 09</span></div>
-          <h3 class="svx__name">الترافع والتوكيل</h3>
-          <p class="svx__desc">توكيل محامي للترافع عنك في القضية حتى صدور الحكم الابتدائي أو القطعي، مع تقديم طلبات التنفيذ عند الحاجة.</p>
+          <div class="svx__top"><span class="svx__ic" aria-hidden="true"><svg><use href="#i-case"/></svg></span><span class="svx__num" aria-hidden="true"><b data-svx-n>03</b> / 09</span></div>
+          <h3 class="svx__name">دراسة قضية</h3>
+          <p class="svx__desc">إذا كانت قضيتك معقدة وتحتاج إلى فحص شامل للعقود، الأحكام، والمرفقات للوصول إلى الإجابات الدقيقة.</p>
           <div class="svx__how"><p class="svx__label">كيف تطلبها؟</p><ol class="svx__steps"><li><i aria-hidden="true">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden="true">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden="true">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>
-          <p class="svx__who"><b class="svx__label">لمن هذه الخدمة؟</b><span>لمن يحتاج محامياً يترافع عنه.</span></p>
-          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>احجز استشارة</span><i class="dm" aria-hidden="true"></i></a>
+          <p class="svx__who"><b class="svx__label">لمن هذه الخدمة؟</b><span>لمن قضيته معقدة وتحتاج فحصاً شاملاً.</span></p>
+          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>ابدأ الخدمة</span><i class="dm" aria-hidden="true"></i></a>
         </article>
         <article class="svx__panel" role="tabpanel" id="svx-p3" aria-labelledby="svx-t3">
           <div class="svx__top"><span class="svx__ic" aria-hidden="true"><svg><use href="#i-pen"/></svg></span><span class="svx__num" aria-hidden="true"><b data-svx-n>04</b> / 09</span></div>
@@ -489,7 +488,7 @@ export const HOME_BEFORE_BLOG = String.raw`
           <p class="svx__desc">صياغة اللوائح، المذكرات، الاعتراضات، و صحائف الدعوى بطريقة قانونية دقيقة واحترافية.</p>
           <div class="svx__how"><p class="svx__label">كيف تطلبها؟</p><ol class="svx__steps"><li><i aria-hidden="true">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden="true">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden="true">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>
           <p class="svx__who"><b class="svx__label">لمن هذه الخدمة؟</b><span>لمن يحتاج لائحة أو مذكرة أو صحيفة دعوى.</span></p>
-          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>احجز استشارة</span><i class="dm" aria-hidden="true"></i></a>
+          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>ابدأ الخدمة</span><i class="dm" aria-hidden="true"></i></a>
         </article>
         <article class="svx__panel" role="tabpanel" id="svx-p4" aria-labelledby="svx-t4">
           <div class="svx__top"><span class="svx__ic" aria-hidden="true"><svg><use href="#i-contract"/></svg></span><span class="svx__num" aria-hidden="true"><b data-svx-n>05</b> / 09</span></div>
@@ -497,7 +496,7 @@ export const HOME_BEFORE_BLOG = String.raw`
           <p class="svx__desc">صياغة ومراجعة العقود والاتفاقيات القانونية، مع دراسة إمكانية فسخها أو تعديل شروطها.</p>
           <div class="svx__how"><p class="svx__label">كيف تطلبها؟</p><ol class="svx__steps"><li><i aria-hidden="true">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden="true">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden="true">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>
           <p class="svx__who"><b class="svx__label">لمن هذه الخدمة؟</b><span>لمن يحتاج صياغة عقد أو مراجعته.</span></p>
-          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>احجز استشارة</span><i class="dm" aria-hidden="true"></i></a>
+          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>ابدأ الخدمة</span><i class="dm" aria-hidden="true"></i></a>
         </article>
         <article class="svx__panel" role="tabpanel" id="svx-p5" aria-labelledby="svx-t5">
           <div class="svx__top"><span class="svx__ic" aria-hidden="true"><svg><use href="#i-stamp"/></svg></span><span class="svx__num" aria-hidden="true"><b data-svx-n>06</b> / 09</span></div>
@@ -505,7 +504,7 @@ export const HOME_BEFORE_BLOG = String.raw`
           <p class="svx__desc">رفع طلبات التنفيذ ومتابعة الإجراءات حتى الانتهاء من كافة الإجراءات أمام محكمة التنفيذ.</p>
           <div class="svx__how"><p class="svx__label">كيف تطلبها؟</p><ol class="svx__steps"><li><i aria-hidden="true">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden="true">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden="true">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>
           <p class="svx__who"><b class="svx__label">لمن هذه الخدمة؟</b><span>لمن صدر له حكم ويريد تنفيذه.</span></p>
-          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>احجز استشارة</span><i class="dm" aria-hidden="true"></i></a>
+          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>ابدأ الخدمة</span><i class="dm" aria-hidden="true"></i></a>
         </article>
         <article class="svx__panel" role="tabpanel" id="svx-p6" aria-labelledby="svx-t6">
           <div class="svx__top"><span class="svx__ic" aria-hidden="true"><svg><use href="#i-badge"/></svg></span><span class="svx__num" aria-hidden="true"><b data-svx-n>07</b> / 09</span></div>
@@ -513,7 +512,7 @@ export const HOME_BEFORE_BLOG = String.raw`
           <p class="svx__desc">إنشاء العلامة التجارية ومراجعة تسجيل العلامات التجارية وغيرها من الإرشادات حول الملكية الفكرية.</p>
           <div class="svx__how"><p class="svx__label">كيف تطلبها؟</p><ol class="svx__steps"><li><i aria-hidden="true">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden="true">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden="true">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>
           <p class="svx__who"><b class="svx__label">لمن هذه الخدمة؟</b><span>لمن يريد تسجيل علامة تجارية.</span></p>
-          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>احجز استشارة</span><i class="dm" aria-hidden="true"></i></a>
+          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>ابدأ الخدمة</span><i class="dm" aria-hidden="true"></i></a>
         </article>
         <article class="svx__panel" role="tabpanel" id="svx-p7" aria-labelledby="svx-t7">
           <div class="svx__top"><span class="svx__ic" aria-hidden="true"><svg><use href="#i-gov"/></svg></span><span class="svx__num" aria-hidden="true"><b data-svx-n>08</b> / 09</span></div>
@@ -521,7 +520,7 @@ export const HOME_BEFORE_BLOG = String.raw`
           <p class="svx__desc">تقديم الدعم والمساعدة القانونية في مراجعة الإجراءات لدى الوزارات، الشركات، المرور أو أي دائرة حكومية لضمان سير الأمور بشكل قانوني وسليم.</p>
           <div class="svx__how"><p class="svx__label">كيف تطلبها؟</p><ol class="svx__steps"><li><i aria-hidden="true">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden="true">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden="true">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>
           <p class="svx__who"><b class="svx__label">لمن هذه الخدمة؟</b><span>لمن لديه معاملة لدى جهة حكومية.</span></p>
-          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>احجز استشارة</span><i class="dm" aria-hidden="true"></i></a>
+          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>ابدأ الخدمة</span><i class="dm" aria-hidden="true"></i></a>
         </article>
         <article class="svx__panel" role="tabpanel" id="svx-p8" aria-labelledby="svx-t8">
           <div class="svx__top"><span class="svx__ic" aria-hidden="true"><svg><use href="#i-more"/></svg></span><span class="svx__num" aria-hidden="true"><b data-svx-n>09</b> / 09</span></div>
@@ -529,7 +528,7 @@ export const HOME_BEFORE_BLOG = String.raw`
           <p class="svx__desc">نقدم خدمات قانونية متنوعة لتلبية كافة احتياجاتك القانونية، مع محامينا المتخصصين.</p>
           <div class="svx__how"><p class="svx__label">كيف تطلبها؟</p><ol class="svx__steps"><li><i aria-hidden="true">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden="true">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden="true">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>
           <p class="svx__who"><b class="svx__label">لمن هذه الخدمة؟</b><span>لمن يحتاج خدمة قانونية غير المذكورة هنا.</span></p>
-          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>احجز استشارة</span><i class="dm" aria-hidden="true"></i></a>
+          <a class="btn btn--lg svx__cta" href="https://bynh.go.link/1mPkZ" data-magnet><span>ابدأ الخدمة</span><i class="dm" aria-hidden="true"></i></a>
         </article>
       </div>
     </div>
@@ -800,10 +799,10 @@ export const ABOUT = String.raw`
 <section class="pg-sec dark ab-tight" aria-label="بيّنــه بالأرقام">
   <div class="wrap">
     <ul class="ab-nums">
-      <li class="rv"><b><span data-count="7000" data-group="off">٧٠٠٠</span></b><span>محامي</span></li>
-      <li class="rv" style="--d:1"><b><span data-count="1500" data-group="off">١٥٠٠</span>+</b><span>محامي مسجل</span></li>
-      <li class="rv" style="--d:2"><b><span data-count="40" data-group="off">٤٠</span> ألف+</b><span>عميل يثق ببيّنــه</span></li>
-      <li class="rv" style="--d:3"><b><span data-count="5000" data-group="off">٥٠٠٠</span>+</b><span>تعليق إيجابي</span></li>
+      <li class="rv"><b><span data-count="400" data-group="off">٤٠٠</span> ألف+</b><span>زيارة</span></li>
+      <li class="rv" style="--d:1"><b><span data-count="40" data-group="off">٤٠</span> ألف+</b><span>تعليق إيجابي</span></li>
+      <li class="rv" style="--d:2"><b><span data-count="9" data-group="off">٩</span></b><span>أنواع من الخدمات القانونية</span></li>
+      <li class="rv" style="--d:3"><b><span data-count="100" data-group="off">١٠٠</span> ريال</b><span>تبدأ منها أسعار الاستشارات</span></li>
     </ul>
   </div>
 </section>
@@ -858,7 +857,7 @@ export const JOIN = String.raw`
   <div class="wrap pg-hero__grid">
     <div class="pg-hero__copy">
       <h1 class="kicker rv"><i class="dm" aria-hidden="true"></i>طــلب تسجيــل محــامي</h1>
-      <p class="h1 rv" style="--d:1">انضم <span>كمحامي.</span></p>
+      <p class="h1 rv" style="--d:1">انضم <span>كمحامي</span></p>
       <p class="lede rv" style="--d:2">انضمامك إلى بيّنــه سيتيح لك فرصة تنظيم الطلبات من استشارات قانونية ودراسة القضايا الواردة من العملاء حسب ما تقوم بتقديره مقابل أتعاب كل خدمة، مع إمكانية إنشاء ملف تعريفي خاص بك لعرض خبراتك وتخصصاتك وغيرها.</p>
       <div class="pg-hero__cta rv" style="--d:3">
         <a class="btn btn--xl" href="https://bynh.go.link/1mPkZ"><span>ابدأ الآن</span><i class="dm" aria-hidden="true"></i></a>
@@ -881,17 +880,17 @@ export const JOIN = String.raw`
   <div class="wrap">
     <ul class="pg-stats">
       <li class="pg-stat pg-stat--top rv">
-        <b><span data-count="1500" data-group="off">١٥٠٠</span>+</b>
+        <b><span data-count="7000" data-group="off">٧٠٠٠</span>+</b>
         <span class="pg-stat__ic" aria-hidden="true"><svg><use href="#i-scales"/></svg></span>
         <span class="pg-stat__l">محامي مسجل</span>
       </li>
       <li class="pg-stat rv" style="--d:1">
-        <b><span data-count="10000">١٠,٠٠٠</span>+</b>
+        <b><span data-count="20000">٢٠,٠٠٠</span>+</b>
         <span class="pg-stat__ic" aria-hidden="true"><svg><use href="#i-pick"/></svg></span>
         <span class="pg-stat__l">متوسط عدد العملاء شهرياً</span>
       </li>
       <li class="pg-stat rv" style="--d:2">
-        <b><span data-count="234000">٢٣٤,٠٠٠</span>+</b>
+        <b><span data-count="3000">٣,٠٠٠</span>+</b>
         <span class="pg-stat__ic" aria-hidden="true"><svg><use href="#i-eye"/></svg></span>
         <span class="pg-stat__l">متوسط الزيارات الشهرية</span>
       </li>

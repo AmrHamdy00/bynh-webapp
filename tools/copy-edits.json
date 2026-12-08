@@ -1,0 +1,133 @@
+[
+ [
+  "HOME_BEFORE_BLOG",
+  "<i class=\"dm\" aria-hidden=\"true\"></i>اختر حاجتك</p>",
+  "<i class=\"dm\" aria-hidden=\"true\"></i>اختر استشارتك</p>"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "          <button type=\"button\" class=\"need is-on\" data-need=\"text\" aria-pressed=\"true\"><svg aria-hidden=\"true\"><use href=\"#i-chat\"/></svg><span>عندي سؤال وأريد إجابة مكتوبة</span><i aria-hidden=\"true\"></i></button>\n          <button type=\"button\" class=\"need\" data-need=\"instant\" aria-pressed=\"false\"><svg aria-hidden=\"true\"><use href=\"#i-video\"/></svg><span>أريد التحدث مع محامٍ الآن</span><i aria-hidden=\"true\"></i></button>",
+  "          <button type=\"button\" class=\"need is-on\" data-need=\"instant\" aria-pressed=\"true\"><svg aria-hidden=\"true\"><use href=\"#i-video\"/></svg><span>أريد التحدث مع محامٍ الآن</span><i aria-hidden=\"true\"></i></button>\n          <button type=\"button\" class=\"need\" data-need=\"text\" aria-pressed=\"false\"><svg aria-hidden=\"true\"><use href=\"#i-chat\"/></svg><span>عندي سؤال وأريد إجابة مكتوبة</span><i aria-hidden=\"true\"></i></button>"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "<use href=\"#i-chat\" data-m=\"icon\"/>",
+  "<use href=\"#i-video\" data-m=\"icon\"/>"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "data-m=\"name\">استشارة عن طريق محادثة نصية<",
+  "data-m=\"name\">استشارة صوتية أو مرئية فورية<"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "data-m=\"desc\">تتم الاستشارة عبر الرسائل النصية، مع إمكانية إرسال الصور والمستندات المتعلقة بالقضية، مما يسهل على المحامي فهم التفاصيل وتقديم المشورة التي تحتاجها.<",
+  "data-m=\"desc\">تتم الاستشارة الفورية عبر الصوت والصورة أو عبر الكتابة، مع إمكانية إرسال الصور والمستندات المتعلقة بالقضية، مما يتيح لك الحصول على إجابات سريعة ودقيقة حسب احتياجاتك.<"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "data-m=\"how\">من الصفحة الرئيسية في التطبيق: «الاستشارات القانونية»، ثم التخصص، ثم المحامي المناسب.<",
+  "data-m=\"how\">اختر مدة الاستشارة وصف موضوعها، وسيتم توصيلك بالمحامي المتواجد والمناسب لموضوعك خلال وقت قصير.<"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "<span>احجز استشارة</span>",
+  "<span>ابدأ الخدمة</span>",
+  true
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "<span>محامي.</span></p>",
+  "<span>محامي</span></p>"
+ ],
+ [
+  "FOOT",
+  "        <span class=\"logo logo--lg\" aria-hidden=\"true\"><i></i></span>\n",
+  ""
+ ],
+ [
+  "JOIN",
+  "انضم <span>كمحامي.</span>",
+  "انضم <span>كمحامي</span>"
+ ],
+ [
+  "JOIN",
+  "<b><span data-count=\"1500\" data-group=\"off\">١٥٠٠</span>+</b>",
+  "<b><span data-count=\"7000\" data-group=\"off\">٧٠٠٠</span>+</b>"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "<h2 class=\"display display--xl\">وش تحتاج؟</h2>",
+  "<h2 class=\"display display--xl\">تحتاج استشارة؟</h2>"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "<b>جلسة مرئية</b>",
+  "<b>استشارة مرئية</b>"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "<i></i>جلسة مباشرة</span>",
+  "<i></i>استشارة مباشرة</span>"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "<h3>جلسة صوتية أو مرئية فورية",
+  "<h3>استشارة صوتية أو مرئية فورية"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "<h3>جلسة مجدولة بموعد مسبق</h3>",
+  "<h3>استشارة مجدولة بموعد مسبق</h3>"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "واحجز جلستك في الموعد",
+  "واحجز استشارتك في الموعد"
+ ],
+ [
+  "main.js",
+  "name: 'جلسة صوتية أو مرئية فورية'",
+  "name: 'استشارة صوتية أو مرئية فورية'"
+ ],
+ [
+  "main.js",
+  "name: 'جلسة مجدولة بموعد مسبق'",
+  "name: 'استشارة مجدولة بموعد مسبق'"
+ ],
+ [
+  "main.js",
+  "واحجز جلستك في الموعد",
+  "واحجز استشارتك في الموعد"
+ ],
+ [
+  "JOIN",
+  "<b><span data-count=\"10000\">١٠,٠٠٠</span>+</b>",
+  "<b><span data-count=\"20000\">٢٠,٠٠٠</span>+</b>"
+ ],
+ [
+  "JOIN",
+  "<b><span data-count=\"234000\">٢٣٤,٠٠٠</span>+</b>",
+  "<b><span data-count=\"3000\">٣,٠٠٠</span>+</b>"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "        <button type=\"button\" class=\"svx__tab is-on\" role=\"tab\" id=\"svx-t0\" aria-selected=\"true\" aria-controls=\"svx-p0\" tabindex=\"0\"><span class=\"svx__tn\" aria-hidden=\"true\">01</span><span class=\"svx__ti\" aria-hidden=\"true\"><svg><use href=\"#i-case\"/></svg></span><span class=\"svx__tt\">دراسة قضية</span><i class=\"svx__bar\" aria-hidden=\"true\"></i></button>\n        <button type=\"button\" class=\"svx__tab\" role=\"tab\" id=\"svx-t1\" aria-selected=\"false\" aria-controls=\"svx-p1\" tabindex=\"-1\"><span class=\"svx__tn\" aria-hidden=\"true\">02</span><span class=\"svx__ti\" aria-hidden=\"true\"><svg><use href=\"#i-court\"/></svg></span><span class=\"svx__tt\">حضور الجلسات</span><i class=\"svx__bar\" aria-hidden=\"true\"></i></button>\n        <button type=\"button\" class=\"svx__tab\" role=\"tab\" id=\"svx-t2\" aria-selected=\"false\" aria-controls=\"svx-p2\" tabindex=\"-1\"><span class=\"svx__tn\" aria-hidden=\"true\">03</span><span class=\"svx__ti\" aria-hidden=\"true\"><svg><use href=\"#i-scales\"/></svg></span><span class=\"svx__tt\">الترافع والتوكيل</span><i class=\"svx__bar\" aria-hidden=\"true\"></i></button>",
+  "        <button type=\"button\" class=\"svx__tab is-on\" role=\"tab\" id=\"svx-t0\" aria-selected=\"true\" aria-controls=\"svx-p0\" tabindex=\"0\"><span class=\"svx__tn\" aria-hidden=\"true\">01</span><span class=\"svx__ti\" aria-hidden=\"true\"><svg><use href=\"#i-scales\"/></svg></span><span class=\"svx__tt\">الترافع والتوكيل</span><i class=\"svx__bar\" aria-hidden=\"true\"></i></button>\n        <button type=\"button\" class=\"svx__tab\" role=\"tab\" id=\"svx-t1\" aria-selected=\"false\" aria-controls=\"svx-p1\" tabindex=\"-1\"><span class=\"svx__tn\" aria-hidden=\"true\">02</span><span class=\"svx__ti\" aria-hidden=\"true\"><svg><use href=\"#i-court\"/></svg></span><span class=\"svx__tt\">حضور الجلسات</span><i class=\"svx__bar\" aria-hidden=\"true\"></i></button>\n        <button type=\"button\" class=\"svx__tab\" role=\"tab\" id=\"svx-t2\" aria-selected=\"false\" aria-controls=\"svx-p2\" tabindex=\"-1\"><span class=\"svx__tn\" aria-hidden=\"true\">03</span><span class=\"svx__ti\" aria-hidden=\"true\"><svg><use href=\"#i-case\"/></svg></span><span class=\"svx__tt\">دراسة قضية</span><i class=\"svx__bar\" aria-hidden=\"true\"></i></button>"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "<article class=\"svx__panel is-on\" role=\"tabpanel\" id=\"svx-p0\" aria-labelledby=\"svx-t0\">\n          <div class=\"svx__top\"><span class=\"svx__ic\" aria-hidden=\"true\"><svg><use href=\"#i-case\"/></svg></span><span class=\"svx__num\" aria-hidden=\"true\"><b data-svx-n>01</b> / 09</span></div>\n          <h3 class=\"svx__name\">دراسة قضية</h3>\n          <p class=\"svx__desc\">إذا كانت قضيتك معقدة وتحتاج إلى فحص شامل للعقود، الأحكام، والمرفقات للوصول إلى الإجابات الدقيقة.</p>\n          <div class=\"svx__how\"><p class=\"svx__label\">كيف تطلبها؟</p><ol class=\"svx__steps\"><li><i aria-hidden=\"true\">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden=\"true\">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden=\"true\">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>\n          <p class=\"svx__who\"><b class=\"svx__label\">لمن هذه الخدمة؟</b><span>لمن قضيته معقدة وتحتاج فحصاً شاملاً.</span></p>\n          <a class=\"btn btn--lg svx__cta\" href=\"https://bynh.go.link/1mPkZ\" data-magnet><span>ابدأ الخدمة</span><i class=\"dm\" aria-hidden=\"true\"></i></a>\n        </article>\n        <article class=\"svx__panel\" role=\"tabpanel\" id=\"svx-p1\" aria-labelledby=\"svx-t1\">\n          <div class=\"svx__top\"><span class=\"svx__ic\" aria-hidden=\"true\"><svg><use href=\"#i-court\"/></svg></span><span class=\"svx__num\" aria-hidden=\"true\"><b data-svx-n>02</b> / 09</span></div>\n          <h3 class=\"svx__name\">حضور الجلسات</h3>\n          <p class=\"svx__desc\">إذا كنت غير قادر على حضور الجلسة لأي سبب، نحن نوفر لك محاميا مختصا للحضور والترافع بالنيابة عنك.</p>\n          <div class=\"svx__how\"><p class=\"svx__label\">كيف تطلبها؟</p><ol class=\"svx__steps\"><li><i aria-hidden=\"true\">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden=\"true\">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden=\"true\">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>\n          <p class=\"svx__who\"><b class=\"svx__label\">لمن هذه الخدمة؟</b><span>لمن لا يستطيع حضور الجلسة بنفسه.</span></p>\n          <a class=\"btn btn--lg svx__cta\" href=\"https://bynh.go.link/1mPkZ\" data-magnet><span>ابدأ الخدمة</span><i class=\"dm\" aria-hidden=\"true\"></i></a>\n        </article>\n        <article class=\"svx__panel\" role=\"tabpanel\" id=\"svx-p2\" aria-labelledby=\"svx-t2\">\n          <div class=\"svx__top\"><span class=\"svx__ic\" aria-hidden=\"true\"><svg><use href=\"#i-scales\"/></svg></span><span class=\"svx__num\" aria-hidden=\"true\"><b data-svx-n>03</b> / 09</span></div>\n          <h3 class=\"svx__name\">الترافع والتوكيل</h3>\n          <p class=\"svx__desc\">توكيل محامي للترافع عنك في القضية حتى صدور الحكم الابتدائي أو القطعي، مع تقديم طلبات التنفيذ عند الحاجة.</p>\n          <div class=\"svx__how\"><p class=\"svx__label\">كيف تطلبها؟</p><ol class=\"svx__steps\"><li><i aria-hidden=\"true\">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden=\"true\">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden=\"true\">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>\n          <p class=\"svx__who\"><b class=\"svx__label\">لمن هذه الخدمة؟</b><span>لمن يحتاج محامياً يترافع عنه.</span></p>\n          <a class=\"btn btn--lg svx__cta\" href=\"https://bynh.go.link/1mPkZ\" data-magnet><span>ابدأ الخدمة</span><i class=\"dm\" aria-hidden=\"true\"></i></a>\n        </article>\n        ",
+  "<article class=\"svx__panel is-on\" role=\"tabpanel\" id=\"svx-p0\" aria-labelledby=\"svx-t0\">\n          <div class=\"svx__top\"><span class=\"svx__ic\" aria-hidden=\"true\"><svg><use href=\"#i-scales\"/></svg></span><span class=\"svx__num\" aria-hidden=\"true\"><b data-svx-n>01</b> / 09</span></div>\n          <h3 class=\"svx__name\">الترافع والتوكيل</h3>\n          <p class=\"svx__desc\">توكيل محامي للترافع عنك في القضية حتى صدور الحكم الابتدائي أو القطعي، مع تقديم طلبات التنفيذ عند الحاجة.</p>\n          <div class=\"svx__how\"><p class=\"svx__label\">كيف تطلبها؟</p><ol class=\"svx__steps\"><li><i aria-hidden=\"true\">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden=\"true\">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden=\"true\">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>\n          <p class=\"svx__who\"><b class=\"svx__label\">لمن هذه الخدمة؟</b><span>لمن يحتاج محامياً يترافع عنه.</span></p>\n          <a class=\"btn btn--lg svx__cta\" href=\"https://bynh.go.link/1mPkZ\" data-magnet><span>ابدأ الخدمة</span><i class=\"dm\" aria-hidden=\"true\"></i></a>\n        </article>\n        <article class=\"svx__panel\" role=\"tabpanel\" id=\"svx-p1\" aria-labelledby=\"svx-t1\">\n          <div class=\"svx__top\"><span class=\"svx__ic\" aria-hidden=\"true\"><svg><use href=\"#i-court\"/></svg></span><span class=\"svx__num\" aria-hidden=\"true\"><b data-svx-n>02</b> / 09</span></div>\n          <h3 class=\"svx__name\">حضور الجلسات</h3>\n          <p class=\"svx__desc\">إذا كنت غير قادر على حضور الجلسة لأي سبب، نحن نوفر لك محاميا مختصا للحضور والترافع بالنيابة عنك.</p>\n          <div class=\"svx__how\"><p class=\"svx__label\">كيف تطلبها؟</p><ol class=\"svx__steps\"><li><i aria-hidden=\"true\">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden=\"true\">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden=\"true\">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>\n          <p class=\"svx__who\"><b class=\"svx__label\">لمن هذه الخدمة؟</b><span>لمن لا يستطيع حضور الجلسة بنفسه.</span></p>\n          <a class=\"btn btn--lg svx__cta\" href=\"https://bynh.go.link/1mPkZ\" data-magnet><span>ابدأ الخدمة</span><i class=\"dm\" aria-hidden=\"true\"></i></a>\n        </article>\n        <article class=\"svx__panel\" role=\"tabpanel\" id=\"svx-p2\" aria-labelledby=\"svx-t2\">\n          <div class=\"svx__top\"><span class=\"svx__ic\" aria-hidden=\"true\"><svg><use href=\"#i-case\"/></svg></span><span class=\"svx__num\" aria-hidden=\"true\"><b data-svx-n>03</b> / 09</span></div>\n          <h3 class=\"svx__name\">دراسة قضية</h3>\n          <p class=\"svx__desc\">إذا كانت قضيتك معقدة وتحتاج إلى فحص شامل للعقود، الأحكام، والمرفقات للوصول إلى الإجابات الدقيقة.</p>\n          <div class=\"svx__how\"><p class=\"svx__label\">كيف تطلبها؟</p><ol class=\"svx__steps\"><li><i aria-hidden=\"true\">1</i><span>افتح «الخدمات القانونية» من الصفحة الرئيسية في التطبيق</span></li><li><i aria-hidden=\"true\">2</i><span>عبّئ الطلب بالتفاصيل كاملة مع المرفقات</span></li><li><i aria-hidden=\"true\">3</i><span>اختر المحامين، وتصلهم دعوات لتقديم عروض الأسعار</span></li></ol></div>\n          <p class=\"svx__who\"><b class=\"svx__label\">لمن هذه الخدمة؟</b><span>لمن قضيته معقدة وتحتاج فحصاً شاملاً.</span></p>\n          <a class=\"btn btn--lg svx__cta\" href=\"https://bynh.go.link/1mPkZ\" data-magnet><span>ابدأ الخدمة</span><i class=\"dm\" aria-hidden=\"true\"></i></a>\n        </article>\n        "
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "      <li><p class=\"stats__n\"><span data-count=\"40\" data-ar>٤٠</span> ألف<sup>+</sup></p><p class=\"stats__l\">عميل يثق ببيّنــه</p></li>\n      <li><p class=\"stats__n\"><span data-count=\"5000\" data-ar>٥٠٠٠</span><sup>+</sup></p><p class=\"stats__l\">تعليق إيجابي</p></li>",
+  "      <li><p class=\"stats__n\"><span data-count=\"400\" data-ar>٤٠٠</span> ألف<sup>+</sup></p><p class=\"stats__l\">زيارة</p></li>\n      <li><p class=\"stats__n\"><span data-count=\"40\" data-ar>٤٠</span> ألف<sup>+</sup></p><p class=\"stats__l\">تعليق إيجابي</p></li>"
+ ],
+ [
+  "ABOUT",
+  "      <li class=\"rv\"><b><span data-count=\"7000\" data-group=\"off\">٧٠٠٠</span></b><span>محامي</span></li>\n      <li class=\"rv\" style=\"--d:1\"><b><span data-count=\"1500\" data-group=\"off\">١٥٠٠</span>+</b><span>محامي مسجل</span></li>\n      <li class=\"rv\" style=\"--d:2\"><b><span data-count=\"40\" data-group=\"off\">٤٠</span> ألف+</b><span>عميل يثق ببيّنــه</span></li>\n      <li class=\"rv\" style=\"--d:3\"><b><span data-count=\"5000\" data-group=\"off\">٥٠٠٠</span>+</b><span>تعليق إيجابي</span></li>",
+  "      <li class=\"rv\"><b><span data-count=\"400\" data-group=\"off\">٤٠٠</span> ألف+</b><span>زيارة</span></li>\n      <li class=\"rv\" style=\"--d:1\"><b><span data-count=\"40\" data-group=\"off\">٤٠</span> ألف+</b><span>تعليق إيجابي</span></li>\n      <li class=\"rv\" style=\"--d:2\"><b><span data-count=\"9\" data-group=\"off\">٩</span></b><span>أنواع من الخدمات القانونية</span></li>\n      <li class=\"rv\" style=\"--d:3\"><b><span data-count=\"100\" data-group=\"off\">١٠٠</span> ريال</b><span>تبدأ منها أسعار الاستشارات</span></li>"
+ ]
+]

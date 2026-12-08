@@ -68,6 +68,13 @@ for (const [from, to] of JSON.parse(readFileSync('tools/main-js-speed.json', 'ut
   if (!mainJs.includes(from)) throw new Error(`main.js changed (speed patch): ${from.slice(0, 80)}`);
   mainJs = mainJs.replace(from, to);
 }
+// …and the owner's copy changes that also live in main.js (the need finder's texts): entries marked "main.js" in tools/copy-edits.json
+const COPY_EDITS = JSON.parse(readFileSync('tools/copy-edits.json', 'utf8'));
+for (const [k, from, to, all] of COPY_EDITS.filter((e) => e[0] === 'main.js')) {
+  const n = mainJs.split(from).length - 1;
+  if (!n || (!all && n > 1)) throw new Error(`copy edit main.js: found ${n}× ${from.slice(0, 80)}`);
+  mainJs = mainJs.split(from).join(to);
+}
 writeFileSync('public/assets/js/main.js', mainJs);
 
 /* ---------------------------------------------------------------- markup */
@@ -146,6 +153,13 @@ const parts = {
 };
 // the brand is written بيّنــه in visible text (same rule as lib/brand.ts)
 for (const k of Object.keys(parts)) parts[k] = parts[k].replace(/(^|[^\u0621-\u064A])([بل]?)بيّ?نـ*ه(?![\u0621-\u064A])/g, '$1$2بيّنــه');
+// copy changes the owner asked for after the design was delivered: [part, from, to, all?] in tools/copy-edits.json.
+// A design change that moves one of these texts stops the port so the edit can be redone by hand.
+for (const [k, from, to, all] of COPY_EDITS.filter((e) => e[0] !== 'main.js')) {
+  const n = parts[k].split(from).length - 1;
+  if (!n || (!all && n > 1)) throw new Error(`copy edit ${k}: found ${n}× ${from.slice(0, 80)}`);
+  parts[k] = parts[k].split(from).join(to);
+}
 for (const [k, v] of Object.entries(parts)) {
   if (v.includes('`') || v.includes('${')) throw new Error(`${k} contains a backtick or \${`);
   if (/href="(\.\.\/|https:\/\/bynh\.sa)/.test(v)) throw new Error(`${k} still links to the design's own pages`);
