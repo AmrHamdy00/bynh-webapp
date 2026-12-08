@@ -126,6 +126,7 @@ await p.waitForURL(/done=approved/); await p.waitForSelector('.msg.ok');
 await new Promise((res) => setTimeout(res, 800));
 const html = await (await fetch(PUBLIC + enc(`/${any.slug}/`))).text();
 ok(html.includes(`<meta name="description" content="${newDesc}"/>`), 'approved description is live on the article');
+ok(html.includes(`<meta property="og:description" content="${newDesc}"/>`), 'its Open Graph copy followed');
 const redir = p.locator('section.card', { hasText: '/e2e-broken-link/' });
 await redir.locator('button:has-text("رفض")').click();
 await p.waitForURL(/done=rejected/); await p.waitForSelector('.msg.ok');

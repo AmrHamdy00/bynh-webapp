@@ -107,18 +107,19 @@ function follow(seo: Seo, schema: unknown, change: { title?: string; description
   const next: Seo = { ...seo };
   let json = schema == null ? null : JSON.stringify(schema);
   const swap = (oldV: string, newV: string) => { if (json && oldV) json = json.split(JSON.stringify(oldV).slice(1, -1)).join(JSON.stringify(newV).slice(1, -1)); };
+  // a social copy follows when it repeated the old text, or when there was no own text (then it was generated too)
   if (change.title) {
-    const old = seo.title || base.title;
+    const own = !!seo.title, old = seo.title || base.title;
     next.title = change.title;
-    if (seo.ogTitle === old) next.ogTitle = change.title;
-    if (seo.twitterTitle === old) next.twitterTitle = change.title;
+    if (seo.ogTitle && (!own || seo.ogTitle === old)) next.ogTitle = change.title;
+    if (seo.twitterTitle && (!own || seo.twitterTitle === old)) next.twitterTitle = change.title;
     swap(old, change.title);
   }
   if (change.description) {
-    const old = seo.description || base.description;
+    const own = !!seo.description, old = seo.description || base.description;
     next.description = change.description;
-    if (seo.ogDescription === old) next.ogDescription = change.description;
-    if (seo.twitterDescription === old) next.twitterDescription = change.description;
+    if (seo.ogDescription && (!own || seo.ogDescription === old)) next.ogDescription = change.description;
+    if (seo.twitterDescription && (!own || seo.twitterDescription === old)) next.twitterDescription = change.description;
     swap(old, change.description);
   }
   return { seo: Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined)) as Seo, schema: json == null ? schema : JSON.parse(json) };

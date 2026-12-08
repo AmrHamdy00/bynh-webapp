@@ -141,7 +141,7 @@ export function buildMcpServer(key: McpKey) {
     return json({
       total: list.length, offset, period: `${period} days`,
       articles: list.slice(offset, offset + limit).map((x) => ({
-        slug: x.p.slug, url: url(`/${x.p.slug}/`), h1: x.p.title, seoTitle: x.title, seoTitleLength: x.title.length,
+        slug: x.p.slug, url: url(`/${x.p.slug}/`), articleTitle: x.p.title, seoTitle: x.title, seoTitleLength: x.title.length,
         metaDescription: x.description, metaDescriptionLength: x.description.length, hasOwnDescription: !!x.p.seo.description,
         views: x.views, published: x.p.publishedAt?.toISOString().slice(0, 10), updated: x.p.modifiedAt.toISOString().slice(0, 10),
       })),
@@ -167,7 +167,7 @@ export function buildMcpServer(key: McpKey) {
     const pending = await db.select({ id: s.seoSuggestions.id, proposed: s.seoSuggestions.proposed }).from(s.seoSuggestions)
       .where(and(eq(s.seoSuggestions.target, slug), eq(s.seoSuggestions.status, 'pending')));
     return json({
-      slug, url: url(`/${slug}/`), status: p.status, h1: p.title, published: p.publishedAt?.toISOString().slice(0, 10), updated: p.modifiedAt.toISOString().slice(0, 10),
+      slug, url: url(`/${slug}/`), status: p.status, h1: c.h1, published: p.publishedAt?.toISOString().slice(0, 10), updated: p.modifiedAt.toISOString().slice(0, 10),
       seo: { title: c.title, titleLength: c.title.length, ownTitle: !!p.seo.title, metaDescription: c.description, metaDescriptionLength: c.description.length,
         ownDescription: !!p.seo.description, robots: p.seo.robots || 'index, follow', canonical: p.seo.canonical || url(`/${slug}/`), focusKeyword: p.seo.focusKeyword || null },
       tags: tags.map((t) => t.name), words: c.stats.words, readingMinutes: p.readingMinutes,

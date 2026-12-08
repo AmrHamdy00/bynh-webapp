@@ -16,6 +16,17 @@ export const effectiveDescription = (excerpt: string, seo: Seo) => seo.descripti
 
 const OWN = /^(?:https?:\/\/(?:www\.)?bynh\.sa)?\//i;
 
+/** The page's h1 as components/Article.tsx renders it: the body's own first h1 (lifted to the top), else the title. */
+export function pageH1(title: string, html: string) {
+  let h1 = title;
+  const body = html.replace(/^([\s\S]{0,800}?)<h1[^>]*>([\s\S]*?)<\/h1>/, (_m, before: string, inner: string) => {
+    const t = decodeEntities(stripTags(inner));
+    if (t) h1 = t;
+    return before;
+  });
+  return { h1, body };
+}
+
 export function bodyStats(html: string) {
   const text = decodeEntities(stripTags(html));
   const words = text ? text.split(/\s+/).length : 0;
@@ -33,7 +44,8 @@ export function checkArticle(p: { title: string; slug: string; excerpt: string; 
   const seo = p.seo || {};
   const title = effectiveTitle(p.title, seo);
   const description = effectiveDescription(p.excerpt, seo);
-  const b = bodyStats(p.content);
+  const { h1, body } = pageH1(p.title, p.content);
+  const b = bodyStats(body);   // the body as shown, without the h1 the page lifts to the top
   const issues: Issue[] = [];
   const add = (code: string, severity: Issue['severity'], message: string, fix: string) => issues.push({ code, severity, message, fix });
 
@@ -46,7 +58,7 @@ export function checkArticle(p: { title: string; slug: string; excerpt: string; 
   if (p.status === 'published' && /noindex/i.test(seo.robots || '')) add('noindex', 'high', 'The article is published but tells search engines not to index it.', 'If it should rank, remove noindex in the dashboard (a person must decide: it may be on purpose).');
   if (seo.canonical && !seo.canonical.includes(p.slug) && !seo.canonical.includes(encodeURIComponent(p.slug)))
     add('canonical_elsewhere', 'medium', `The canonical points to another page (${seo.canonical}), so this one will not rank.`, 'Check that this is intended; a person must change it.');
-  if (b.headings.some((h) => h.level === 1)) add('extra_h1', 'medium', 'The body has its own h1; the page already has the title as h1.', 'Turn the body h1 into an h2.');
+  if (b.headings.some((h) => h.level === 1)) add('extra_h1', 'medium', 'The page has more than one h1.', 'Turn the extra h1 in the body into an h2.');
   if (!b.headings.some((h) => h.level === 2)) add('no_h2', 'medium', 'No h2 sections: hard to skim and to win featured snippets.', 'Split the article into sections with question-style h2 headings.');
   if (b.words < LIMITS.words) add('thin', 'medium', `Only ${b.words} words.`, 'Expand with the questions people search for on this topic.');
   if (b.internalLinks.length < LIMITS.internalLinks) add('few_internal_links', 'medium', `${b.internalLinks.length} links to other bynh.sa pages.`, 'Link 2-5 related articles or service pages (use search_article_text to find them).');
@@ -56,5 +68,5 @@ export function checkArticle(p: { title: string; slug: string; excerpt: string; 
 
   const order = { high: 0, medium: 1, low: 2 };
   issues.sort((a, z) => order[a.severity] - order[z.severity]);
-  return { title, description, stats: b, issues };
+  return { h1, title, description, stats: b, issues };
 }
