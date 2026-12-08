@@ -129,5 +129,10 @@
   "ABOUT",
   "      <li class=\"rv\"><b><span data-count=\"7000\" data-group=\"off\">٧٠٠٠</span></b><span>محامي</span></li>\n      <li class=\"rv\" style=\"--d:1\"><b><span data-count=\"1500\" data-group=\"off\">١٥٠٠</span>+</b><span>محامي مسجل</span></li>\n      <li class=\"rv\" style=\"--d:2\"><b><span data-count=\"40\" data-group=\"off\">٤٠</span> ألف+</b><span>عميل يثق ببيّنــه</span></li>\n      <li class=\"rv\" style=\"--d:3\"><b><span data-count=\"5000\" data-group=\"off\">٥٠٠٠</span>+</b><span>تعليق إيجابي</span></li>",
   "      <li class=\"rv\"><b><span data-count=\"400\" data-group=\"off\">٤٠٠</span> ألف+</b><span>زيارة</span></li>\n      <li class=\"rv\" style=\"--d:1\"><b><span data-count=\"40\" data-group=\"off\">٤٠</span> ألف+</b><span>تعليق إيجابي</span></li>\n      <li class=\"rv\" style=\"--d:2\"><b><span data-count=\"9\" data-group=\"off\">٩</span></b><span>أنواع من الخدمات القانونية</span></li>\n      <li class=\"rv\" style=\"--d:3\"><b><span data-count=\"100\" data-group=\"off\">١٠٠</span> ريال</b><span>تبدأ منها أسعار الاستشارات</span></li>"
+ ],
+ [
+  "HOME_BEFORE_BLOG",
+  "<i class=\"dm\" aria-hidden=\"true\"></i>موثوق به من أكثر من ٤٠ ألف عميل</p>",
+  "<i class=\"dm\" aria-hidden=\"true\"></i>موثوق به من أكثر من ٤٠٠ ألف زيارة</p>"
  ]
 ]
