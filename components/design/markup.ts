@@ -145,7 +145,7 @@ export const HOME_BEFORE_BLOG = String.raw`
       <a class="btn btn--xl" href="https://bynh.go.link/1mPkZ" data-magnet><span>تحميل التطبيق</span><i class="dm" aria-hidden="true"></i></a>
       <a class="btn btn--xl btn--ghost" href="#how"><span>كيف يعمل؟</span></a>
     </div>
-    <p class="hero__trust" style="--k:4"><i class="dm" aria-hidden="true"></i>موثوق به من أكثر من ٤٠٠ ألف زيارة</p>
+    <p class="hero__trust" style="--k:4"><i class="dm" aria-hidden="true"></i>أكثر من ٤٠٠ ألف زيارة</p>
   </div>
 
   <div class="hero__show">
