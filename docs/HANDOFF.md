@@ -38,6 +38,15 @@ is NOT usable (Claude GitHub App not installed there). The README is the human g
 | Smooth scrolling | `public/assets/js/perf.js` (ours): `html.lite` on weak devices (hints + scroll-frame watchdog, remembered 30 days) → native scroll, no pinned hero, no 3D, no blur, no colour fade (`app.css`). `?lite` / `?full` to test. See Performance. |
 | Hosting files | Docker: `Dockerfile`, `docker-compose.yml`, `docker/` (entrypoint, nginx start script, certbot, backup, db-init), `.env.docker.example`. Plain server: `deploy/nginx.conf` (also the source of the Docker nginx config), `deploy/cloudflare-realip.conf`, `deploy/bynh-web.service`, `scripts/deploy.sh`, `scripts/backup.sh`. Vercel: `vercel.json`, `scripts/vercel-build.sh`. |
 
+## Owner copy changes (8 Dec 2026)
+Comments from the owner, applied and pushed; kept in `tools/copy-edits.json` (re-applied by `tools/port-design.mjs` on a re-port):
+home services buttons "ابدأ الخدمة", services order (الترافع والتوكيل first, swapped with دراسة قضية, also on /خدمات-قانونية/),
+need finder "تحتاج استشارة؟" / "اختر استشارتك" / "أريد التحدث مع محامٍ الآن" first and selected, "جلسة" → "استشارة" where it means a
+consultation (court hearings keep "حضور الجلسات"), no dot after "٧٠٠٠ محامي" and "انضم كمحامي", numbers strip on home AND About:
+٤٠٠ ألف+ زيارة شهرياً / ٤٠ ألف+ تعليق إيجابي / ٩ / ١٠٠ ريال, hero line "أكثر من ٤٠٠ ألف زيارة", join page ٧٠٠٠+ محامي مسجل / ٢٠,٠٠٠
+clients / ٣,٠٠٠ visits monthly (owner's figures), footer without logo. The user asks for changes as comment lists (often screenshots
+in Arabic); confirm anything ambiguous, and don't push until the user says so when they ask to batch.
+
 ## Security (review 1 Dec 2026)
 - DB: RLS on every table (no policies) + all grants revoked from PUBLIC and Supabase `anon`/`authenticated`; the app connects as the
   owner so it's unaffected (`scripts/db-lockdown.ts` refuses otherwise). Docker uses a non-superuser app role.
@@ -73,6 +82,9 @@ is NOT usable (Claude GitHub App not installed there). The README is the human g
   `admin-auth.e2e.mjs` 20/20 (8 Dec), `admin-content.e2e.mjs` 13/13 (8 Dec, after the post-write refactor), `analytics.e2e.mjs` 18/18 (1 Dec), `mcp.e2e.mjs` 80/80 (8 Dec; also needs
   `MCP_READ_KEY`/`MCP_SUGGEST_KEY` from `npm run mcp:key`, and `127.0.0.1 admin.localhost` in /etc/hosts for Node's fetch).
 - Pre-live vs live bynh.sa (7 Dec): 479/489 identical; differences = articles still being edited on live (see Open items).
+- 8 Dec, local with fresh data vs the 23 Nov baseline: 453/489 identical; the differences checked are live WordPress edits since
+  (e.g. 4000 → 6000 lawyers in Yoast descriptions). A compare against a fresh live snapshot was started and stopped by the user:
+  run it before go-live. Today's copy changes touch no title, description, canonical or h1.
 - Docker stack tested end to end (build without DB, first start, import, pages via nginx, cache, admin host, WebP, analytics job, restart,
   backup + restore). In the cloud container Docker Hub is rate-limited: pull from `mirror.gcr.io/library/...` and tag locally, and build
   with a test-only override adding `/root/.ccr/ca-bundle.crt` + `network: host` (see /root/.ccr/README.md) — never commit that.
@@ -101,7 +113,8 @@ is NOT usable (Claude GitHub App not installed there). The README is the human g
   `git format-patch <last commit they have>..HEAD` in this repo, `git am --3way` onto their `staging` branch (identity Claude), check
   `diff -rq` against `git archive HEAD` (expected extra on their side: `.github/`, `.nvmrc`, `Dockerfile.staging`, `LICENSE`, README clone
   line), zip with LF line endings (`.gitattributes` forces LF; their Windows checkouts were CRLF and broke the shell scripts).
-- Last zip handed over (8 Dec) = their 4 commits + all ours up to `0ff5566` (MCP fixes). Their own repo may already have newer commits:
+- Last zip handed over (8 Dec evening, `bynh-website-FE-BE-20261208-v2.zip`) = their commits + all ours up to `8726ad9` (owner copy changes,
+  AI blog management, SBC seal, AI-update PDF). Only this handoff-notes commit came after it. Their own repo may already have newer commits:
   ask for a fresh zip before changing it again.
 - They saw a script 404 after a deploy (old cached pages pointing at removed chunks): our Docker/deploy scripts are now add-only for
   static files, but their image-swap deploy + nginx in `/etc/bynh` needs an nginx cache purge (or no HTML caching) after deploy —
