@@ -9,6 +9,10 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  // legacy Adobe Flash/Acrobat cross-domain policy: deny. No cost; closes a scanner flag.
+  // (COEP and a same-origin CORP are left off on purpose: our public images and OG previews are meant to
+  //  be embeddable, and COEP would break the SBC seal iframe, the bynh.sa media fallback and Blob images.)
+  { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
   // what a CSP can enforce without a per-request nonce (public pages are cached HTML): no plugins, no <base> hijack,
   // no framing by other sites, forms post only here, http sub-resources upgraded. The admin adds its own strict
   // nonce-based CSP on top (middleware.ts).
