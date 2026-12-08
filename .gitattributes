@@ -1,0 +1,15 @@
+# Unix line endings in every checkout, Windows included: the shell scripts, nginx config and Dockerfile run on Linux
+# (a Windows checkout with CRLF breaks docker/entrypoint.sh with "/bin/sh^M" / "set: illegal option").
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.pdf binary
