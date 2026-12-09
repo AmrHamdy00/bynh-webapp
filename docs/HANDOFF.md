@@ -1,6 +1,6 @@
 # Handoff — bynh.sa rebuild (read this first)
 
-Last updated 8 Dec 2026 (evening). Everything below is done, tested and pushed to `main` unless listed under **Open items**.
+Last updated 9 Dec 2026. Everything below is done, tested and pushed to `main` unless listed under **Open items**.
 
 ## Project
 بيّنه (bynh.sa), a Saudi legal-consultation app's website. Goal: replace WordPress with one Next.js 15.5 app (Node) + PostgreSQL behind
@@ -32,7 +32,7 @@ is NOT usable (Claude GitHub App not installed there). The README is the human g
 | Analytics | `components/Tracker.tsx` → `/api/collect/` → `events`. Daily rollups: `lib/analytics-agg.ts` (one aggregation, used to store finished days and to compute not-yet-rolled days live), `lib/analytics-rollup.ts` (rollup + delete raw events older than `ANALYTICS_RAW_DAYS`=90, never before their day is rolled), reports `lib/analytics.ts`. Runs hourly in the Node server (`instrumentation.ts`), daily on Vercel (cron → `/api/cron/analytics/`, needs `CRON_SECRET`), or `npm run analytics:rollup`. Funnels need raw events (last 90 days). Visitor salt rotates at Riyadh midnight. |
 | Importer | `npm run import:wp` (457 posts, Yoast SEO, 17 pages' SEO, 2177 media records, 33k files / 5.4 GB at identical `/wp-content/uploads/...` paths). `--no-download` = records only; `--only-new` = add missing posts/files, never change existing rows. `--sync` = keep up with a still-edited WordPress: new posts; posts edited there since (skipped and listed if edited in the dashboard: a revision within 10 s of `modified_at`); changed slug → 301; posts the live site 301s (merged: WP keeps them published but noindex) → same redirect + unpublished. Runs at container start and every `WP_SYNC_HOURS` (6) from `docker/entrypoint.sh` and `docker/staging-start.sh`; `WP_SYNC=0` at go-live. Needs the old WordPress online. |
 | Images | `npm run media:webp` writes `<file>.jpg.webp` beside JPEG/PNG (~85–90% smaller); nginx and the uploads route serve it at the same URL to browsers that accept WebP (`Vary: Accept`). Importer, admin uploads, `deploy.sh` and the Docker entrypoint run it. |
-| AI agents (MCP) | `/api/mcp/` on the admin host (Streamable HTTP, stateless, JSON): 13 read tools + 9 suggest tools (SEO of articles/pages, new article, article edit of any field, trash, tags/categories, redirect add/remove, image upload), guidelines resource, 3 prompts (`lib/mcp/`). Keys in `mcp_tokens` (SHA-256, read/suggest, expiry, revoke; dashboard `/admin/ai/` or `npm run mcp:key`). Suggestions in `seo_suggestions`, approved by editors at `/admin/suggestions/` (preview + paragraph diff; snapshot check → outdated; applied through `lib/post-write.ts`, the editor's own save code; new article: publish or draft). Staged images in `mcp_uploads`. Guide: `docs/MCP.md`; test `tests/mcp.e2e.mjs` 80/80. |
+| AI agents (MCP) | `/api/mcp/` on the admin host (Streamable HTTP, stateless, JSON): 13 read tools + 9 suggest tools (SEO of articles/pages, new article, article edit of any field, trash, tags/categories, redirect add/remove, image upload), guidelines resource, 3 prompts (`lib/mcp/`). Keys in `mcp_tokens` (SHA-256, read/suggest, expiry, revoke; dashboard `/admin/ai/` or `npm run mcp:key`). Suggestions in `seo_suggestions`, approved by editors at `/admin/suggestions/` (preview + paragraph diff; snapshot check → outdated; applied through `lib/post-write.ts`, the editor's own save code; new article: publish or draft). Staged images in `mcp_uploads`. **Sign in (OAuth 2.1, 9 Dec):** claude.ai / Claude Code add the plain `/api/mcp/` address, an admin signs in and approves at `/admin/connect/` (`lib/mcp/oauth.ts`, `app/oauth/*`, discovery in `middleware.ts`; issued keys are `mcp_tokens` rows, 1 h + rotating refresh, revocable at `/admin/ai/`). Guide: `docs/MCP.md`; tests `tests/mcp.e2e.mjs` 80/80, `tests/mcp-oauth.e2e.mjs` 31/31. |
 | Article writes | `lib/post-write.ts` (`savePost`, `trashPosts`): the only code that writes posts, used by the dashboard editor and approved AI suggestions. New rows get ids from 1,000,000 up (`drizzle/0004`, importer) so the WordPress sync never collides with them. |
 | SBC seal | `components/TrustSeal.tsx` in the public layout: Saudi Business Center "متجر موثّق" badge (floating iframe, bottom-left; lifted above the phone download bar in `app.css`). |
 | Smooth scrolling | `public/assets/js/perf.js` (ours): `html.lite` on weak devices (hints + scroll-frame watchdog, remembered 30 days) → native scroll, no pinned hero, no 3D, no blur, no colour fade (`app.css`). `?lite` / `?full` to test. See Performance. |
@@ -73,13 +73,18 @@ in Arabic); confirm anything ambiguous, and don't push until the user says so wh
   trace `UpdateLayoutTree` elementCount.
   Lighthouse on staging (mobile): home 43→75, about 76→90; blog/posts (~72) held back by WordPress JPEGs until media is self-hosted (WebP).
 
+## Attack simulation (8 Dec 2026)
+Non-destructive test of pre-live (Nuclei 14.7k templates, 47 own probes, bot/rate-limit, capped load): 0 vulnerabilities. Report
+`docs/reports/sectest-prelive-2026-12-08.{md,pdf}`. Only change: `X-Permitted-Cross-Domain-Policies: none`. Reminder for go-live: the
+real client IP must reach the app (`TRUST_PROXY=1` behind nginx, `BEHIND_CLOUDFLARE=1` behind Cloudflare) or per-IP limits merge.
+
 ## Verification
 - SEO: `seo/baseline.json` (23 Nov, live site). Latest compare (local, 1 Dec): 489 URLs → 488 identical, 0 blocking, 1 intended
   (`/training/` = broken WP page → 301 to `/`). Run: `node scripts/seo/snapshot.mjs --base <site> --urls seo/baseline.json --out seo/x.json`
   then `node scripts/seo/compare.mjs seo/baseline.json seo/x.json`. Fresh live snapshot: `NODE_USE_ENV_PROXY=1 node scripts/seo/snapshot.mjs
   --base https://bynh.sa --out seo/live-today.json` (bynh.sa is sometimes 504/524; fall back to the baseline). PDF report: `docs/reports/`.
 - E2E (running server + a fresh account each; `npm run admin:create -- <u> "<n>" admin`, then `ADMIN_USER=<u> ADMIN_PASS='<temp>' node tests/<file>`):
-  `admin-auth.e2e.mjs` 20/20 (8 Dec), `admin-content.e2e.mjs` 13/13 (8 Dec, after the post-write refactor), `analytics.e2e.mjs` 18/18 (1 Dec), `mcp.e2e.mjs` 80/80 (8 Dec; also needs
+  `admin-auth.e2e.mjs` 20/20 (9 Dec), `admin-content.e2e.mjs` 13/13 (8 Dec, after the post-write refactor), `analytics.e2e.mjs` 18/18 (1 Dec), `mcp-oauth.e2e.mjs` 31/31 (9 Dec), `mcp.e2e.mjs` 80/80 (9 Dec; also needs
   `MCP_READ_KEY`/`MCP_SUGGEST_KEY` from `npm run mcp:key`, and `127.0.0.1 admin.localhost` in /etc/hosts for Node's fetch).
 - Pre-live vs live bynh.sa (7 Dec): 479/489 identical; differences = articles still being edited on live (see Open items).
 - 8 Dec, local with fresh data vs the 23 Nov baseline: 453/489 identical; the differences checked are live WordPress edits since
@@ -113,9 +118,9 @@ in Arabic); confirm anything ambiguous, and don't push until the user says so wh
   `git format-patch <last commit they have>..HEAD` in this repo, `git am --3way` onto their `staging` branch (identity Claude), check
   `diff -rq` against `git archive HEAD` (expected extra on their side: `.github/`, `.nvmrc`, `Dockerfile.staging`, `LICENSE`, README clone
   line), zip with LF line endings (`.gitattributes` forces LF; their Windows checkouts were CRLF and broke the shell scripts).
-- Last zip handed over (8 Dec evening, `bynh-website-FE-BE-20261208-v2.zip`) = their commits + all ours up to `8726ad9` (owner copy changes,
-  AI blog management, SBC seal, AI-update PDF). Only this handoff-notes commit came after it. Their own repo may already have newer commits:
-  ask for a fresh zip before changing it again.
+- Last zip handed over (9 Dec, `bynh-website-FE-BE-20261209-oauth.zip`) = their `staging` (which had ours up to `8726ad9`) + ours up
+  to the OAuth sign-in commit (handoff notes, attack-simulation report + `X-Permitted-Cross-Domain-Policies`, MCP sign-in). Their own
+  repo may already have newer commits: ask for a fresh zip before changing it again.
 - They saw a script 404 after a deploy (old cached pages pointing at removed chunks): our Docker/deploy scripts are now add-only for
   static files, but their image-swap deploy + nginx in `/etc/bynh` needs an nginx cache purge (or no HTML caching) after deploy —
   suggested, not done (not in a repo we can reach).
@@ -156,9 +161,10 @@ software GPU (3D hero is skipped there by design); Lighthouse is installable wit
    before switching DNS: freeze WordPress, let one sync run, merge by hand any post listed "kept, edited in the dashboard", run the SEO
    compare against a fresh live snapshot, then `WP_SYNC=0`. Media migration (WebP) must happen before WordPress is switched off
    (images currently 302 to bynh.sa).
-10. MCP (now also blog management: create/edit/trash articles, tags, images, redirects; all approved in the dashboard): tested
-    locally (80/80) but not yet used by a real Claude against a deployed site: first check after the team deploys (`docs/MCP.md`;
-    PDF handed to the user). Don't set `MCP_ALLOWED_IPS` if claude.ai / the Claude API connect. On Vercel, image uploads >~3 MB
+10. MCP (blog management + sign-in): claude.ai's custom connector failed on pre-live ("Couldn't register with … sign-in service")
+    because the server had no OAuth; sign-in added 9 Dec (zip 20261209-oauth). After the team deploys it: remove the old
+    "Baeynh MCP" connector, add `https://admin.bynh-stg.baeynh.net/api/mcp/` (no key), Connect, sign in as an admin, allow.
+    Not yet tried with the real claude.ai (tested locally with the official MCP client's OAuth code). Don't set `MCP_ALLOWED_IPS` if claude.ai / the Claude API connect. On Vercel, image uploads >~3 MB
     must use image_url (4.5 MB request limit).
 13. Browsers kept old pages after deploys on pre-live (Next sends `s-maxage, stale-while-revalidate` and nginx passes it on).
     Proposed: nginx `proxy_hide_header Cache-Control; add_header Cache-Control "no-cache" always;` for HTML in

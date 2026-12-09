@@ -6,6 +6,7 @@
  */
 import { NextResponse, type NextRequest } from 'next/server';
 import { redirectMap, countHit, slugForWpId } from '@/lib/redirects';
+import { originOf, protectedResourceMetadata, authServerMetadata } from '@/lib/mcp/metadata';
 
 const ADMIN_PREFIX = '/admin';
 const BLOG = '/المدونة/';
@@ -34,6 +35,13 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   if (isAdminHost(host)) {
     if (path === '/robots.txt') return hidden(new NextResponse('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }));
     if (path === '/' ) return hidden(NextResponse.redirect(new URL('/admin/', url)));
+    // "sign in" for AI apps (OAuth, lib/mcp/oauth.ts): discovery documents answered here, endpoints under /oauth/
+    if (path.startsWith('/.well-known/oauth-protected-resource') || path.startsWith('/.well-known/oauth-authorization-server') || path.startsWith('/.well-known/openid-configuration')) {
+      const origin = originOf(req.headers);
+      const body = path.startsWith('/.well-known/oauth-protected-resource') ? protectedResourceMetadata(origin) : authServerMetadata(origin);
+      return hidden(NextResponse.json(body, { headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } }));
+    }
+    if (path.startsWith('/oauth/')) { const r = NextResponse.next(); r.headers.set('Cache-Control', 'no-store'); return hidden(r); }
     const ok = path.startsWith(ADMIN_PREFIX + '/') || path === ADMIN_PREFIX || path.startsWith('/api/admin/') || path.startsWith('/_next/') || path.startsWith('/img/') || path.startsWith('/wp-content/') || path === '/favicon.ico';
     if (!ok && !path.startsWith('/api/mcp/')) return hidden(new NextResponse('Not found', { status: 404 }));
     // AI agents (MCP): their own key and network list (MCP_ALLOWED_IPS, checked in lib/mcp/handler.ts), not the dashboard's
@@ -64,7 +72,7 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   // server actions exist only in the admin; a request invoking one on the public host goes nowhere (an action ID
   // can be posted to any path, so the path check below alone wouldn't stop it)
   if (req.headers.has('next-action')) return new NextResponse('Not found', { status: 404 });
-  if (path === ADMIN_PREFIX || path.startsWith(ADMIN_PREFIX + '/') || path.startsWith('/api/admin/') || path.startsWith('/api/mcp')) {
+  if (path === ADMIN_PREFIX || path.startsWith(ADMIN_PREFIX + '/') || path.startsWith('/api/admin/') || path.startsWith('/api/mcp') || path.startsWith('/oauth/') || path.startsWith('/.well-known/oauth') || path.startsWith('/.well-known/openid')) {
     return NextResponse.rewrite(new URL('/_not-found', url), { status: 404 });
   }
 

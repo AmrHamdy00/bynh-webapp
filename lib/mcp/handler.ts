@@ -3,6 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { limited } from '@/lib/ratelimit';
 import { verifyMcpToken } from './tokens';
 import { buildMcpServer } from './server';
+import { originOf } from './metadata';
 
 /**
  * HTTP side of the MCP server (Streamable HTTP, stateless: one short-lived server per request, JSON answers).
@@ -27,11 +28,15 @@ export async function handleMcp(req: Request, keyInPath?: string) {
   const now = Date.now(), recent = (bad.get(ip) || []).filter((t) => now - t < 600_000);
   if (recent.length >= 20) return err(429, 'Too many failed attempts from this network. Try again later.');
   const header = req.headers.get('authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];
-  const key = await verifyMcpToken(keyInPath || header);
+  // a key from "sign in" (Authorization header) wins over an old key left in the address
+  const key = (await verifyMcpToken(header)) || (await verifyMcpToken(keyInPath));
   if (!key) {
-    bad.set(ip, [...recent, now]);
-    if (bad.size > 10_000) bad.clear();
-    return err(401, 'Missing, wrong, expired or revoked key.', { 'WWW-Authenticate': 'Bearer realm="bynh-mcp"' });
+    // only a wrong key counts towards the lock-out: apps first call without one to discover the sign-in (OAuth)
+    if (header || keyInPath) { bad.set(ip, [...recent, now]); if (bad.size > 10_000) bad.clear(); }
+    // tells claude.ai / Claude Code where to sign in (lib/mcp/oauth.ts)
+    const meta = `${originOf(req)}/.well-known/oauth-protected-resource/api/mcp`;
+    return err(401, 'Missing, wrong, expired or revoked key. Sign in (OAuth) or use a key from the dashboard.',
+      { 'WWW-Authenticate': `Bearer realm="bynh-mcp", resource_metadata="${meta}"` });
   }
   if (limited(`mcp:${key.id}`, 120, 60_000)) return err(429, 'Slow down: 120 calls a minute per key.', { 'Retry-After': '30' });
 

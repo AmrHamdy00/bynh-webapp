@@ -277,7 +277,33 @@ export const mcpTokens = pgTable('mcp_tokens', {
   lastUsedAt: ts('last_used_at'),
   expiresAt: ts('expires_at'),
   revokedAt: ts('revoked_at'),
-}, (t) => [uniqueIndex('mcp_tokens_hash_uq').on(t.tokenHash)]);
+  // set when the key came from "sign in with your dashboard account" (OAuth) instead of being created by hand:
+  // the key then lives one hour and is renewed with the refresh token (rotated on every use)
+  clientId: text('client_id').references(() => oauthClients.id, { onDelete: 'set null' }),
+  refreshHash: text('refresh_hash'),
+  refreshExpiresAt: ts('refresh_expires_at'),
+}, (t) => [uniqueIndex('mcp_tokens_hash_uq').on(t.tokenHash), uniqueIndex('mcp_tokens_refresh_uq').on(t.refreshHash)]);
+
+/** Apps that registered themselves to offer "sign in" (OAuth dynamic client registration), e.g. claude.ai's connector. */
+export const oauthClients = pgTable('oauth_clients', {
+  id: text('id').primaryKey(),                          // client_id
+  name: text('name').notNull(),
+  redirectUris: jsonb('redirect_uris').$type<string[]>().notNull(),   // only claude.ai / claude.com / this computer
+  secretHash: text('secret_hash'),                      // only for apps that asked for a client secret
+  createdAt: ts('created_at').notNull().defaultNow(),
+});
+
+/** One-time codes handed to the app after an admin approved it: 10 minutes, single use, bound to a PKCE challenge. */
+export const oauthCodes = pgTable('oauth_codes', {
+  codeHash: text('code_hash').primaryKey(),
+  clientId: text('client_id').notNull().references(() => oauthClients.id, { onDelete: 'cascade' }),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  redirectUri: text('redirect_uri').notNull(),
+  codeChallenge: text('code_challenge').notNull(),
+  scope: text('scope', { enum: ['read', 'suggest'] }).notNull(),
+  expiresAt: ts('expires_at').notNull(),
+  usedAt: ts('used_at'),
+});
 
 /** Changes an agent proposes (SEO, articles, tags, redirects). Nothing reaches the site until an editor approves it in the dashboard. */
 export const seoSuggestions = pgTable('seo_suggestions', {

@@ -52,17 +52,49 @@ image, a soft call to consult a lawyer through the app), never inventing numbers
 other websites, changing a live address only for a real reason, and never redirecting a live page. It is told to read them
 before suggesting anything.
 
-## Step 1: create a key
+## Step 1: connect your assistant
 
-Only admins can do this.
+The server address is the dashboard's address followed by `/api/mcp/`:
+- live site: `https://admin.bynh.sa/api/mcp/`
+- pre-live: `https://admin.bynh-stg.baeynh.net/api/mcp/`
 
-1. In the dashboard, open **وكلاء الذكاء الاصطناعي** (in the الإدارة section).
-2. Give the key a name that says who uses it and why, e.g. "Claude — weekly SEO review (Amr)".
-3. Choose what it may do:
+There are two ways to give an assistant access. **Signing in** is the easiest and is how claude.ai expects it to work.
+A **key** is for programs that can't sign in (the Claude API, scripts).
+
+### Claude (claude.ai and the Claude desktop app): sign in
+
+1. Go to **Settings → Connectors → Add custom connector**. On a Team or Enterprise plan, an owner may have to add it for
+   the organisation.
+2. Name: `bynh SEO`. URL: the plain address above, **without any key**, e.g. `https://admin.bynh.sa/api/mcp/`.
+   Leave the OAuth client ID and secret empty.
+3. Press **Connect**. The dashboard opens: sign in as usual (password and authenticator code). Only **admins** can
+   approve.
+4. The page **ربط تطبيق ذكاء اصطناعي** shows which app is asking. Choose what it may do:
    - **قراءة فقط** (read only): to analyse and report. Start with this.
    - **قراءة + اقتراح** (read + suggest): it can also send suggestions for approval.
-4. Choose when it expires (90 days is a good default).
-5. Press **إنشاء مفتاح**. The key appears **once**, together with ready-to-copy connection settings. Copy what you need,
+5. Press **السماح** (allow). You're sent back to Claude, connected. In a new chat, turn the connector on from the tools
+   menu and ask away.
+
+The connection appears in **وكلاء الذكاء الاصطناعي** as "<app name> (تسجيل دخول)". Press **إلغاء** to cut it off at any
+time. It renews itself while it's used and ends after 90 days without use; then just press Connect again.
+
+### Claude Code (terminal): sign in
+
+```bash
+claude mcp add --transport http bynh-seo https://admin.bynh.sa/api/mcp/
+```
+
+Then run `claude`, type `/mcp`, choose `bynh-seo` and **Authenticate**. Your browser opens the dashboard: sign in and
+allow, as above.
+
+### With a key (Claude API, scripts, other assistants)
+
+Only admins can create keys.
+
+1. In the dashboard, open **وكلاء الذكاء الاصطناعي** (in the الإدارة section), under **أو: مفتاح يدوي**.
+2. Give the key a name that says who uses it and why, e.g. "Weekly SEO script (Amr)".
+3. Choose what it may do (read only, or read + suggest) and when it expires (90 days is a good default).
+4. Press **إنشاء مفتاح**. The key appears **once**, together with ready-to-copy connection settings. Copy what you need,
    then press **تم، حفظت المفتاح**.
 
 Treat the key like a password: don't paste it into chats, emails or documents. If it leaks or you stop using it, press
@@ -71,33 +103,7 @@ Treat the key like a password: don't paste it into chats, emails or documents. I
 On a server without dashboard access you can also create one in the terminal:
 `npm run mcp:key -- "Claude weekly review" suggest 90` (Docker: `docker compose exec app npm run mcp:key -- …`).
 
-## Step 2: connect your assistant
-
-The server address is the dashboard's address followed by `/api/mcp/`:
-- live site: `https://admin.bynh.sa/api/mcp/`
-- pre-live: `https://admin.bynh-stg.baeynh.net/api/mcp/`
-
-### Claude (claude.ai and the Claude desktop app)
-
-1. Go to **Settings → Connectors → Add custom connector**. On a Team or Enterprise plan, an owner may have to add it for
-   the organisation.
-2. Name: `bynh SEO`. URL: the **"claude.ai" link** shown when you created the key. It looks like
-   `https://admin.bynh.sa/api/mcp/bynh_mcp_…/`. This link contains the key, so keep it private.
-3. Save. In a new chat, turn the connector on from the tools menu and ask away.
-
-### Claude Code (terminal)
-
-Paste the command shown when you created the key. It looks like this:
-
-```bash
-claude mcp add --transport http bynh-seo https://admin.bynh.sa/api/mcp/ --header "Authorization: Bearer bynh_mcp_…"
-```
-
-Then run `claude` and ask in plain words. `/mcp` shows whether it connected.
-
-### Your own programs (Claude API)
-
-Use the API's MCP connector (beta `mcp-client-2025-11-20`), with the key as `authorization_token`:
+**Claude API:** use the API's MCP connector (beta `mcp-client-2025-11-20`), with the key as `authorization_token`:
 
 ```json
 {
@@ -109,12 +115,11 @@ Use the API's MCP connector (beta `mcp-client-2025-11-20`), with the key as `aut
 }
 ```
 
-### Other assistants
+**Other assistants:** any MCP client that supports **Streamable HTTP** works: give it the server address and the header
+`Authorization: Bearer <key>`, or let it sign in if it supports OAuth. If it only accepts a URL and can't sign in, use
+the address with the key in it (`https://admin.bynh.sa/api/mcp/bynh_mcp_…/`, shown when the key is created).
 
-Any MCP client that supports **Streamable HTTP** works. Give it the server address and the header
-`Authorization: Bearer <key>`. If it only accepts a URL, use the address with the key in it.
-
-## Step 3: ask for things
+## Step 2: ask for things
 
 Talk to it as you would to an SEO consultant. Arabic or English both work. Some examples:
 
@@ -138,7 +143,7 @@ assistant you can also just ask for them in words:
 - **Improve one article**: a full check of one article with concrete suggestions.
 - **Write a new article**: checks the topic isn't already covered, then proposes a complete article on it.
 
-## Step 4: review the suggestions
+## Step 3: review the suggestions
 
 1. Open **اقتراحات الذكاء الاصطناعي** in the dashboard (editors and admins).
 2. Each card shows:
@@ -180,6 +185,10 @@ numbers, prices, what the app really offers.
 
 - **Keys:** a key is a random 256-bit code. We store only a fingerprint of it, so even someone who copied the database
   can't use the keys. Keys expire and can be revoked at any moment.
+- **Signing in (OAuth):** only an admin who is signed in to the dashboard (password + authenticator) can approve an app.
+  The app never sees the admin's password or session: it gets a key that lives one hour and is renewed with a one-time
+  refresh code (replaced on every use, revoked with the connection). Apps may only send the browser back to claude.ai,
+  claude.com or this computer (Claude Code), so a look-alike site can't collect a code. PKCE is required.
 - **Reachable only on the dashboard address,** never on the public site. Search engines are told not to index it.
 - **Limits:** 120 requests a minute per key. Repeated wrong keys from the same network are blocked for 10 minutes.
 - **Reads only site content and SEO data:** articles (including drafts), pages, tags, categories, the media library,
@@ -195,6 +204,9 @@ numbers, prices, what the app really offers.
 
 | What you see | What to do |
 |---|---|
+| "Couldn't register with … sign-in service" in Claude | The server doesn't have sign-in yet (update it), or the connector was added before the update: remove it and add it again with the plain address. |
+| The approval page says no request is waiting | More than 15 minutes passed, or it was already answered. Press Connect in the app again. |
+| Signing in goes to the dashboard home instead of the approval page | Your account isn't an admin. Ask an admin to connect. |
 | "Missing, wrong, expired or revoked key" (401) | Check the key was copied whole, including `bynh_mcp_`, and that it isn't expired or revoked in the dashboard. Create a new one if needed. |
 | "This key is read-only" | The assistant tried to suggest with a read-only key. Create a "read + suggest" key. |
 | "Too many failed attempts" (429) | Wrong keys were tried too often from your network. Wait 10 minutes. |
@@ -202,7 +214,7 @@ numbers, prices, what the app really offers.
 | "Not allowed from this network" (403) | `MCP_ALLOWED_IPS` is set and doesn't include this machine. |
 | Approving says the suggestion is outdated | Someone changed that article, page or redirect after the suggestion. Ask the assistant for a fresh suggestion. |
 | An image upload is refused | Only JPG, PNG, WebP or GIF up to 8 MB. On Vercel a request can't exceed about 4 MB: send larger images as a public https link instead. |
-| The connector shows no tools in Claude | Check the URL ends with `/api/mcp/<key>/` (with the slash). Remove the connector and add it again. |
+| The connector shows no tools in Claude | Remove the connector and add it again with the plain address (`…/api/mcp/`), then Connect and allow. |
 
 ---
 
@@ -224,6 +236,17 @@ numbers, prices, what the app really offers.
   `/admin/ai-image/<id>/` (review side, editors only: `app/admin/ai-image/[id]/route.ts`). URL downloads refuse private
   addresses (checked on the connected address). Unused uploads are deleted after 7 days.
 - **Review page:** `app/admin/(panel)/suggestions/` with a paragraph-level diff (`lib/mcp/diff.ts`).
+- **Sign-in (OAuth 2.1):** `lib/mcp/oauth.ts` (+ `lib/mcp/metadata.ts`). Discovery documents
+  (`/.well-known/oauth-protected-resource[/api/mcp]`, `/.well-known/oauth-authorization-server`) are answered by
+  `middleware.ts` on the admin host; endpoints `app/oauth/register/` (dynamic registration, redirect addresses limited to
+  claude.ai / claude.com / `MCP_OAUTH_REDIRECT_HOSTS` / loopback), `app/oauth/authorize/` (checks the request, keeps it in a
+  signed 15-minute cookie, then a same-site page hop so the SameSite=Strict session cookie is sent), the approval page
+  `app/admin/connect/` (admins), `app/oauth/finish/` (drops the cookie, signed redirect back) and `app/oauth/token/`
+  (code + PKCE S256 → key; rotating refresh). Issued keys are ordinary `mcp_tokens` rows (`client_id`, `refresh_hash`,
+  `refresh_expires_at`; one row per connection, refreshed in place), so the handler, limits and revoke button are shared.
+  A 401 from `/api/mcp/` carries `resource_metadata`, and calls without any key don't count towards the wrong-key
+  lock-out. Tables `oauth_clients`, `oauth_codes` (`drizzle/0005_mcp_oauth.sql`). Test: `tests/mcp-oauth.e2e.mjs`
+  (31 checks, through the official MCP client's OAuth code and a real browser).
 - **Keys:** `lib/mcp/tokens.ts`, stored SHA-256 only. Dashboard pages: `app/admin/(panel)/ai/` (admins) and
   `app/admin/(panel)/suggestions/` (editors). CLI: `scripts/mcp-key.ts`.
 - **Database:** tables `mcp_tokens`, `seo_suggestions` (migration `drizzle/0003_mcp.sql`) and `mcp_uploads`

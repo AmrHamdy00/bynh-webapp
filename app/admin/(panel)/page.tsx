@@ -1,6 +1,8 @@
 import { count, eq } from 'drizzle-orm';
 import { db, schema as s } from '@/lib/db';
+import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth/session';
+import { readPending } from '@/lib/mcp/oauth';
 import { parseRange, summary, daily, blogReading, clicks } from '@/lib/analytics';
 import Stat from './analytics/Stat';
 import { TrendChart } from './analytics/charts';
@@ -9,6 +11,8 @@ export const metadata = { title: 'نظرة عامة' };
 
 export default async function Overview() {
   const me = await requireUser();
+  // an AI app is waiting for approval ("sign in" from claude.ai / Claude Code) and the admin just signed in
+  if (me.role === 'admin' && (await readPending())) redirect('/admin/connect/');
   const r = parseRange({ range: '30' });
   const [[drafts], [leads], sum, days, top, c] = await Promise.all([
     db.select({ n: count() }).from(s.posts).where(eq(s.posts.status, 'draft')),
