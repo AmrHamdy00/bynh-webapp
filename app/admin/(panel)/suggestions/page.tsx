@@ -1,3 +1,4 @@
+import { publicOrigin, publicUrl } from '@/lib/public-origin';
 import { desc, eq, inArray } from 'drizzle-orm';
 import { db, schema as s } from '@/lib/db';
 import { requireUser } from '@/lib/auth/session';
@@ -123,7 +124,9 @@ export default async function Suggestions({ searchParams }: { searchParams: Prom
   const live = new Map((postIds.length ? await db.select({ id: s.posts.id, content: s.posts.content }).from(s.posts).where(inArray(s.posts.id, postIds)) : []).map((p) => [p.id, p]));
   const mediaIds = rows.flatMap(({ sg }) => { const p = sg.proposed as V, c = sg.current as V; return [(p.cover as { media?: number } | null)?.media, c.coverMediaId as number | undefined]; }).filter((x): x is number => !!x);
   const media = new Map((mediaIds.length ? await db.select({ id: s.media.id, path: s.media.path }).from(s.media).where(inArray(s.media.id, mediaIds)) : []).map((m) => [m.id, m.path]));
-  const link = (kind: Kind, target: string) => kind === 'term' ? null : kind === 'page_seo' || kind.startsWith('redirect') ? target : `/${target}/`;
+  // on the public site, not here: the dashboard's own host answers 404 to anything outside /admin
+  const site = await publicOrigin();
+  const link = (kind: Kind, target: string) => kind === 'term' ? null : publicUrl(site, kind === 'page_seo' || kind.startsWith('redirect') ? target : `/${target}/`);
   return (
     <>
       <div className="top"><h1>اقتراحات الذكاء الاصطناعي</h1>
@@ -141,7 +144,7 @@ export default async function Suggestions({ searchParams }: { searchParams: Prom
         return (
           <section className="card" key={sg.id} style={{ marginBottom: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-              <div><b>{KIND[kind] || kind}</b>{href && kind !== 'post_create' ? <> · <a href={href} target="_blank" rel="noopener" className="t">{href}</a></> : kind === 'term' ? <> · {sg.target}</> : null}</div>
+              <div><b>{KIND[kind] || kind}</b>{href && kind !== 'post_create' ? <> · <a href={href} target="_blank" rel="noopener" className="t" dir="ltr">{decodeURIComponent(href.slice(site.length))}</a></> : kind === 'term' ? <> · {sg.target}</> : null}</div>
               <div className="muted small">{key || 'مفتاح محذوف'} · {sg.createdAt.toISOString().slice(0, 16).replace('T', ' ')}{history && <> · {STATUS[sg.status]}{by ? ` (${by})` : ''}</>}</div>
             </div>
             <Compare kind={kind} cur={sg.current as V} pro={sg.proposed as V} live={sg.postId ? live.get(sg.postId) : undefined} media={media} />

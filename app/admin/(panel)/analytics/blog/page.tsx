@@ -1,3 +1,4 @@
+import { publicOrigin, publicUrl } from '@/lib/public-origin';
 import { requireUser } from '@/lib/auth/session';
 import { parseRange, blogReading } from '@/lib/analytics';
 import RangePicker from '../RangePicker';
@@ -8,6 +9,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 
 export default async function BlogReading({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   await requireUser('author');
+  const site = await publicOrigin();
   const r = parseRange(await searchParams);
   const rows = await blogReading(r, 100);
   const tot = rows.reduce((a, x) => ({ views: a.views + x.views, readers: a.readers + x.readers }), { views: 0, readers: 0 });
@@ -27,7 +29,7 @@ export default async function BlogReading({ searchParams }: { searchParams: Prom
       <div className="tbl-wrap" style={{ marginTop: 14 }}><table className="tbl">
         <thead><tr><th>المقال</th><th>مشاهدات</th><th>قرّاء</th><th>عمق القراءة</th><th>أكملوا</th><th>متوسط الوقت</th></tr></thead>
         <tbody>{rows.length ? rows.map((x) => (
-          <tr key={x.path}><td className="t"><a href={x.path} target="_blank" rel="noopener" className="t" style={{ display: 'block' }}>{x.title?.replace(/ \| بينه$/, '') || x.path}</a><Bar value={x.views} max={max} /></td>
+          <tr key={x.path}><td className="t"><a href={publicUrl(site, x.path)} target="_blank" rel="noopener" className="t" style={{ display: 'block' }}>{x.title?.replace(/ \| بينه$/, '') || x.path}</a><Bar value={x.views} max={max} /></td>
             <td className="num">{x.views}</td><td className="num">{x.readers}</td><td><span className="meter"><i style={{ width: `${x.depth}%` }} /></span> <span className="num">{x.depth}%</span></td>
             <td className="num">{x.completion}%</td><td className="num">{mmss(x.seconds)}</td></tr>)) : <tr><td colSpan={6} className="empty">لا توجد قراءات في هذه الفترة.</td></tr>}
         </tbody></table></div>

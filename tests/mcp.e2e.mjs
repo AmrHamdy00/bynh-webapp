@@ -124,6 +124,8 @@ ok((await post(`${ADMIN}/api/mcp/`, init, { Authorization: `Bearer ${shown}` }))
 await p.goto(`${ADMIN}/admin/suggestions/`);
 const card = p.locator('section.card', { hasText: newDesc.slice(0, 30) });
 ok(await card.count() === 1, 'suggestion shown with current vs proposed');
+const openHref = await card.locator('a[target=_blank]').first().getAttribute('href');
+ok(openHref?.startsWith(`${PUBLIC}/`) && (await fetch(openHref)).status === 200, `the suggestion's article link opens on the public site (${openHref?.slice(0, 40)}…)`);
 await card.locator('button:has-text("موافقة")').click();
 await p.waitForURL(/done=approved/); await p.waitForSelector('.msg.ok');
 await new Promise((res) => setTimeout(res, 800));

@@ -14,8 +14,8 @@ export type PostInput = {
 const slugify = (s: string) => s.normalize('NFC').replace(/[ً-ٰٟـ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 90);
 const strip = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
-export default function PostForm({ post, tags, categories, canPublish, site, previewUrl }: {
-  post: PostInput; tags: { id: number; name: string }[]; categories: { id: number; name: string }[]; canPublish: boolean; site: string; previewUrl: string | null;
+export default function PostForm({ post, tags, categories, canPublish, site, viewBase, previewUrl }: {
+  post: PostInput; tags: { id: number; name: string }[]; categories: { id: number; name: string }[]; canPublish: boolean; site: string; viewBase?: string; previewUrl: string | null;
 }) {
   const [state, action] = useActionState(savePostAction, undefined);
   useEffect(() => { if (state?.go) window.location.assign(state.go); }, [state]);
@@ -106,7 +106,7 @@ export default function PostForm({ post, tags, categories, canPublish, site, pre
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Submit className="btn btn-p">{status === 'published' ? (live ? 'تحديث' : 'نشر') : status === 'scheduled' ? 'جدولة' : 'حفظ المسودة'}</Submit>
             {previewUrl && <a className="btn btn-s" href={previewUrl} target="_blank" rel="noopener">معاينة</a>}
-            {live && <a className="btn btn-s" href={`${site}/${post.slug}/`} target="_blank" rel="noopener">عرض</a>}
+            {live && <a className="btn btn-s" href={`${viewBase || site}/${encodeURIComponent(post.slug)}/`} target="_blank" rel="noopener">عرض</a>}
           </div>
         </section>
         <section className="card">

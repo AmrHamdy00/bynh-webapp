@@ -84,7 +84,7 @@ real client IP must reach the app (`TRUST_PROXY=1` behind nginx, `BEHIND_CLOUDFL
   then `node scripts/seo/compare.mjs seo/baseline.json seo/x.json`. Fresh live snapshot: `NODE_USE_ENV_PROXY=1 node scripts/seo/snapshot.mjs
   --base https://bynh.sa --out seo/live-today.json` (bynh.sa is sometimes 504/524; fall back to the baseline). PDF report: `docs/reports/`.
 - E2E (running server + a fresh account each; `npm run admin:create -- <u> "<n>" admin`, then `ADMIN_USER=<u> ADMIN_PASS='<temp>' node tests/<file>`):
-  `admin-auth.e2e.mjs` 20/20 (9 Dec), `admin-content.e2e.mjs` 13/13 (8 Dec, after the post-write refactor), `analytics.e2e.mjs` 18/18 (1 Dec), `mcp-oauth.e2e.mjs` 31/31 (9 Dec), `mcp.e2e.mjs` 80/80 (9 Dec; also needs
+  `admin-auth.e2e.mjs` 20/20 (9 Dec), `admin-content.e2e.mjs` 13/13 (8 Dec, after the post-write refactor), `analytics.e2e.mjs` 18/18 (1 Dec), `mcp-oauth.e2e.mjs` 31/31 (9 Dec), `mcp.e2e.mjs` 81/81 (10 Dec; also needs
   `MCP_READ_KEY`/`MCP_SUGGEST_KEY` from `npm run mcp:key`, and `127.0.0.1 admin.localhost` in /etc/hosts for Node's fetch).
 - Pre-live vs live bynh.sa (7 Dec): 479/489 identical; differences = articles still being edited on live (see Open items).
 - 8 Dec, local with fresh data vs the 23 Nov baseline: 453/489 identical; the differences checked are live WordPress edits since
@@ -118,7 +118,9 @@ real client IP must reach the app (`TRUST_PROXY=1` behind nginx, `BEHIND_CLOUDFL
   `git format-patch <last commit they have>..HEAD` in this repo, `git am --3way` onto their `staging` branch (identity Claude), check
   `diff -rq` against `git archive HEAD` (expected extra on their side: `.github/`, `.nvmrc`, `Dockerfile.staging`, `LICENSE`, README clone
   line), zip with LF line endings (`.gitattributes` forces LF; their Windows checkouts were CRLF and broke the shell scripts).
-- Last zip handed over (9 Dec, `bynh-website-FE-BE-20261209-oauth.zip`) = their `staging` (which had ours up to `8726ad9`) + ours up
+- 10 Dec: `bynh-website-FE-BE-20261210-links.zip` = the 9 Dec zip + the fix for dashboard "open" links (they opened on the admin
+  host → 404; now `lib/public-origin.ts`: the site is the admin address without `admin.`, else PUBLIC_ORIGIN, else SITE_URL).
+- Zip before that (9 Dec, `bynh-website-FE-BE-20261209-oauth.zip`) = their `staging` (which had ours up to `8726ad9`) + ours up
   to the OAuth sign-in commit (handoff notes, attack-simulation report + `X-Permitted-Cross-Domain-Policies`, MCP sign-in). Their own
   repo may already have newer commits: ask for a fresh zip before changing it again.
 - They saw a script 404 after a deploy (old cached pages pointing at removed chunks): our Docker/deploy scripts are now add-only for
