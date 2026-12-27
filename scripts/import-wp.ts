@@ -1,7 +1,7 @@
 /**
  * One-time (re-runnable) import from WordPress into PostgreSQL, through the public REST API.
  *
- *   npx tsx scripts/import-wp.ts                 # posts, tags, categories, media records + download files
+ *   npx tsx scripts/import-wp.ts                 # posts, tags, categories, media records + files into the S3 bucket
  *   npx tsx scripts/import-wp.ts --no-download   # records only
  *   npx tsx scripts/import-wp.ts --no-download --only-new   # add new WordPress posts, change nothing existing
  *   npx tsx scripts/import-wp.ts --no-download --sync       # keep up with WordPress while it is still being edited:
@@ -12,23 +12,21 @@
  *
  * Keeps everything search engines see: same slugs, same WordPress ids, published/modified dates, the full Yoast
  * SEO data (title, description, canonical, robots, Open Graph, Twitter, JSON-LD graph), and every uploaded file
- * at its identical path (/wp-content/uploads/YYYY/MM/name.ext) under UPLOAD_DIR.
- * Env: DATABASE_URL, WP_API_URL (default https://bynh.sa/wp-json/wp/v2), UPLOAD_DIR (default ./storage/uploads).
+ * at its identical path (/wp-content/uploads/YYYY/MM/name.ext) in the media bucket (lib/s3.ts). Files already there are skipped.
+ * Env (also read from .env / .env.local): DATABASE_URL, WP_API_URL (default https://bynh.sa/wp-json/wp/v2), S3_*.
  * In the cloud container run with NODE_USE_ENV_PROXY=1.
  */
+import './env';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { sql, eq, and, gte, lte, isNotNull } from 'drizzle-orm';
-import { mkdir, stat, writeFile } from 'node:fs/promises';
-import { ensureWebp } from '../lib/webp';
-import { dirname, join, resolve } from 'node:path';
+import { UPLOADS, listKeys, mediaType, putMedia } from '../lib/s3';
 import * as s from '../lib/db/schema';
 import { dbUrl, isPooled } from '../lib/db/url';
 import { rewriteHtml, yoastToSeo, decodeEntities, stripTags } from '../lib/content';
 
 const API = (process.env.WP_API_URL || 'https://bynh.sa/wp-json/wp/v2').replace(/\/$/, '');
 const ORIGIN = new URL(API).origin;
-const UPLOAD_DIR = resolve(process.env.UPLOAD_DIR || join(process.cwd(), 'storage/uploads'));
 const DOWNLOAD = !process.argv.includes('--no-download');
 // --only-new: add what WordPress has and the database doesn't (new posts, their media/tags); never change existing rows
 const ONLY_NEW = process.argv.includes('--only-new');
@@ -209,28 +207,26 @@ async function main() {
 
   /* files */
   if (DOWNLOAD) {
+    const have = await listKeys(UPLOADS);
     const list = [...files];
-    let ok = 0, skipped = 0, failed: string[] = [];
+    let ok = 0, present = 0, refused = 0; const failed: string[] = [];
     const queue = [...list];
     await Promise.all(Array.from({ length: 8 }, async () => {
       for (let p; (p = queue.shift());) {
-        const dest = join(UPLOAD_DIR, p.replace(/^\/wp-content\/uploads\//, ''));
-        if (!dest.startsWith(UPLOAD_DIR + '/')) { failed.push(p); continue; }
-        // files that can carry script are never copied (nginx and the uploads route refuse to serve them anyway)
-        if (/\.(php\d?|phtml|html?|xht|xhtml|shtml|svgz?|js|mjs|xml|swf|exe|sh)$/i.test(p)) { skipped++; continue; }
-        try { await stat(dest); skipped++; continue; } catch {}
+        const key = p.slice(1), type = mediaType(key);
+        // files that can carry script (svg, html, php…) are never copied; the uploads route doesn't serve them either
+        if (!type || key.split('/').includes('..')) { refused++; console.log(`  not copied (file type): ${p}`); continue; }
+        if (have.has(key)) { present++; continue; }
         try {
           const r = await fetch(ORIGIN + encodeURI(p));
           if (!r.ok) { failed.push(`${r.status} ${p}`); continue; }
-          await mkdir(dirname(dest), { recursive: true });
-          await writeFile(dest, Buffer.from(await r.arrayBuffer()));
-          await ensureWebp(dest).catch(() => {});   // WebP copy for browsers that accept it (lib/webp.ts)
+          await putMedia(key, Buffer.from(await r.arrayBuffer()), type);
           if (++ok % 250 === 0) console.log(`  files ${ok}/${list.length}`);
         } catch (e) { failed.push(`${String(e)} ${p}`); }
       }
     }));
-    console.log(`files: ${ok} downloaded, ${skipped} already present, ${failed.length} failed`);
-    if (failed.length) await writeFile(join(process.cwd(), 'storage/import-failed.txt'), failed.join('\n'));
+    console.log(`files: ${ok} copied to S3, ${present} already there, ${refused} refused, ${failed.length} failed${failed.length ? ' (run again to retry)' : ''}`);
+    for (const f of failed.slice(0, 50)) console.log(`  failed: ${f}`);
   }
   await client.end();
 }

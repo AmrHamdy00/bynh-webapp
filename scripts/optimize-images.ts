@@ -1,32 +1,29 @@
 /**
- * Makes the WebP copies (lib/webp.ts) for every JPEG/PNG under UPLOAD_DIR. Idempotent: only new or changed files.
- *   npm run media:webp            (after an import; the importer and admin uploads also make them for new files)
+ * Makes the WebP copies (lib/webp.ts) missing for JPEG/PNG files in the media bucket. The importer, `media:s3` and admin
+ * uploads already make them; this is for files put in the bucket another way (e.g. `aws s3 sync`).
+ *   npm run media:webp
  */
-import { readdir } from 'node:fs/promises';
+import './env';
 import { availableParallelism } from 'node:os';
-import { join, resolve } from 'node:path';
-import { ensureWebp, WEBP_SOURCE } from '../lib/webp';
-
-const ROOT = resolve(process.env.UPLOAD_DIR || join(process.cwd(), 'storage/uploads'));
-
-async function* walk(dir: string): AsyncGenerator<string> {
-  for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) yield* walk(p); else if (WEBP_SOURCE.test(e.name)) yield p;
-  }
-}
+import { UPLOADS, getBuffer, listKeys, putObject } from '../lib/s3';
+import { webpCopy, WEBP_SOURCE } from '../lib/webp';
 
 async function main() {
-  const files: string[] = [];
-  for await (const f of walk(ROOT)) files.push(f);
+  const keys = await listKeys(UPLOADS);
+  const queue = [...keys].filter((k) => WEBP_SOURCE.test(k) && !keys.has(`${k}.webp`));
+  const total = queue.length;
   let done = 0, made = 0, saved = 0, failed = 0;
-  const queue = [...files];
-  await Promise.all(Array.from({ length: Math.max(1, availableParallelism() - 1) }, async () => {
-    for (let f; (f = queue.shift());) {
-      try { const s = await ensureWebp(f); if (s) { made++; saved += s; } } catch { failed++; }
-      if (++done % 500 === 0) console.log(`  ${done}/${files.length}`);
+  await Promise.all(Array.from({ length: Math.max(2, availableParallelism() - 1) }, async () => {
+    for (let k; (k = queue.shift());) {
+      try {
+        const src = await getBuffer(k);
+        const out = src && await webpCopy(src);
+        if (src && out) { await putObject(`${k}.webp`, out, 'image/webp'); made++; saved += src.length - out.length; }
+      } catch (e) { failed++; console.log(`  failed: ${k} (${(e as Error).message})`); }
+      if (++done % 500 === 0) console.log(`  ${done}/${total}`);
     }
   }));
-  console.log(`webp: ${files.length} images, ${made} copies made, ${(saved / 1048576).toFixed(1)} MB saved, ${failed} failed`);
+  console.log(`webp: ${total} images without a copy, ${made} copies made, ${(saved / 1048576).toFixed(1)} MB saved, ${failed} failed`);
+  if (failed) process.exitCode = 1;
 }
-main();
+main().catch((e) => { console.error(e); process.exit(1); });

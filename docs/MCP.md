@@ -231,7 +231,7 @@ numbers, prices, what the app really offers.
   approval re-checks it (outdated otherwise), then writes through `lib/post-write.ts` (the same code as the dashboard's
   article editor: sanitizing, revision, automatic 301 on an address change, audit log, cache refresh), in the approving
   editor's name. SEO title/description changes also update the Open Graph, Twitter and JSON-LD copies.
-- **Images:** `lib/mcp/uploads.ts`. Kept in `mcp_uploads` (bytes in the database, so it works on Docker and Vercel) until
+- **Images:** `lib/mcp/uploads.ts`. Kept in the media bucket under `mcp-staging/` (listed in `mcp_uploads`, never public) until
   approval, then stored with `storeUpload` (lib/media.ts). In suggestions they are `mcp-image:<id>` (agent side) and
   `/admin/ai-image/<id>/` (review side, editors only: `app/admin/ai-image/[id]/route.ts`). URL downloads refuse private
   addresses (checked on the connected address). Unused uploads are deleted after 7 days.

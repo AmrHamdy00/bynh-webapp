@@ -10,8 +10,7 @@ if [ "${#APP_SECRET}" -lt 32 ]; then
   exit 1
 fi
 
-# 1. files: uploads volume writable by the app; static files shared with nginx
-chown node:node "$UPLOAD_DIR"
+# 1. static files shared with nginx
 #    Never a moment without them: Next's files have unique (hashed) names, so the new build's are added beside the old ones
 #    (pages cached before this start still find theirs) and files untouched for 30 days are pruned; public/ is copied to a
 #    new folder and swapped in.
@@ -41,10 +40,7 @@ if [ -n "${ADMIN_BOOTSTRAP_USER:-}" ] && [ "$(as_node npx tsx scripts/db-count.t
   as_node npx tsx scripts/create-admin.ts "$ADMIN_BOOTSTRAP_USER" "${ADMIN_BOOTSTRAP_NAME:-Admin}" admin
 fi
 
-# 4. in the background: WebP copies of new images (only what's missing)
-( as_node npm run -s media:webp || true ) &
-
-# 5. in the background, while the old WordPress is still edited: article sync at start and every WP_SYNC_HOURS (default 6)
+# 4. in the background, while the old WordPress is still edited: article sync at start and every WP_SYNC_HOURS (default 6)
 #    hours; new posts, posts edited on WordPress (unless edited in the dashboard), posts the live site now redirects.
 #    WP_SYNC=0 turns it off: do that once WordPress is switched off (go-live). WP_SYNC_HOURS=0: at start only.
 if [ "${WP_SYNC:-1}" = "1" ]; then
@@ -60,6 +56,6 @@ if [ "${WP_SYNC:-1}" = "1" ]; then
   ) &
 fi
 
-# 6. the server (analytics rollups + retention run inside it every hour)
+# 5. the server (analytics rollups + retention run inside it every hour)
 log "starting"
 exec setpriv --reuid=node --regid=node --init-groups node node_modules/next/dist/bin/next start -H 0.0.0.0 -p 3000

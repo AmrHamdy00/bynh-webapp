@@ -39,13 +39,14 @@ cp .env.docker.example .env
 nano .env
 ```
 
-Fill in these five lines (the file explains every other setting):
+Fill in these lines (the file explains every other setting):
 
 | Setting | What to put |
 |---|---|
 | `APP_SECRET` | run `openssl rand -base64 48` and paste the result. **Keep a copy somewhere safe.** |
 | `DB_PASSWORD` | run `openssl rand -hex 24` and paste the result |
 | `POSTGRES_ADMIN_PASSWORD` | run `openssl rand -hex 24` and paste the result |
+| `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | the private S3 bucket that holds all images and files (the example values are placeholders) |
 | `LETSENCRYPT_EMAIL` | your email, for the free HTTPS certificate |
 | `ADMIN_BOOTSTRAP_USER` | the username of the first dashboard account, e.g. `amr` |
 
@@ -75,14 +76,22 @@ Open **https://admin.bynh.sa** and sign in with that username and password. You'
 2. save 10 recovery codes (shown only once);
 3. choose your own password.
 
-**Step 5 — copy the images (once, ~25 minutes, ~5 GB)**
+**Step 5 — copy the images to the S3 bucket (once, ~5 GB)**
 
 ```bash
-docker compose exec app npm run import:wp -- --only-new     # downloads every image; never changes existing posts
-docker compose exec app npm run media:webp                  # makes the small WebP versions
+docker compose exec app npm run import:wp -- --only-new     # WordPress → S3, with WebP versions; never changes existing posts
 ```
 
-Until this is done, set `MEDIA_FALLBACK_ORIGIN=https://bynh.sa` in `.env` so images still load from the old site.
+It can be run again at any time: files already in the bucket are skipped.
+
+Until this is done, set `MEDIA_FALLBACK_ORIGIN=https://bynh.sa` in `.env` so images still load from the old site. Afterwards empty it:
+every image on the site and in the dashboard then comes from S3.
+
+**Updating a server that kept images on its own disk?** Copy them from the old Docker volume instead:
+
+```bash
+docker compose run --rm -v bynh_uploads:/old:ro --entrypoint npm app run media:s3 -- /old
+```
 
 That's it. The site is at https://bynh.sa.
 
@@ -92,9 +101,9 @@ That's it. The site is at https://bynh.sa.
 |---|---|
 | `db` | PostgreSQL. Data lives in a Docker volume and survives restarts and updates. |
 | `app` | The website and dashboard. On every start it updates the database safely. Every hour it summarizes analytics. While WordPress is still edited (`WP_SYNC=1`), it syncs articles from it at start and every 6 hours. |
-| `nginx` | HTTPS, compression, page caching, serving images, blocking WordPress attack paths. |
+| `nginx` | HTTPS, compression, page and image caching, blocking WordPress attack paths. |
 | `certbot` | Gets the HTTPS certificate and renews it before it expires. |
-| `backup` | Every night (~03:15 Riyadh) saves the database and new images to `./backups`, keeping 14 days. |
+| `backup` | Every night (~03:15 Riyadh) saves the database to `./backups`, keeping 14 days. |
 
 ---
 
@@ -109,8 +118,8 @@ That's it. The site is at https://bynh.sa.
 | Back up right now | `docker compose exec backup sh -c 'pg_dump -h db -U bynh -d bynh -Fc -f /backups/db-manual.dump'` |
 | Pull new posts from the old WordPress | `docker compose exec app npm run import:wp -- --no-download --only-new` |
 
-**Backups:** `./backups/db-YYYY-MM-DD.dump` (database) and `uploads-YYYY-MM-DD.tgz` (images added that day). Copy the
-folder off the server regularly (e.g. to cloud storage). A backup kept only on the same server doesn't protect against
+**Backups:** `./backups/db-YYYY-MM-DD.dump` (database). Images are in S3: turn on versioning on the bucket,
+so deleted or replaced files can be recovered. Copy the folder off the server regularly (e.g. to cloud storage). A backup kept only on the same server doesn't protect against
 losing that server.
 
 **Restore a backup** (replaces the current database):
@@ -167,10 +176,14 @@ cp .env.example .env.local                       # set APP_SECRET (openssl rand 
                                                  # and PUBLIC_ORIGIN=http://localhost:3000
 npm install
 npm run db:migrate                               # create the tables
-npm run import:wp -- --no-download               # posts + SEO from bynh.sa (add MEDIA_FALLBACK_ORIGIN=https://bynh.sa for images)
+npm run import:wp -- --no-download               # posts + SEO from bynh.sa (images: see below)
 npm run admin:create -- me "My Name" admin       # prints a one-time password
 npm run dev                                      # or: npm run build && npm start
 ```
+
+Images come from the S3 bucket in `S3_*` (`.env` or `.env.local`). Until the old files are in it, set
+`MEDIA_FALLBACK_ORIGIN=https://bynh.sa`. Copy them with `npm run import:wp -- --only-new` (from WordPress) or
+`npm run media:s3 -- <folder>` (from a folder you already downloaded). Uploading needs a real bucket.
 
 - Website: http://localhost:3000
 - Dashboard: http://admin.localhost:3000 (works in any browser; `*.localhost` always means your own computer)
@@ -194,9 +207,8 @@ npm run admin:create -- t1 "Test" admin   # then: ADMIN_USER=t1 ADMIN_PASS='<pri
 
 The same pieces, installed by hand. The files are in `deploy/`.
 
-1. Install Node 22, PostgreSQL 16 and nginx. Create a `bynh` user, put the code in `/opt/bynh-web`, and create
-   `/var/lib/bynh/uploads` for images.
-2. Create `.env.production` from `.env.example`. Set `TRUST_PROXY=1` plus a real `APP_SECRET`, `DATABASE_URL` and `UPLOAD_DIR`.
+1. Install Node 22, PostgreSQL 16 and nginx. Create a `bynh` user and put the code in `/opt/bynh-web`.
+2. Create `.env.production` from `.env.example`. Set `TRUST_PROXY=1` plus a real `APP_SECRET`, `DATABASE_URL` and the `S3_*` settings.
 3. `npm ci && npm run db:migrate && npm run build && mkdir -p static-next && cp -r .next/static/. static-next/` (nginx serves Next's files from `static-next/`). Then copy `deploy/bynh-web.service` to `/etc/systemd/system/`
    and run `systemctl enable --now bynh-web`.
 4. Copy `deploy/nginx.conf` into nginx and get a certificate for the three names (e.g. with certbot).
@@ -208,7 +220,8 @@ The same pieces, installed by hand. The files are in `deploy/`.
 Every push to `main` updates https://bynh-staging.vercel.app (dashboard: https://bynh-staging-admin.vercel.app).
 
 - It never touches bynh.sa: pages are `noindex` and images load from the live site.
-- Settings live in the Vercel project: database and image storage come from the Vercel integrations, and `STAGING=1`.
+- Settings live in the Vercel project: the database comes from the Vercel integration; the `S3_*` settings and `STAGING=1`
+  are set by hand. Files uploaded earlier to Vercel Blob are moved with `npm run media:s3` (run with that database's URL).
 - The daily analytics summary there needs `CRON_SECRET` set in the project's environment variables
   (`openssl rand -hex 32`).
 
@@ -281,7 +294,7 @@ Every hour, finished days are summarized into daily totals, so reports stay fast
 | `app` keeps restarting | `docker compose logs app`. Usually `APP_SECRET` is missing or the database password in `.env` changed after the first start. |
 | Browser warns "not secure" | The certificate isn't issued yet. Check `docker compose logs certbot`: the three DNS names must point to the server and port 80 must be open. Or put your own certificate in `docker/certs/custom/` (`fullchain.pem`, `privkey.pem`). |
 | No posts after the first start | The old WordPress wasn't reachable. Run `docker compose exec app npm run import:wp -- --no-download`. |
-| Images missing | Do step 5 of the setup, or set `MEDIA_FALLBACK_ORIGIN=https://bynh.sa` in `.env` and run `docker compose up -d`. |
+| Images missing, or uploads fail | Check the `S3_*` settings (`docker compose logs app` shows S3 errors). For old images: do step 5 of the setup, or set `MEDIA_FALLBACK_ORIGIN=https://bynh.sa` in `.env` and run `docker compose up -d`. |
 | "Too many attempts" when signing in | Wait 15 minutes. It's the brute-force protection. |
 | Lost the authenticator | Use one of your recovery codes, or ask another admin to reset it from **المستخدمون**. |
 | A changed setting has no effect | Run `docker compose up -d` (a plain restart doesn't reread `.env`). |

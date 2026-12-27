@@ -55,7 +55,7 @@ async function handle(req: NextRequest): Promise<NextResponse> {
     const dev = process.env.NODE_ENV !== 'production';
     const csp = [
       "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`, "style-src 'self' 'unsafe-inline'",
-      `img-src 'self' data: blob: https://*.public.blob.vercel-storage.com${process.env.MEDIA_FALLBACK_ORIGIN ? ' ' + process.env.MEDIA_FALLBACK_ORIGIN : ''}`, "font-src 'self'", `connect-src 'self'${dev ? ' ws:' : ''}`, "frame-ancestors 'none'", "base-uri 'none'",
+      `img-src 'self' data: blob:${process.env.MEDIA_FALLBACK_ORIGIN ? ' ' + process.env.MEDIA_FALLBACK_ORIGIN : ''}`, "font-src 'self'", `connect-src 'self'${dev ? ' ws:' : ''}`, "frame-ancestors 'none'", "base-uri 'none'",
       "form-action 'self'", "object-src 'none'", ...(dev ? [] : ['upgrade-insecure-requests']),
     ].join('; ');
     const reqHeaders = new Headers(req.headers);

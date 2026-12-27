@@ -11,7 +11,7 @@ const securityHeaders = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   // legacy Adobe Flash/Acrobat cross-domain policy: deny. No cost; closes a scanner flag.
   // (COEP and a same-origin CORP are left off on purpose: our public images and OG previews are meant to
-  //  be embeddable, and COEP would break the SBC seal iframe, the bynh.sa media fallback and Blob images.)
+  //  be embeddable, and COEP would break the SBC seal iframe, and the bynh.sa media fallback.)
   { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
   // what a CSP can enforce without a per-request nonce (public pages are cached HTML): no plugins, no <base> hijack,
   // no framing by other sites, forms post only here, http sub-resources upgraded. The admin adds its own strict
@@ -31,7 +31,8 @@ const nextConfig = {
     // in the background (css/js carry ?v= cache-busting), site images a month
     const assets = [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }];
     return [
-      { source: '/:path*', headers: securityHeaders },
+      { source: '/:path((?!wp-content/uploads/).*)', headers: securityHeaders },   // uploads set their own, stricter ones
+      { source: '/wp-content/uploads/:path*', headers: securityHeaders.filter((h) => !['Content-Security-Policy', 'X-Content-Type-Options'].includes(h.key)) },
       { source: '/assets/:path*', headers: assets },
       { source: '/img/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=31536000' }] },
     ];

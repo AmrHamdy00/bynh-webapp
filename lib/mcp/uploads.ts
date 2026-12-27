@@ -2,15 +2,17 @@ import 'server-only';
 import { request as httpsRequest } from 'node:https';
 import { lookup as dnsLookup } from 'node:dns';
 import { isIP } from 'node:net';
+import { randomUUID } from 'node:crypto';
 import sharp, { type Metadata as SharpMeta } from 'sharp';
 import { and, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { db, schema as s } from '@/lib/db';
 import { storeUpload } from '@/lib/media';
+import { STAGING, deleteObjects, getBuffer, putObject } from '@/lib/s3';
 import { cleanText } from '@/lib/sanitize';
 
 /**
  * Images an agent sends for the articles it proposes. They are checked (real image, size, pixels) and kept in
- * mcp_uploads, unpublished: nobody but a signed-in editor can see them (/admin/ai-image/<id>/, for the review). When the
+ * the media bucket under mcp-staging/ (listed in mcp_uploads), unpublished: nobody but a signed-in editor can see them (/admin/ai-image/<id>/, for the review). When the
  * suggestion that uses them is approved, they go through the dashboard's own upload pipeline (re-encoded, which drops
  * anything hidden in the file; WordPress sizes; WebP) into the media library, and the article points at the library copy.
  *
@@ -95,8 +97,10 @@ export async function stageImage(tokenId: number, input: { base64?: string; url?
   const ext = fmt === 'jpeg' ? 'jpg' : fmt;
   const fromUrl = input.url ? decodeURIComponent(new URL(input.url).pathname.split('/').pop() || '') : '';
   const filename = baseName((input.filename || fromUrl || 'image').replace(/\.[^.]+$/, '')) + '.' + ext;
+  const storageKey = STAGING + randomUUID();
+  await putObject(storageKey, buf, `image/${fmt}`);
   const [row] = await db.insert(s.mcpUploads).values({
-    tokenId, filename, alt: cleanText(input.alt, 300), mime: `image/${fmt}`, width: meta.width ?? null, height: meta.height ?? null, bytes: buf.length, data: buf,
+    tokenId, filename, alt: cleanText(input.alt, 300), mime: `image/${fmt}`, width: meta.width ?? null, height: meta.height ?? null, bytes: buf.length, storageKey,
   }).returning({ id: s.mcpUploads.id });
   return { ref: `mcp-image:${row.id}`, id: row.id, width: meta.width, height: meta.height, bytes: buf.length };
 }
@@ -138,6 +142,9 @@ export async function publishImages(html: string, userId: number) {
   });
 }
 
+/** The bytes of a staged image: in the bucket, or still in the database for rows from before S3. */
+export const stagedBytes = async (u: { storageKey: string | null; data: Buffer | null }) => (u.storageKey ? getBuffer(u.storageKey) : u.data);
+
 /** One staged image → media library row (once; a second approval reuses it). */
 export async function publishOne(id: number, userId: number) {
   const [u] = await db.select().from(s.mcpUploads).where(eq(s.mcpUploads.id, id)).limit(1);
@@ -146,7 +153,9 @@ export async function publishOne(id: number, userId: number) {
     const [m] = await db.select().from(s.media).where(eq(s.media.id, u.mediaId)).limit(1);
     if (m) return { id: m.id, path: m.path, width: m.width, height: m.height };
   }
-  const m = await storeUpload(new File([new Uint8Array(u.data)], u.filename, { type: u.mime }), u.alt, userId);
+  const data = await stagedBytes(u);
+  if (!data) throw new ImageError(`صورة مرفوعة غير موجودة (${id}).`);
+  const m = await storeUpload(new File([new Uint8Array(data)], u.filename, { type: u.mime }), u.alt, userId);
   await db.update(s.mcpUploads).set({ mediaId: m.id }).where(eq(s.mcpUploads.id, id));
   return { id: m.id, path: m.path, width: m.width ?? null, height: m.height ?? null };
 }
@@ -154,6 +163,9 @@ export async function publishOne(id: number, userId: number) {
 /** Unused uploads older than a week, and the bytes of ones already in the library, are removed. */
 async function cleanup() {
   const old = new Date(Date.now() - KEEP_DAYS * 86400_000);
-  await db.delete(s.mcpUploads).where(and(isNull(s.mcpUploads.mediaId), lt(s.mcpUploads.createdAt, old)));
-  await db.delete(s.mcpUploads).where(and(sql`${s.mcpUploads.mediaId} is not null`, lt(s.mcpUploads.createdAt, new Date(Date.now() - 30 * 86400_000))));
+  const key = { key: s.mcpUploads.storageKey };
+  const unused = await db.delete(s.mcpUploads).where(and(isNull(s.mcpUploads.mediaId), lt(s.mcpUploads.createdAt, old))).returning(key);
+  const used = await db.delete(s.mcpUploads).where(and(sql`${s.mcpUploads.mediaId} is not null`, lt(s.mcpUploads.createdAt, new Date(Date.now() - 30 * 86400_000)))).returning(key);
+  const keys = [...unused, ...used].flatMap((r) => r.key ?? []);
+  if (keys.length) await deleteObjects(keys).catch((e) => console.error('staged image delete failed', keys, e));
 }

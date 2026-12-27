@@ -21,9 +21,9 @@ RUN BUILD_WITHOUT_DB=1 npm run build \
 
 # ── runtime ──
 FROM base AS runtime
-ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 UPLOAD_DIR=/var/lib/bynh/uploads TRUST_PROXY=1
+ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 TRUST_PROXY=1
 COPY --from=build --chown=node:node /app ./
-RUN mkdir -p /var/lib/bynh/uploads /srv/static && chown node:node /var/lib/bynh/uploads /app/.next
+RUN mkdir -p /srv/static && chown node:node /app/.next
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=180s --retries=5 \
   CMD node -e "fetch('http://127.0.0.1:3000/robots.txt').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

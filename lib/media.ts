@@ -1,43 +1,28 @@
 import 'server-only';
-import { like } from 'drizzle-orm';
-import { ensureWebp } from './webp';
+import { eq } from 'drizzle-orm';
 import sharp, { type Metadata as SharpMeta, type Sharp } from 'sharp';
-import { mkdir, writeFile, access, unlink } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
-import { put, del } from '@vercel/blob';
 import { db, schema as s } from './db';
+import { UPLOADS, deleteObjects, headObject, putMedia } from './s3';
 
-/**
- * Where uploads go: the local folder (own server, served by nginx at /wp-content/uploads/…), or Vercel Blob when
- * BLOB_READ_WRITE_TOKEN is set (Vercel has no persistent disk). Blob files keep the same YYYY/MM/name layout.
- */
-const BLOB = !!process.env.BLOB_READ_WRITE_TOKEN;
+/** Stores a file in the bucket (lib/s3.ts); returns its public address, which is what the database keeps. */
 async function save(rel: string, data: Buffer, contentType: string): Promise<string> {
-  if (BLOB) {
-    const b = await put(`wp-content/uploads/${rel}`, data, { access: 'public', contentType, addRandomSuffix: false, allowOverwrite: false });
-    return b.url;
-  }
-  await writeFile(join(UPLOAD_ROOT, rel), data, { mode: 0o644 });
-  await ensureWebp(join(UPLOAD_ROOT, rel)).catch(() => {});   // WebP copy served to browsers that accept it (lib/webp.ts)
-  return `/wp-content/uploads/${rel}`;
+  await putMedia(UPLOADS + rel, data, contentType);
+  return `/${UPLOADS}${rel}`;
 }
-const taken = async (rel: string) => {
-  if (BLOB) return (await db.select({ id: s.media.id }).from(s.media).where(like(s.media.path, `%/wp-content/uploads/${rel}`)).limit(1)).length > 0;
-  return exists(join(UPLOAD_ROOT, rel));
-};
+// the database is asked too: an old WordPress file may be listed there before it is copied to the bucket
+const taken = async (rel: string) =>
+  (await db.select({ id: s.media.id }).from(s.media).where(eq(s.media.path, `/${UPLOADS}${rel}`)).limit(1)).length > 0 || !!(await headObject(UPLOADS + rel));
 
 /** A problem with the uploaded file itself, safe to show the user (anything else is logged, not shown). */
 export class UploadError extends Error {}
 import type { MediaSize } from './db/schema';
 
-export const UPLOAD_ROOT = resolve(process.env.UPLOAD_DIR || join(process.cwd(), 'storage/uploads'));
 export const MAX_UPLOAD = 10 * 1024 * 1024;
 // same size names WordPress used, so old and new images look alike in the code
 const SIZES: [string, number, number | null][] = [['thumbnail', 150, 150], ['medium', 300, null], ['medium_large', 768, null], ['large', 1030, null]];
 
 const baseName = (name: string) =>
   name.replace(/\.[^.]+$/, '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'file';
-const exists = (p: string) => access(p).then(() => true, () => false);
 
 /**
  * Stores an upload safely: the real type is detected from the bytes (not the name), images are decoded and
@@ -48,7 +33,6 @@ export async function storeUpload(file: File, alt: string, userId: number) {
   const buf = Buffer.from(await file.arrayBuffer());
   const now = new Date();
   const dir = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
-  if (!BLOB) await mkdir(join(UPLOAD_ROOT, dir), { recursive: true });
   let base = baseName(file.name);
   const isPdf = buf.subarray(0, 5).toString('latin1') === '%PDF-';
 
@@ -85,11 +69,8 @@ export async function storeUpload(file: File, alt: string, userId: number) {
   return m;
 }
 
+/** Removes files (and their WebP copies) from the bucket. The library row is already gone, so a failure is only logged. */
 export async function deleteFiles(paths: string[]) {
-  const blobs = paths.filter((p) => /^https:\/\//.test(p));
-  if (blobs.length && BLOB) await del(blobs).catch(() => {});
-  for (const p of paths.filter((x) => x.startsWith('/'))) {
-    const f = resolve(UPLOAD_ROOT, p.replace(/^\/wp-content\/uploads\//, ''));
-    if (f.startsWith(UPLOAD_ROOT + '/')) { await unlink(f).catch(() => {}); await unlink(`${f}.webp`).catch(() => {}); }
-  }
+  const keys = paths.filter((p) => p.startsWith(`/${UPLOADS}`)).map((p) => p.slice(1));
+  if (keys.length) await deleteObjects(keys.flatMap((k) => [k, `${k}.webp`])).catch((e) => console.error('media delete failed', keys, e));
 }

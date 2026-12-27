@@ -32,6 +32,12 @@ services:
       APP_SECRET: ${APP_SECRET:-}                # required: the app refuses to start without it (see .env.docker.example)
       SITE_URL: ${SITE_URL:-https://bynh.sa}
       PUBLIC_ORIGIN: https://${DOMAIN:-bynh.sa}
+      S3_BUCKET: ${S3_BUCKET:-}                  # all media lives here (see .env.docker.example)
+      S3_REGION: ${S3_REGION:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-0}
       MEDIA_FALLBACK_ORIGIN: ${MEDIA_FALLBACK_ORIGIN:-}
       ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-}
       ADMIN_BOOTSTRAP_USER: ${ADMIN_BOOTSTRAP_USER:-}
@@ -40,7 +46,6 @@ services:
       IMPORT_ON_FIRST_START: ${IMPORT_ON_FIRST_START:-1}
       WP_API_URL: ${WP_API_URL:-https://bynh.sa/wp-json/wp/v2}
     volumes:
-      - uploads:/var/lib/bynh/uploads
       - static:/srv/static                     # css/js/images handed to nginx at every start
     expose: ["3000"]
 
@@ -53,7 +58,6 @@ services:
       BEHIND_CLOUDFLARE: ${BEHIND_CLOUDFLARE:-0}
     ports: ["80:80", "443:443"]
     volumes:
-      - uploads:/var/lib/bynh/uploads:ro
       - static:/srv/static:ro
       - ./docker/certs:/etc/nginx/certs        # your own certificate: docker/certs/custom/{fullchain,privkey}.pem
       - letsencrypt:/etc/letsencrypt:ro
@@ -74,7 +78,7 @@ services:
       - ./docker/certbot.sh:/docker/certbot.sh:ro
     entrypoint: ["/bin/sh", "/docker/certbot.sh"]
 
-  # nightly backup: database dump + new/changed uploads, kept BACKUP_KEEP_DAYS (14) days, in ./backups on this machine
+  # nightly backup: database dump (media is in S3: turn on bucket versioning), kept BACKUP_KEEP_DAYS (14) days, in ./backups on this machine
   backup:
     image: postgres:16.4-alpine
     restart: unless-stopped
@@ -84,13 +88,11 @@ services:
       KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
     volumes:
       - ./backups:/backups
-      - uploads:/uploads:ro
       - ./docker/backup.sh:/docker/backup.sh:ro
     entrypoint: ["/bin/sh", "/docker/backup.sh"]
 
 volumes:
   pgdata:
-  uploads:
   static:
   letsencrypt:
   acme:

@@ -324,8 +324,8 @@ export const seoSuggestions = pgTable('seo_suggestions', {
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
 
 /**
- * Images an agent sent (upload_image) for an article it proposes. Kept here, unpublished, until the suggestion that
- * uses them is approved: then they go through the normal media pipeline (re-encoded, sizes, WebP) into the library.
+ * Images an agent sent (upload_image) for an article it proposes. The file waits in the media bucket (storage_key, not
+ * publicly served) until the suggestion that uses it is approved: then it goes through the normal media pipeline (re-encoded, sizes, WebP) into the library.
  * Unused ones are deleted after a few days.
  */
 export const mcpUploads = pgTable('mcp_uploads', {
@@ -337,7 +337,8 @@ export const mcpUploads = pgTable('mcp_uploads', {
   width: integer('width'),
   height: integer('height'),
   bytes: integer('bytes').notNull(),
-  data: bytea('data').notNull(),
+  storageKey: text('storage_key'),                      // key in the bucket, mcp-staging/<uuid>
+  data: bytea('data'),                                  // only rows from before S3 (moved by `npm run media:s3`)
   mediaId: integer('media_id').references(() => media.id, { onDelete: 'set null' }),   // set once approved
   createdAt: ts('created_at').notNull().defaultNow(),
 });
