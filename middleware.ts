@@ -2,10 +2,12 @@
  * Runs before every request (Node.js runtime):
  *  1. admin.bynh.sa → the /admin app; the public host never serves /admin or admin APIs.
  *  2. Old WordPress addresses (tag/category/author archives, ?s= search, ?p= ids, wp-admin…) → their new home.
- *  3. Redirects managed in the admin (slug changes, removed pages) — 301/302/410.
+ *  3. Campaign pages made in the admin.
+ *  4. Redirects managed in the admin (slug changes, removed pages) — 301/302/410.
  */
 import { NextResponse, type NextRequest } from 'next/server';
 import { redirectMap, countHit, slugForWpId } from '@/lib/redirects';
+import { landingAt } from '@/lib/landing-map';
 import { originOf, protectedResourceMetadata, authServerMetadata } from '@/lib/mcp/metadata';
 
 const ADMIN_PREFIX = '/admin';
@@ -19,6 +21,13 @@ const noindex = (r: NextResponse) => { if (STAGING && !r.headers.has('X-Robots-T
    in <meta name="robots">. Nothing on the public site links to it or names it. */
 const ADMIN_ROBOTS = 'noindex, nofollow, noarchive, nosnippet, noimageindex';
 const hidden = (r: NextResponse) => { r.headers.set('X-Robots-Tag', ADMIN_ROBOTS); return r; };
+/* Campaign pages carry outside tools: forms may post to other https sites (mailing lists, CRMs), and the page keeps its
+   link to the window that opened it, which Google Tag Manager's preview and Meta's event setup need. */
+const landingHeaders = (r: NextResponse) => {
+  r.headers.set('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' https:; upgrade-insecure-requests");
+  r.headers.set('Cross-Origin-Opener-Policy', 'unsafe-none');
+  return r;
+};
 const enc = (p: string) => p.split('/').map((x) => encodeURIComponent(x)).join('/');
 
 export async function middleware(req: NextRequest) {
@@ -95,7 +104,13 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   const variant = /^(\/[^/]+\/)(feed|amp|embed)\/?$/.exec(path);
   if (variant && variant[1] !== '/feed/') return NextResponse.redirect(new URL(enc(variant[1]), url), 301);
 
-  /* 3. managed redirects */
+  /* 3. campaign pages (raw HTML documents, lib/landing.ts); the internal route itself has no public address */
+  if (path.startsWith('/landing-page/')) return NextResponse.rewrite(new URL('/_not-found', url), { status: 404 });
+  const landing = await landingAt(path).catch(() => undefined);
+  if (landing) return landingHeaders(NextResponse.rewrite(new URL(`/landing-page/${landing}/`, url)));
+  if (path.startsWith('/landing-preview/')) return landingHeaders(NextResponse.next());
+
+  /* 4. managed redirects */
   const key = path.endsWith('/') || path.includes('.') ? path : path + '/';
   const r = (await redirectMap().catch(() => null))?.get(key);
   if (r) {

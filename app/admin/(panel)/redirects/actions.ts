@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { db, schema as s } from '@/lib/db';
 import { requireUser, audit } from '@/lib/auth/session';
 import { invalidateRedirects } from '@/lib/redirects';
+import { landingAt } from '@/lib/landing-map';
 import type { FormState } from '../../auth-actions';
 
 const normFrom = (p: string) => {
@@ -21,6 +22,7 @@ export async function saveRedirectAction(_: FormState, form: FormData): Promise<
   const code = Number(form.get('code'));
   if (![301, 302, 410].includes(code)) return { error: 'نوع غير صالح.' };
   if (from === '/' || from.startsWith('/admin') || from.startsWith('/api/') || from.startsWith('/_next/')) return { error: 'لا يمكن تحويل هذا المسار.' };
+  if (await landingAt(from)) return { error: 'هذا الرابط لصفحة حملة منشورة. ألغِ نشرها أولاً.' };
   if (code !== 410) {
     if (!to) return { error: 'أدخل الوجهة.' };
     if (!/^https:\/\//.test(to)) { to = normFrom(to); if (to === from) return { error: 'الوجهة نفس المصدر.' }; }

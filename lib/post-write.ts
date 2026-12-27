@@ -15,7 +15,7 @@ import { invalidateRedirects } from '@/lib/redirects';
 import type { Seo } from '@/lib/db/schema';
 
 export const RESERVED = new Set(['admin', 'api', 'wp-content', 'feed', 'tag', 'category', 'author', 'المدونة', 'about-us', 'contact-us', 'privacy-policy',
-  'terms-and-conditions', 'service-provider-agreement', 'استشارات-قانونية', 'خدمات-قانونية', 'طلب-تسجيل-محامي', 'الأسئلة-الشائعة', 'التسجيل', 'img', '_next', 'preview-draft']);
+  'terms-and-conditions', 'service-provider-agreement', 'استشارات-قانونية', 'خدمات-قانونية', 'طلب-تسجيل-محامي', 'الأسئلة-الشائعة', 'التسجيل', 'img', 'assets', 'oauth', '_next', 'preview-draft', 'landing-page', 'landing-preview']);
 
 export type PostStatus = 'draft' | 'published' | 'scheduled';
 export type SeoInput = { title?: string; description?: string; canonical?: string; noindex?: boolean; ogTitle?: string; ogDescription?: string; focusKeyword?: string };
@@ -83,6 +83,8 @@ export async function savePost(input: PostInput, me: Actor, auditData: Record<st
 
   const [clash] = await db.select({ id: s.posts.id }).from(s.posts).where(id ? and(eq(s.posts.slug, slug), ne(s.posts.id, id)) : eq(s.posts.slug, slug));
   if (clash) return { error: 'يوجد مقال آخر بنفس الرابط.' };
+  const [landing] = await db.select({ id: s.landingPages.id }).from(s.landingPages).where(eq(s.landingPages.slug, slug));
+  if (landing) return { error: 'توجد صفحة حملة بنفس الرابط.' };
 
   let old: typeof s.posts.$inferSelect | undefined;
   if (id) {

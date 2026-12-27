@@ -15,14 +15,14 @@ export function Msg({ state }: { state: FormState }) {
 }
 
 /** A form bound to a server action that returns FormState; shows errors/success above the fields. */
-export function ActionForm({ action, children, className, codesNext }: {
-  action: (s: FormState, f: FormData) => Promise<FormState>; children: React.ReactNode; className?: string; codesNext?: string;
+export function ActionForm({ action, children, className, codesNext, confirm }: {
+  action: (s: FormState, f: FormData) => Promise<FormState>; children: React.ReactNode; className?: string; codesNext?: string; confirm?: string;
 }) {
   const [state, formAction] = useActionState(action, undefined);
   useEffect(() => { if (state?.go) window.location.assign(state.go); }, [state]);
   if (state?.codes) return <RecoveryCodes codes={state.codes} next={codesNext} />;
   return (
-    <form action={formAction} className={className}>
+    <form action={formAction} className={className} onSubmit={confirm ? (e) => { if (!window.confirm(confirm)) e.preventDefault(); } : undefined}>
       <Msg state={state} />
       {children}
     </form>

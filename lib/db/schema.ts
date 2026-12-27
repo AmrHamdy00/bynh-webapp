@@ -155,6 +155,27 @@ export const media = pgTable('media', {
   wpId: integer('wp_id'),
 }, (t) => [uniqueIndex('media_path_uq').on(t.path)]);
 
+/** Tracking ids of a campaign page; lib/landing.ts writes each tool's official snippet from them. */
+export type Tracking = Partial<Record<'gtm' | 'ga4' | 'gads' | 'meta' | 'tiktok' | 'snapchat' | 'x' | 'linkedin', string>>;
+
+/** Campaign (landing) pages: raw HTML made by an admin, served at /<slug>/ without the site's design. */
+export const landingPages = pgTable('landing_pages', {
+  id: serial('id').primaryKey(),
+  slug: text('slug').notNull(),                         // decoded; never the same as a post or a site page
+  title: text('title').notNull(),
+  status: text('status', { enum: ['draft', 'published'] }).notNull().default('draft'),
+  html: text('html').notNull().default(''),             // body only, or a full document. Not sanitized: admins only
+  headCode: text('head_code').notNull().default(''),
+  bodyCode: text('body_code').notNull().default(''),
+  tracking: jsonb('tracking').$type<Tracking>().notNull().default({}),
+  description: text('description').notNull().default(''),
+  ogImage: text('og_image').notNull().default(''),
+  indexable: boolean('indexable').notNull().default(false),
+  updatedBy: integer('updated_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: ts('created_at').notNull().defaultNow(),
+  updatedAt: ts('updated_at').notNull().defaultNow(),
+}, (t) => [uniqueIndex('landing_slug_uq').on(t.slug)]);
+
 export const redirects = pgTable('redirects', {
   id: serial('id').primaryKey(),
   fromPath: text('from_path').notNull(),                // decoded path, e.g. /old-slug/

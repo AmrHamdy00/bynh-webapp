@@ -137,6 +137,18 @@ their authenticator again (an admin can reset it from the users page).
 
 ---
 
+### Campaign pages (social media ads)
+
+**صفحات الحملات** in the dashboard (admins only) makes stand-alone pages at `/<address>/`, without the site's design:
+
+1. **صفحة جديدة**: give it a title and an address, then paste the HTML or load an `.html` file (a full page, or just the body).
+2. Type the ids of the tracking tools you use: Google Tag Manager, Analytics, Google Ads, Meta, TikTok, Snapchat, X,
+   LinkedIn. Any other tool's code goes in the two extra code boxes. A tool already inside Tag Manager shouldn't be added again.
+3. Save, check **معاينة** (preview), then set the status to **منشورة** (published).
+
+Changes reach visitors within about a minute. Changing a published address redirects the old one, so running ads keep
+working. Pages are hidden from search engines unless you tick the box. Visits and clicks also appear in the dashboard's analytics.
+
 ### AI assistants (SEO)
 
 An AI assistant such as Claude can read the site's SEO and suggest improvements that an editor approves in the dashboard.
@@ -192,7 +204,7 @@ Images come from the S3 bucket in `S3_*` (`.env` or `.env.local`). Until the old
 
 ```bash
 npm run admin:create -- t1 "Test" admin   # then: ADMIN_USER=t1 ADMIN_PASS='<printed password>' node tests/admin-auth.e2e.mjs
-#  same for tests/admin-content.e2e.mjs and tests/analytics.e2e.mjs
+#  same for tests/admin-content.e2e.mjs and tests/analytics.e2e.mjs; tests/admin-landing.e2e.mjs needs an admin and an editor
 ```
 
 **The design** comes from the designer's static site (the "bynh-website" handover). To bring in a new version:
@@ -250,6 +262,7 @@ Limits of the test copy: uploads up to 4.5 MB, rate limits per server instance, 
 | Dashboard | only on admin.bynh.sa (hidden on the public site), strict browser security rules (CSP), sessions expire after 30 min idle / 12 h |
 | Roles | admin (everything) · editor (all content, SEO, redirects, leads) · author (own drafts only) |
 | Content | post HTML is cleaned of scripts; uploaded images are re-encoded; SVG/HTML uploads refused |
+| Campaign pages | may contain any script, so only admins can write them; they never open on the dashboard's address |
 | Database | the app is the only thing that can read it (row-level security on every table, no public access) |
 | Audit | every sign-in, publish, delete, role change and export is logged (**سجل النشاط**) |
 

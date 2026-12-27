@@ -55,9 +55,13 @@ ${urls}
 </urlset>`, { headers: XML_HEADERS });
 }
 
+const landingSlugs = dbCache(async () => (await db.select({ slug: s.landingPages.slug }).from(s.landingPages)
+  .where(and(eq(s.landingPages.status, 'published'), eq(s.landingPages.indexable, true)))).map((r) => r.slug), ['landing-slugs'], { tags: [POSTS_TAG], revalidate: 300 }, []);
+
 export async function pageSitemap() {
   const posts = await livePosts();
-  const urls = Object.keys(PAGES).map((p) => `	<url><loc>${xml(abs(p))}</loc>${p === '/' || p === '/المدونة/' ? `<lastmod>${iso(new Date(posts[0]?.publishedAt || Date.now()))}</lastmod>` : ''}</url>`).join('\n');
+  const urls = Object.keys(PAGES).map((p) => `	<url><loc>${xml(abs(p))}</loc>${p === '/' || p === '/المدونة/' ? `<lastmod>${iso(new Date(posts[0]?.publishedAt || Date.now()))}</lastmod>` : ''}</url>`)
+    .concat((await landingSlugs()).map((x) => `	<url><loc>${xml(abs(postPath(x)))}</loc></url>`)).join('\n');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}

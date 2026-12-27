@@ -12,6 +12,7 @@ export default async function Panel({ children }: { children: React.ReactNode })
     { href: '/admin/posts/', label: 'المقالات' },
     { href: '/admin/media/', label: 'الوسائط' },
     ...(can(u, 'editor') ? [{ href: '/admin/pages-seo/', label: 'سيو الصفحات' }, { href: '/admin/redirects/', label: 'التحويلات' }, { href: '/admin/suggestions/', label: 'اقتراحات الذكاء الاصطناعي' }] : []),
+    ...(can(u, 'admin') ? [{ href: '/admin/landing/', label: 'صفحات الحملات' }] : []),
     { group: 'التحليلات' },
     { href: '/admin/analytics/', label: 'الزيارات' },
     { href: '/admin/analytics/blog/', label: 'قراءة المدونة' },

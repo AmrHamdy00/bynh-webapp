@@ -9,6 +9,7 @@ import { cleanText, sanitizePostHtml, slugify } from '@/lib/sanitize';
 import { PAGES, PAGES_TAG } from '@/lib/seo';
 import { POSTS_TAG } from '@/lib/posts';
 import { invalidateRedirects, redirectMap } from '@/lib/redirects';
+import { landingAt } from '@/lib/landing-map';
 import { savePost, trashPosts, RESERVED, type PostInput, type SeoInput } from '@/lib/post-write';
 import { effectiveTitle, effectiveDescription } from './seo-check';
 import { ImageError, publishImages, publishOne, stageInlineImages, toReview, REVIEW, REVIEW_RE } from './uploads';
@@ -87,6 +88,7 @@ export async function suggestPageSeo(tokenId: number, pathIn: string, input: Pag
 /** Where a path ends up on this site: a live article, a page, the blog, or nothing. */
 export async function pathExists(path: string) {
   if (path === '/' || path in PAGES || path === BLOG || /^\/المدونة\/page\/\d+\/$/.test(path)) return true;
+  if (await landingAt(path)) return true;
   const p = await livePostBySlug(path.replace(/^\/|\/$/g, ''));
   return !!p && p.status === 'published';
 }

@@ -173,3 +173,5 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .ai-diff .same{color:var(--muted);padding:2px 8px;font-size:13px}
 .ai-cover{max-width:240px;border-radius:8px;border:1px solid var(--line)}
 details.ai-more>summary{cursor:pointer;font-weight:600;margin:8px 0;color:var(--ink)}
+/* campaign pages: code fields */
+.ta.code{direction:ltr;text-align:left;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
