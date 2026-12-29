@@ -46,7 +46,7 @@ Fill in these lines (the file explains every other setting):
 | `APP_SECRET` | run `openssl rand -base64 48` and paste the result. **Keep a copy somewhere safe.** |
 | `DB_PASSWORD` | run `openssl rand -hex 24` and paste the result |
 | `POSTGRES_ADMIN_PASSWORD` | run `openssl rand -hex 24` and paste the result |
-| `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | the private S3 bucket that holds all images and files (the example values are placeholders) |
+| `S3_BUCKET`, `S3_REGION`, `S3_PREFIX`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | the S3 bucket (and the folder in it) that holds all images and files (the example values are placeholders) |
 | `LETSENCRYPT_EMAIL` | your email, for the free HTTPS certificate |
 | `ADMIN_BOOTSTRAP_USER` | the username of the first dashboard account, e.g. `amr` |
 
